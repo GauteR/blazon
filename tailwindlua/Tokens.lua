@@ -39,6 +39,9 @@ local function fromHex(hex, alpha)
   }
 end
 
+-- Tailwind's default border colour, used when "border" has no colour class.
+T.DEFAULT_BORDER = fromHex("e5e7eb", 1)
+
 -- Spacing token ("4", "0.5", "px") -> pixels. 1 unit = 4px, like Tailwind's default scale.
 function T.Spacing(token)
   if token == "px" then return 1 end
