@@ -8,3 +8,6 @@
 Config.lua
 Tokens.lua
 Parser.lua
+Style.lua
+Apply.lua
+Widgets.lua

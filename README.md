@@ -8,12 +8,18 @@ local r = TailwindLUA.Parser.Parse("p-4 bg-slate-800 border border-slate-600 rou
 -- r.variants.hover.bg
 ```
 
-Status: early work in progress. Only the pure-Lua core exists (tokens and the class-string parser). Applying styles to frames, the flex layout pass and presets come next; see [`docs/CLASSES.md`](docs/CLASSES.md) for what is supported today.
+```lua
+local box = TailwindLUA.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
+local btn = TailwindLUA.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-slate-600 disabled:bg-slate-900", { text = "OK" })
+local label = TailwindLUA.Text(box, "text-sm text-amber-400", "Hello")
+```
+
+Status: early work in progress. Tokens, the parser, state variants and the `Box`/`Text`/`Button` widgets work (size, background, border, text colour and size). Not rendered yet: `rounded` and padding are parsed but ignored, and there is no flex layout pass or presets. See [`docs/CLASSES.md`](docs/CLASSES.md) for what is supported today.
 
 ## Design
 
 - Pure Lua core (no WoW API), tested outside the client.
-- A thin WoW adapter applies parsed styles to frames, textures and backdrops (planned).
+- A thin WoW adapter (`Apply`) applies resolved styles to frames, textures and backdrops. It uses `BackdropTemplate` when available and a texture fallback otherwise, and defers changes to protected frames until combat ends.
 - Standalone dependency addon with the global `TailwindLUA`. No LibStub, no SavedVariables.
 - `Config.ENABLED` is the feature flag; consumers keep a fallback for when the library is missing.
 
@@ -30,6 +36,9 @@ Status: early work in progress. Only the pure-Lua core exists (tokens and the cl
 ```bash
 lua tests/test_tokens.lua
 lua tests/test_parser.lua
+lua tests/test_style.lua
+lua tests/test_apply.lua      # uses a fake frame API (tests/fakes.lua)
+lua tests/test_widgets.lua
 ./scripts/publish-local.sh      # runs the tests, copies the addon into Forever's AddOns folder
 ```
 

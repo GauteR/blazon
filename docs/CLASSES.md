@@ -15,4 +15,12 @@ Unknown classes are collected in `result.unknown` and never raise errors. Spacin
 
 Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palette: `slate` (50-950), plus `red`, `amber`, `yellow`, `green`, `blue` (selected shades). More shades are added when a consumer needs them.
 
+## What is rendered
+
+`width`, `height`, `bg`, `border`/`border-<colour>` and `text-*` are applied to frames. `rounded` and `p-*` are parsed into the style table but not rendered yet (the flat WHITE8X8 backdrop has no rounded corners; padding belongs to the layout pass). Without `BackdropTemplate` only the background is drawn, not the border.
+
+## State variants
+
+`hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.
+
 Not supported yet: arbitrary values (`w-[13px]`), percentage or `full` sizes, margins, stacked variants, responsive prefixes.
