@@ -42,6 +42,14 @@ function M.install(opts)
     function f:SetHeight(h) self.height = h end
     function f:SetPoint() end
     function f:EnableMouse(v) self.mouse = v end
+    function f:SetFrameStrata(v) self.strata = v end
+    function f:SetMovable() end
+    function f:RegisterForDrag() end
+    function f:StartMoving() end
+    function f:StopMovingOrSizing() end
+    function f:Show() self.shown = true end
+    function f:Hide() self.shown = false end
+    function f:IsShown() return self.shown == true end
     function f:RegisterForClicks() end
     function f:IsProtected() return self.protected end
     function f:CreateTexture()
@@ -72,6 +80,8 @@ function M.install(opts)
   end
 
   UIParent = {}
+  UISpecialFrames = {}
+  SlashCmdList = {}
   InCombatLockdown = function() return env.inCombat == true end
   return env
 end
