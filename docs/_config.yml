@@ -26,6 +26,8 @@ footer_content: "Blazon is MIT licensed. The colour palette and naming follow <a
 # not part of the site
 exclude:
   - GLOSSARY.md
+  - RELEASE.md
+  - CURSEFORGE.md
   - research
   - Gemfile
   - Gemfile.lock

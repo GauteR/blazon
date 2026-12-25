@@ -3,6 +3,7 @@
 ## Notes: Utility-class UI library for Forever addons (class strings, design tokens, flex layout). No user interface of its own.
 ## Author: GauteR
 ## Version: @project-version@
+## X-Curse-Project-ID: 1903641
 ## DefaultState: enabled
 
 Config.lua
