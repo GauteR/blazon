@@ -14,9 +14,9 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and TW.Window) then return end
 local Demo = {}
 TW.Demo = Demo
 
-local WIDTH, HEIGHT = 560, 500
+local WIDTH, HEIGHT = 680, 500
 local PAGE_TOP = 34
-local COL2 = 290
+local COL2 = 330
 
 ---------------------------------------------------------------------------
 -- Helpers
@@ -66,11 +66,12 @@ pages[1] = { name = "Colours", build = function(page)
     labels[i] = say(page, COL2 + (i - 1) * 50, 78, "w-[46px] h-[12px] text-xs text-slate-400 text-center", "")
   end
   local classesLine = cap(page, COL2, 96, "")
-  head(page, COL2, 120, "Opacity of the selected colour")
-  put(page, COL2, 136, "w-[250px] h-[40px] bg-white")
+  head(page, COL2, 120, "Opacity: the selected colour at 100, 75, 50, 25 percent over white")
+  -- the boxes are children of the white strip, so they are drawn above it and the strip shows through
+  local strip2 = put(page, COL2, 136, "w-[250px] h-[40px] bg-white")
   local alphas, alphaBoxes = { 100, 75, 50, 25 }, {}
   for i = 1, #alphas do
-    alphaBoxes[i] = put(page, COL2 + 5 + (i - 1) * 61, 141, "w-[54px] h-[30px]")
+    alphaBoxes[i] = TW.Box(strip2, "absolute w-[54px] h-[30px]")
   end
   head(page, COL2, 192, "Arbitrary colours")
   put(page, COL2, 208, "w-[120px] h-[28px] bg-[#1e3a8a] border border-[#fbbf24]")
@@ -105,8 +106,8 @@ pages[1] = { name = "Colours", build = function(page)
     end
     classesLine:SetText("bg-" .. name .. "   text-" .. name .. "   border-" .. name)
     for i, a in ipairs(alphas) do
-      alphaBoxes[i]:SetClasses(string.format("absolute left-[%dpx] top-[141px] w-[54px] h-[30px] bg-%s/%d",
-        COL2 + 5 + (i - 1) * 61, name, a))
+      alphaBoxes[i]:SetClasses(string.format("absolute left-[%dpx] top-[5px] w-[54px] h-[30px] bg-%s/%d",
+        5 + (i - 1) * 61, name, a))
     end
   end
 
