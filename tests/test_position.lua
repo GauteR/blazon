@@ -1,0 +1,60 @@
+local here = arg and arg[0] or "tests/test_position.lua"
+local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
+
+local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Position.lua" })
+
+local function anchors(classes)
+  local list = TW.Position.Anchors(TW.Parser.Parse(classes).base)
+  if not list then return "nil" end
+  local out = {}
+  for i, a in ipairs(list) do out[i] = string.format("%s %g,%g", a.point, a.x, a.y) end
+  return table.concat(out, " | ")
+end
+
+-- only absolute elements are positioned
+t.assert_eq(anchors("top-2 left-4"), "nil", "no position class: not positioned")
+t.assert_eq(anchors("relative top-2"), "nil", "relative: not positioned")
+t.assert_eq(anchors("static top-2"), "nil", "static: not positioned")
+
+-- single anchors (y grows upwards in WoW, so top insets are negative)
+t.assert_eq(anchors("absolute"), "TOPLEFT 0,0", "absolute alone sits at the top left")
+t.assert_eq(anchors("absolute top-2 left-4"), "TOPLEFT 16,-8", "top-2 left-4")
+t.assert_eq(anchors("absolute right-2 bottom-2"), "BOTTOMRIGHT -8,8", "right-2 bottom-2")
+t.assert_eq(anchors("absolute top-2 right-4"), "TOPRIGHT -16,-8", "top-2 right-4")
+t.assert_eq(anchors("absolute left-2"), "TOPLEFT 8,0", "left only defaults the top to 0")
+t.assert_eq(anchors("absolute bottom-1"), "BOTTOMLEFT 0,4", "bottom only defaults the left to 0")
+t.assert_eq(anchors("absolute right-1"), "TOPRIGHT -4,0", "right only defaults the top to 0")
+
+-- stretching between two edges
+t.assert_eq(anchors("absolute inset-0"), "TOPLEFT 0,0 | BOTTOMRIGHT 0,0", "inset-0 fills the parent")
+t.assert_eq(anchors("absolute inset-1"), "TOPLEFT 4,-4 | BOTTOMRIGHT -4,4", "inset-1")
+t.assert_eq(anchors("absolute inset-x-0 top-[26px] bottom-0"), "TOPLEFT 0,-26 | BOTTOMRIGHT 0,0", "inset-x-0 with top and bottom")
+t.assert_eq(anchors("absolute inset-x-1 top-2"), "TOPLEFT 4,-8 | TOPRIGHT -4,-8", "inset-x-1 top-2 stretches the width only")
+t.assert_eq(anchors("absolute inset-y-1 left-2"), "TOPLEFT 8,-4 | BOTTOMLEFT 8,4", "inset-y-1 left-2 stretches the height only")
+t.assert_eq(anchors("absolute inset-0 left-2"), "TOPLEFT 8,0 | BOTTOMRIGHT 0,0", "a later single edge overrides inset-0")
+
+-- negative and arbitrary values
+t.assert_eq(anchors("absolute -top-2 -left-2"), "TOPLEFT -8,8", "negative insets move outside the parent")
+t.assert_eq(anchors("absolute top-[3px] left-[0.5rem]"), "TOPLEFT 8,-3", "arbitrary insets")
+t.assert_eq(anchors("absolute -top-[1px] -right-[1px]"), "TOPRIGHT 1,1", "negative arbitrary insets")
+
+-- centring: inset on both sides plus auto margins (as in CSS)
+t.assert_eq(anchors("absolute inset-0 m-auto"), "CENTER 0,0", "inset-0 m-auto centres")
+t.assert_eq(anchors("absolute inset-0 mx-auto"), "TOP 0,0 | BOTTOM 0,0", "mx-auto centres horizontally only")
+t.assert_eq(anchors("absolute inset-y-0 my-auto left-2"), "LEFT 8,0", "my-auto with a left edge anchors at the left middle")
+t.assert_eq(anchors("absolute inset-0 my-auto left-2"), "LEFT 8,0 | RIGHT 0,0", "inset-0 keeps the right edge, so the width still stretches")
+t.assert_eq(anchors("absolute left-4 right-0 top-0 bottom-0 m-auto"), "CENTER 8,0", "offsets shift the centre by half the difference")
+t.assert_eq(anchors("absolute top-2 bottom-0 my-auto left-0"), "LEFT 0,-4", "vertical offsets shift the middle")
+t.assert_eq(anchors("absolute m-auto"), "TOPLEFT 0,0", "auto margins need insets on both sides, as in CSS")
+t.assert_eq(anchors("absolute left-2 m-auto"), "TOPLEFT 8,0", "auto margins with a single edge do nothing")
+
+-- state variants can change the insets
+local parsed = TW.Parser.Parse("absolute top-2 hover:top-4")
+local function resolvedAnchors(state)
+  local a = TW.Position.Anchors(TW.Style.Resolve(parsed, state))
+  return a[1].point .. " " .. a[1].x .. "," .. a[1].y
+end
+t.assert_eq(resolvedAnchors({}), "TOPLEFT 0,-8", "base inset")
+t.assert_eq(resolvedAnchors({ hover = true }), "TOPLEFT 0,-16", "hover:top-4 changes the inset")
+
+t.finish()

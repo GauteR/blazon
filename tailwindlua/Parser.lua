@@ -37,6 +37,20 @@ local REASON_ITALIC = "WoW has no synthetic italic, and this library bundles no 
 local REASON_TRACKING = "WoW has no letter-spacing API"
 local REASON_MONO = "the client ships no monospace font"
 
+-- Frame strata names for z-[name]. A WoW extension: Tailwind's z-index is a number.
+local STRATA = {
+  background = "BACKGROUND", low = "LOW", medium = "MEDIUM", high = "HIGH", dialog = "DIALOG",
+  fullscreen = "FULLSCREEN", fullscreen_dialog = "FULLSCREEN_DIALOG", tooltip = "TOOLTIP",
+}
+
+-- Inset classes, longest names first so "inset-x" is tried before "inset".
+local INSETS = {
+  { "inset-x", { "left", "right" } }, { "inset-y", { "top", "bottom" } },
+  { "inset", { "top", "right", "bottom", "left" } },
+  { "top", { "top" } }, { "right", { "right" } }, { "bottom", { "bottom" } }, { "left", { "left" } },
+}
+local POSITIONS = { absolute = true, relative = true, static = true }
+
 local cache = {}
 local unknownHandler = nil
 
@@ -86,6 +100,40 @@ local function bracketLength(token)
   return V.Length(inner:match("^length:(.+)$") or inner)
 end
 
+-- top-2, -left-[3px], inset-x-1 ...: returns true/false when the class is an inset class, nil if not.
+local function applyInset(style, cls)
+  for _, entry in ipairs(INSETS) do
+    local name, sides = entry[1], entry[2]
+    local neg, token = cls:match("^(%-?)" .. name:gsub("%-", "%%-") .. "%-(.+)$")
+    if token then
+      local v = spacingValue(token)
+      if v == nil then return false end
+      if neg == "-" and v ~= 0 then v = -v end
+      for _, side in ipairs(sides) do style[side] = v end
+      return true
+    end
+  end
+  return nil
+end
+
+-- z-10, -z-10, z-[5], z-[high]
+local function applyLayer(style, cls)
+  local neg, token = cls:match("^(%-?)z%-(.+)$")
+  if not token then return nil end
+  if token == "auto" then return true end
+  local inner = V.Bracket(token)
+  local n = tonumber((inner or token):match("^%d+$") or "")
+  if n then
+    style.zIndex = neg == "-" and -n or n
+    return true
+  end
+  if inner and STRATA[inner:lower()] and neg == "" then
+    style.strata = STRATA[inner:lower()]
+    return true
+  end
+  return false
+end
+
 local function setSides(style, which, value)
   local p = style.padding
   if not p then
@@ -100,6 +148,20 @@ end
 
 -- Apply one utility class to a style table. Returns true when recognised.
 local function applyUtility(style, cls)
+  if POSITIONS[cls] then
+    style.position = cls
+    return true
+  end
+  if cls == "m-auto" or cls == "mx-auto" or cls == "my-auto" then
+    if cls ~= "my-auto" then style.autoX = true end
+    if cls ~= "mx-auto" then style.autoY = true end
+    return true
+  end
+  local handled = applyInset(style, cls)
+  if handled ~= nil then return handled end
+  handled = applyLayer(style, cls)
+  if handled ~= nil then return handled end
+
   -- padding: p-4, px-2, pt-0 ...
   local side, rest = cls:match("^p([xytrbl]?)%-(.+)$")
   if side then
