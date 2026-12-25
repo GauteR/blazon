@@ -16,15 +16,17 @@ Forever (`Interface: 16001`) only.
 
 ## Modules
 
+The global is `TailwindLUA`; `TW` below is the short alias (`local TW = TailwindLUA`).
+
 | Term | Meaning |
 | --- | --- |
-| `TailwindLUA.Tokens` | Design token lookups. Pure Lua |
-| `TailwindLUA.Parser` | Class string to style table, cached per string. Pure Lua |
-| `TailwindLUA.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
-| `TailwindLUA.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
-| `TailwindLUA.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
-| `TailwindLUA.Presets` | `Panel` and `Window`, built on the widgets. Not created when `ENABLED` is false |
-| `TailwindLUA.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
+| `TW.Tokens` | Design token lookups. Pure Lua |
+| `TW.Parser` | Class string to style table, cached per string. Pure Lua |
+| `TW.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
+| `TW.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
+| `TW.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
+| `TW.Presets` | `Panel` and `Window`, built on the widgets. Not created when `ENABLED` is false |
+| `TW.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
 
 ## Config flags
 

@@ -24,9 +24,9 @@ Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palett
 A box with `flex` positions the children you give it with `box:Add(child)` (they must already be children of that box). Children are anchored `TOPLEFT` inside the box.
 
 ```lua
-local row = TailwindLUA.Box(parent, "flex gap-2 p-2 justify-between items-center w-64")
-row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
-row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
+local row = TW.Box(parent, "flex gap-2 p-2 justify-between items-center w-64")
+row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
+row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 ```
 
 - A box without `w-*`/`h-*` fits its content plus padding, and re-fits when the layout runs again.
@@ -37,8 +37,8 @@ row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 ## Presets
 
-- `TailwindLUA.Panel(parent, classes)`: a flat dark box (`bg-slate-900 border border-slate-600`); extra classes override the defaults.
-- `TailwindLUA.Window({ name, title, width, height, classes })`: a hidden, movable window with a title bar, a close button and Escape-to-close (needs `name`). Put content in `window.content` (everything below the title bar). `window:SetWindowTitle(text)` changes the title. `classes` replaces the default panel look.
+- `TW.Panel(parent, classes)`: a flat dark box (`bg-slate-900 border border-slate-600`); extra classes override the defaults.
+- `TW.Window({ name, title, width, height, classes })`: a hidden, movable window with a title bar, a close button and Escape-to-close (needs `name`). Put content in `window.content` (everything below the title bar). `window:SetWindowTitle(text)` changes the title. `classes` replaces the default panel look.
 
 ## State variants
 

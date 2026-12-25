@@ -14,3 +14,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Layout.Compute`: pure flex maths (direction, gap, justify, items incl. stretch, padding, auto size). `box:Add(child)` / `box:Relayout()` apply it to frames.
 - `Panel` and `Window` presets (title bar, close button, drag, Escape).
 - `Box`, `Text` and `Button` widgets (not created when `Config.ENABLED` is false).
+- Short global alias `TW` for `TailwindLUA`, set only when the name is free.

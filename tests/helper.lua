@@ -38,6 +38,7 @@ function M.new(scriptPath)
   -- Load addon files (relative to the nested addon folder) in TOC order, with a fresh global.
   function t.load(files)
     TailwindLUA = nil
+    TW = nil
     for _, file in ipairs(files) do
       dofile(base .. file)
     end

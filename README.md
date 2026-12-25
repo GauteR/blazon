@@ -3,13 +3,15 @@
 [Tailwind CSS](https://tailwindcss.com/) for World of Warcraft: Forever (`Interface: 16001`) addons. Style frames with utility classes instead of hand-written `SetBackdrop`, `SetPoint` and colour code:
 
 ```lua
-local box = TailwindLUA.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
-local btn = TailwindLUA.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-slate-600 disabled:bg-slate-900", { text = "OK" })
-local label = TailwindLUA.Text(box, "text-sm text-amber-400", "Hello")
+local TW = TailwindLUA   -- the global is TailwindLUA; TW is a short alias (see below)
 
-local row = TailwindLUA.Box(UIParent, "flex gap-2 p-2 justify-between items-center w-64")
-row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
-row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
+local box = TW.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
+local btn = TW.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-slate-600 disabled:bg-slate-900", { text = "OK" })
+local label = TW.Text(box, "text-sm text-amber-400", "Hello")
+
+local row = TW.Box(UIParent, "flex gap-2 p-2 justify-between items-center w-64")
+row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
+row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 ```
 
 The class names, the spacing scale (4px per unit), the colour palette and the `hover:`/`disabled:` variants follow Tailwind, so what you know from the web carries over. It has no user interface of its own: it is a library other addons depend on.
@@ -25,13 +27,15 @@ Add the library to your TOC and guard against it being missing:
 ```
 
 ```lua
-local TW = TailwindLUA          -- global; nil when the addon is not installed
+local TW = TailwindLUA          -- nil when the addon is not installed
 if TW and TW.Box then
   -- Box, Text, Button, Panel and Window exist when Config.ENABLED is true
 end
 ```
 
-The pure parts work without the client, so you can unit-test your own class strings: `TailwindLUA.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
+The library's global is `TailwindLUA`. It also sets the short global `TW` as an alias, but only when no other addon has already defined `TW`, and it never overwrites one. `TW` is a common name, so in your own code prefer `local TW = TailwindLUA`: it is short, works whether or not the global alias exists, and cannot collide.
+
+The pure parts work without the client, so you can unit-test your own class strings: `TW.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
 
 ## Design
 
