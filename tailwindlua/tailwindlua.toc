@@ -9,6 +9,7 @@ Config.lua
 Tokens.lua
 Parser.lua
 Style.lua
+Layout.lua
 Apply.lua
 Widgets.lua
 Demo.lua
