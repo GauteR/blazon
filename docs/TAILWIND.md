@@ -1,3 +1,8 @@
+---
+title: Tailwind coverage
+nav_order: 4
+---
+
 # Tailwind coverage
 
 TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. This page lists what is covered, how WoW differs from the web, and what is planned. Planned items are intentions, not promises.

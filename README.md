@@ -70,6 +70,8 @@ The full coverage list is in [`docs/TAILWIND.md`](docs/TAILWIND.md).
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Terms |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes |
 
+The `docs/` folder is also a Jekyll site (just-the-docs theme) for GitHub Pages. Preview it locally with `cd docs && bundle install && bundle exec jekyll serve`.
+
 ## Development
 
 ```bash

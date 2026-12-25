@@ -1,3 +1,8 @@
+---
+title: Glossary
+nav_order: 5
+---
+
 # Glossary - TailwindLUA
 
 Forever (`Interface: 16001`) only.

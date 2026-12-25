@@ -1,0 +1,7 @@
+# Local preview of the documentation site:
+#   cd docs && bundle install && bundle exec jekyll serve
+# This mirrors what GitHub Pages builds from the docs folder.
+source "https://rubygems.org"
+
+gem "github-pages", group: :jekyll_plugins
+gem "webrick"
