@@ -232,6 +232,16 @@ local mt1 = BZ.Text(mtext, "w-8 h-4 ml-2", "x")
 mtext:Add(mt1)
 t.assert_eq(pt(mt1), "TOPLEFT:8,0", "text children respect margins too")
 
+-- space-x skips hidden and absolute children
+local sp = BZ.Box(UIParent, "flex space-x-2")
+local sp1 = BZ.Box(sp, "w-8 h-4")
+local sp2 = BZ.Box(sp, "w-8 h-4 hidden")
+local sp3 = BZ.Box(sp, "absolute w-8 h-4")
+local sp4 = BZ.Box(sp, "w-4 h-4")
+for _, c in ipairs({ sp1, sp2, sp3, sp4 }) do sp:Add(c) end
+t.assert_eq(pt(sp4), "TOPLEFT:40,0", "the space is added once: hidden and absolute children are not in the flow")
+t.assert_eq(sp.width, 56, "and the container fits only the children in the flow")
+
 -- absolute children are out of the flex flow
 local flow = BZ.Box(UIParent, "flex gap-2")
 local inFlow = BZ.Box(flow, "w-8 h-4")

@@ -11,6 +11,7 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 | --- | --- |
 | [Padding](https://tailwindcss.com/docs/padding) | `p-N`, `px-N`, `py-N`, `pt-N`, `pr-N`, `pb-N`, `pl-N` |
 | [Margin](https://tailwindcss.com/docs/margin) | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, negative (`-mt-2`), arbitrary (`m-[13px]`) and `auto` (`ml-auto`, `mx-auto`) |
+| [Space between](https://tailwindcss.com/docs/space) | `space-x-N`, `space-y-N`, negative (`-space-x-2`) and arbitrary (`space-x-[6px]`) |
 | [Width](https://tailwindcss.com/docs/width), [height](https://tailwindcss.com/docs/height), [size](https://tailwindcss.com/docs/size) | `w-N`, `h-N`, `size-N` |
 | [Background colour](https://tailwindcss.com/docs/background-color) | `bg-<colour>`, `bg-<colour>/<opacity>` |
 | [Border width](https://tailwindcss.com/docs/border-width), [colour](https://tailwindcss.com/docs/border-color) | `border` (1px), `border-0/2/4/8`, `border-<colour>` |
@@ -102,6 +103,7 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 - The layout runs again on `Add`, `SetClasses`, state changes (so `hover:gap-4` works) and `box:Relayout()`. Call `Relayout()` yourself after a child changes size or text.
 - Margins (`m-*`, `mx-*`, `mt-*` and so on, also negative) count towards a child's outer size: they grow an auto-sized box, take part in `justify-*` and `items-*`, and a negative margin pulls a child back over its neighbour. Margins do not collapse.
 - Auto margins (`ml-auto`, `mr-auto`, `mt-auto`, `mb-auto`, `mx-auto`, `my-auto`) take the free space and win over `justify-*` and `items-*`: `ml-auto` pushes a child to the end, `mx-auto` centres it. With no free space they are 0.
+- `space-x-*` and `space-y-*` add space before every child except the first, as in Tailwind (a left or top margin on all but the first). They add to `gap` and to margins, apply on their own axis whatever the flex direction (`space-x` in a column offsets each child but the first to the right), and skip hidden and absolute children. `space-x-reverse` and `space-y-reverse` are not supported.
 - Margins have no effect on a child of a box that is not `flex`.
 - Not supported: wrapping, `grow`/`shrink`, percentage sizes, removing a child.
 

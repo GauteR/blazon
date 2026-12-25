@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Renamed to Blazon** (was TailwindLUA) to avoid the Tailwind trademark. The addon folder and TOC are now `blazon` (was `tailwind-lua`), the Lua global is `Blazon` (was `TailwindLUA`), the short alias is `BZ` (was `TW`), the per-frame table is `frame.bz` (was `frame.tw`) and the demo command is `/bzdemo` (was `/twdemo`).
 
 ### Added
+- `space-x-*` and `space-y-*` in flex containers, also negative and arbitrary values (#4).
 - Margins on absolute elements: a margin is added to the inset of the edge in use (#4).
 - Margins: `m-*`, `mx/my/mt/mr/mb/ml-*` with negative and arbitrary values, and auto margins (`ml-auto`, `mx-auto`) in flex layouts (#4).
 - `docs/RELEASE.md` and `docs/CURSEFORGE.md` (CurseForge project page text), and the CurseForge project ID in the TOC.

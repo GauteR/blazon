@@ -5,7 +5,7 @@
 -- style: a resolved style table (direction, gap, justify, items, padding, width, height).
 -- sizes: array of { width, height } for the children, in order. An entry may also carry
 --   margin = { top, right, bottom, left } and auto = { top =, right =, bottom =, left = true } (auto margins).
---   Margins count towards the outer size; auto margins take the free space and win over justify/items.
+--   Margins count towards the outer size (so does style.spaceX / spaceY, a margin on all but the first child); auto margins take the free space and win over justify/items.
 -- Positions are offsets from the container's top-left corner, y growing downwards.
 -- Without an explicit width or height the container fits its content plus padding.
 Blazon = Blazon or {}
@@ -27,8 +27,26 @@ local function axisMargins(entry, row)
   return m.top, m.bottom, a.top, a.bottom, m.left, m.right, a.left, a.right
 end
 
+-- space-x / space-y: like Tailwind, a left / top margin on every child but the first. The sizes
+-- are copied so the caller's tables (and their margin tables) are never changed.
+local function withSpace(style, sizes)
+  local sx, sy = style.spaceX or 0, style.spaceY or 0
+  if (sx == 0 and sy == 0) or #sizes < 2 then return sizes end
+  local out = { sizes[1] }
+  for i = 2, #sizes do
+    local e = sizes[i]
+    local m = e.margin or NO_PADDING
+    out[i] = {
+      e[1], e[2], auto = e.auto,
+      margin = { top = m.top + sy, right = m.right, bottom = m.bottom, left = m.left + sx },
+    }
+  end
+  return out
+end
+
 function L.Compute(style, sizes)
   style = style or {}
+  sizes = withSpace(style, sizes)
   local pad = style.padding or NO_PADDING
   local gap = style.gap or 0
   local row = (style.direction or "row") == "row"
