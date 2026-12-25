@@ -70,17 +70,24 @@ local TEXT_FIELDS = {
     write = function(fs, v) fs:SetTextColor(v[1], v[2], v[3], v[4]) end,
   },
   {
-    key = "font",
+    -- A font path the client rejects raises in SetFont; the pcall keeps the old font instead.
+    key = "fontFile",
+    has = function(fs) return fs.SetFont ~= nil and fs.GetFont ~= nil end,
+    value = function(style) return style.fontFile end,
+    read = function(fs) return (fs:GetFont()) end,
+    write = function(fs, v)
+      local _, size, flags = fs:GetFont()
+      if v then pcall(fs.SetFont, fs, v, size, flags) end
+    end,
+  },
+  {
+    key = "fontSize",
     has = function(fs) return fs.SetFont ~= nil and fs.GetFont ~= nil end,
     value = function(style) return style.fontSize end,
-    read = function(fs) return { fs:GetFont() } end,
-    write = function(fs, v)
-      if type(v) == "number" then
-        local path, _, flags = fs:GetFont()
-        fs:SetFont(path or STANDARD_TEXT_FONT or FALLBACK_FONT, v, flags)
-      elseif v[1] then
-        fs:SetFont(v[1], v[2], v[3])
-      end
+    read = function(fs) return select(2, fs:GetFont()) end,
+    write = function(fs, size)
+      local path, _, flags = fs:GetFont()
+      pcall(fs.SetFont, fs, path or STANDARD_TEXT_FONT or FALLBACK_FONT, size, flags)
     end,
   },
   {

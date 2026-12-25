@@ -9,6 +9,7 @@
 TailwindLUA = TailwindLUA or {}
 local TW = TailwindLUA
 local T = TW.Tokens
+local V = TW.Values
 
 TW.Parser = TW.Parser or {}
 local P = TW.Parser
@@ -56,11 +57,33 @@ function P.UnsupportedReason(cls)
   return nil
 end
 
--- "slate-800/50" -> colour table (or nil)
+-- A spacing value: a Tailwind step ("4", "0.5", "px") or an arbitrary length ("[13px]", "[2rem]").
+local function spacingValue(token)
+  local inner = V.Bracket(token)
+  if inner then return V.Length(inner) end
+  return T.Spacing(token)
+end
+
+-- "slate-800/50", "[#1e293b]" or "[#1e293b]/50" -> colour table (or nil)
 local function parseColor(spec)
   local name, opacity = spec:match("^(.-)/(%d+)$")
-  if name then return T.Color(name, tonumber(opacity)) end
-  return T.Color(spec)
+  local base = name or spec
+  local inner = V.Bracket(base)
+  local color
+  if inner then
+    color = V.Color(inner:match("^color:(.+)$") or inner)
+  else
+    color = T.Color(base)
+  end
+  if color and opacity then color[4] = tonumber(opacity) / 100 end
+  return color
+end
+
+-- "[18px]" or "[length:18px]" -> pixels (or nil)
+local function bracketLength(token)
+  local inner = V.Bracket(token)
+  if not inner then return nil end
+  return V.Length(inner:match("^length:(.+)$") or inner)
 end
 
 local function setSides(style, which, value)
@@ -80,7 +103,7 @@ local function applyUtility(style, cls)
   -- padding: p-4, px-2, pt-0 ...
   local side, rest = cls:match("^p([xytrbl]?)%-(.+)$")
   if side then
-    local v = T.Spacing(rest)
+    local v = spacingValue(rest)
     if v == nil then return false end
     setSides(style, side, v)
     return true
@@ -88,7 +111,7 @@ local function applyUtility(style, cls)
 
   rest = cls:match("^w%-(.+)$")
   if rest then
-    local v = T.Spacing(rest)
+    local v = spacingValue(rest)
     if v == nil then return false end
     style.width = v
     return true
@@ -96,7 +119,7 @@ local function applyUtility(style, cls)
 
   rest = cls:match("^h%-(.+)$")
   if rest then
-    local v = T.Spacing(rest)
+    local v = spacingValue(rest)
     if v == nil then return false end
     style.height = v
     return true
@@ -104,7 +127,7 @@ local function applyUtility(style, cls)
 
   rest = cls:match("^size%-(.+)$")
   if rest then
-    local v = T.Spacing(rest)
+    local v = spacingValue(rest)
     if v == nil then return false end
     style.width, style.height = v, v
     return true
@@ -112,7 +135,7 @@ local function applyUtility(style, cls)
 
   rest = cls:match("^gap%-(.+)$")
   if rest then
-    local v = T.Spacing(rest)
+    local v = spacingValue(rest)
     if v == nil then return false end
     style.gap = v
     return true
@@ -136,6 +159,11 @@ local function applyUtility(style, cls)
       style.borderWidth = BORDER_WIDTH[rest]
       return true
     end
+    local width = bracketLength(rest)
+    if width then
+      style.borderWidth = width
+      return true
+    end
     local c = parseColor(rest)
     if not c then return false end
     style.borderColor = c
@@ -148,7 +176,7 @@ local function applyUtility(style, cls)
   end
   rest = cls:match("^rounded%-(.+)$")
   if rest then
-    local v = T.Radius(rest)
+    local v = T.Radius(rest) or bracketLength(rest)
     if v == nil then return false end
     style.radius = v
     return true
@@ -172,7 +200,7 @@ local function applyUtility(style, cls)
       style.shadowColor = c
       return true
     end
-    local size = T.FontSize(rest)
+    local size = T.FontSize(rest) or bracketLength(rest)
     if size then
       style.fontSize = size
       return true
@@ -196,7 +224,15 @@ local function applyUtility(style, cls)
       style.leading = { mult = LEADING[rest] }
       return true
     end
-    local v = T.Spacing(rest)
+    local inner = V.Bracket(rest)
+    if inner then
+      local mult = V.Number(inner)
+      if mult then
+        style.leading = { mult = mult }
+        return true
+      end
+    end
+    local v = spacingValue(rest)
     if v == nil then return false end
     style.leading = { px = v }
     return true
@@ -217,8 +253,19 @@ local function applyUtility(style, cls)
       style.maxLines = 0
       return true
     end
-    if not rest:match("^%d+$") then return false end
-    style.maxLines = tonumber(rest)
+    local n = rest:match("^%d+$") or (V.Bracket(rest) or ""):match("^%d+$")
+    if not n then return false end
+    style.maxLines = tonumber(n)
+    return true
+  end
+
+  -- font-[Fonts/ARIALN.TTF]: a font file the client already has. Forward slashes become
+  -- backslashes; underscores are kept as they are (unlike Tailwind, where they mean spaces).
+  rest = cls:match("^font%-(.+)$")
+  if rest and V.Bracket(rest) then
+    local path = V.Bracket(rest):gsub("/", "\\")
+    if not path:lower():match("%.[to]tf$") then return false end
+    style.fontFile = path
     return true
   end
 

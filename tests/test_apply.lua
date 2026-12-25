@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Case.lua", "Apply.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Case.lua", "Apply.lua" }
 
 local function resolved(TW, classes, state)
   return TW.Style.Resolve(TW.Parser.Parse(classes), state)
@@ -189,5 +189,24 @@ t.assert_eq(tf.text, "def", "removing the class restores the raw text")
 A.WrapSetText(tf)
 tf:SetText("again")
 t.assert_eq(tf.text, "again", "wrapping twice does not double wrap")
+
+-- font files through classes: applied, restored, and a bad path does not raise
+fakes.install()
+TW = t.load(FILES)
+A = TW.Apply
+fs = CreateFrame("Frame"):CreateFontString()
+A.Text(fs, resolved(TW, "font-[Fonts/ARIALN.TTF] text-lg"))
+t.assert_eq(fs.font[1] .. "|" .. fs.font[2], "Fonts\\ARIALN.TTF|18", "font file and size from classes")
+A.Text(fs, resolved(TW, "font-[Fonts/ARIALN.TTF]"))
+t.assert_eq(fs.font[1] .. "|" .. fs.font[2], "Fonts\\ARIALN.TTF|12", "font file alone keeps the default size")
+A.Text(fs, resolved(TW, "text-sm"))
+t.assert_eq(fs.font[1] .. "|" .. fs.font[2], "Fonts\\FRIZQT__.TTF|14", "size alone keeps (restores) the default font file")
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(fs.font[1] .. "|" .. fs.font[2], "Fonts\\FRIZQT__.TTF|12", "font returns to the defaults")
+local bad = CreateFrame("Frame"):CreateFontString()
+bad.failFont = true
+ok = pcall(A.Text, bad, resolved(TW, "font-[Fonts/Missing.ttf]"))
+t.assert_eq(ok, true, "a font path the client rejects does not raise")
+t.assert_eq(bad.font[1], "Fonts\\FRIZQT__.TTF", "and the font is unchanged")
 
 t.finish()

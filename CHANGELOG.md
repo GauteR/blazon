@@ -19,3 +19,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Case.Transform`: escape-safe case transforms for ASCII and Latin-1 (incl. Nordic letters), independent of `string.upper`.
 - Valid Tailwind that WoW cannot do (font weights, `italic`, `tracking-*`, `font-mono`) is reported as unsupported with a reason.
 - Text styles restore the client's own values when a class (e.g. a `hover:` colour) goes away.
+- Arbitrary values: `w-[13px]`, `p-[0.5rem]`, `bg-[#1e293b]/50`, `text-[18px]`, `leading-[1.4]`, `font-[Fonts/ARIALN.TTF]` and more (px/rem lengths, hex/rgb colours).

@@ -15,6 +15,15 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 
 Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palette: `slate` (50-950), plus `red`, `amber`, `yellow`, `green`, `blue` (selected shades). The full default palette is planned; see [`TAILWIND.md`](TAILWIND.md).
 
+## Arbitrary values
+
+Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem]`, `p-[6px]`, `px-[0.5rem]`, `gap-[6px]`, `size-[10px]`, `border-[3px]`, `rounded-[5px]`, `text-[18px]`, `leading-[1.4]` (a multiplier) or `leading-[20px]`, `line-clamp-[4]`.
+
+- Lengths are `px` or `rem` (1rem = 16px). A bare `0` is allowed. Not supported: `em`, percentages, `calc()`, negative values.
+- Colours work for every colour class (`bg-`, `border-`, `text-`, `text-shadow-`): `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(30,41,59)`, `rgba(255,0,0,0.5)` (commas, no spaces). `bg-[#1e293b]/50` sets the alpha. `text-[length:18px]` and `text-[color:#fff]` pick the type when needed, as in Tailwind.
+- `font-[Fonts/ARIALN.TTF]` sets the font file, from a file the client already has (nothing is bundled). It must end in `.ttf` or `.otf`. Forward slashes are turned into backslashes. Unlike Tailwind, underscores are not turned into spaces, so `FRIZQT__.TTF` works. A path the client rejects leaves the font unchanged.
+- An invalid arbitrary value is reported as an unknown class.
+
 ## Text
 
 `TW.Text(parent, classes, text)` takes the text classes plus `w-*`/`h-*`; alignment needs a width (and `align-*` a height) to have an effect. `text:SetClasses(classes)` restyles it. A class that goes away (for example a `hover:` colour) returns the text to the client font object's own value.

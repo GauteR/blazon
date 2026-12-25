@@ -1,7 +1,7 @@
 local here = arg and arg[0] or "tests/test_layout.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Parser.lua", "Layout.lua" })
+local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Layout.lua" })
 local L = TW.Layout
 
 local function compute(classes, sizes)

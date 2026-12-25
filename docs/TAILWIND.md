@@ -24,6 +24,8 @@ TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defau
 
 ## Covered today
 
+Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file]`), see [`CLASSES.md`](CLASSES.md).
+
 Padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants. Exact class lists: [`CLASSES.md`](CLASSES.md).
 
 ## Planned (Tailwind features not covered yet)
@@ -34,7 +36,6 @@ TailwindLUA ships no external assets: no fonts, no images, no textures. Everythi
 - The full default colour palette (all families and shades).
 - Margin, `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
 - Fractions and `full` sizes (`w-1/2`, `w-full`), `min-*`/`max-*`.
-- Arbitrary values (`w-[13px]`, `bg-[#1e293b]`).
 - Stacked variants (`hover:disabled:`), `focus:`, `first:`/`last:`, `group-hover:`.
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
 - Rendering `rounded-*`.

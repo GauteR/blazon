@@ -1,7 +1,7 @@
 local here = arg and arg[0] or "tests/test_parser.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Parser.lua" })
+local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua" })
 local P = TW.Parser
 
 local function box(c) return { c[1], c[2], c[3], c[4] } end
@@ -180,5 +180,42 @@ DEFAULT_CHAT_FRAME = nil
 t.assert_eq(#lines, 2, "strict reports unknown and unsupported")
 t.assert_eq(lines[1]:find("unknown class", 1, true) ~= nil, true, "unknown wording")
 t.assert_eq(lines[2]:find("not supported", 1, true) ~= nil, true, "unsupported wording")
+
+-- arbitrary values (Tailwind [..] syntax): px and rem lengths, hex and rgb colours
+local function sides2(s) return s and (s.top .. "," .. s.right .. "," .. s.bottom .. "," .. s.left) or "nil" end
+r = P.Parse("w-[13px] h-[2rem]")
+t.assert_eq(r.base.width .. "x" .. r.base.height, "13x32", "w-[13px] h-[2rem]")
+t.assert_eq(sides2(P.Parse("p-[6px] px-[0.5rem]").base.padding), "6,8,6,8", "p-[6px] px-[0.5rem]")
+t.assert_eq(P.Parse("gap-[6px]").base.gap, 6, "gap-[6px]")
+r = P.Parse("size-[10px]")
+t.assert_eq(r.base.width .. "x" .. r.base.height, "10x10", "size-[10px]")
+t.assert_color(P.Parse("bg-[#1e293b]").base.bg, { 0x1e / 255, 0x29 / 255, 0x3b / 255, 1 }, "bg-[#hex]")
+t.assert_color(P.Parse("bg-[#1e293b]/50").base.bg, { 0x1e / 255, 0x29 / 255, 0x3b / 255, 0.5 }, "bg-[#hex]/50 sets the alpha")
+t.assert_color(P.Parse("bg-[rgb(30,41,59)]").base.bg, { 30 / 255, 41 / 255, 59 / 255, 1 }, "bg-[rgb()]")
+t.assert_color(P.Parse("bg-[#12345678]").base.bg, { 0x12 / 255, 0x34 / 255, 0x56 / 255, 0x78 / 255 }, "bg-[#rrggbbaa]")
+t.assert_eq(P.Parse("border-[3px]").base.borderWidth, 3, "border-[3px]")
+t.assert_color(P.Parse("border-[#ff0000]").base.borderColor, { 1, 0, 0, 1 }, "border-[#hex] is a colour")
+t.assert_eq(P.Parse("rounded-[5px]").base.radius, 5, "rounded-[5px]")
+t.assert_eq(P.Parse("text-[18px]").base.fontSize, 18, "text-[18px] is a size")
+t.assert_color(P.Parse("text-[#ff0000]").base.textColor, { 1, 0, 0, 1 }, "text-[#hex] is a colour")
+t.assert_eq(P.Parse("text-[length:18px]").base.fontSize, 18, "text-[length:..] hint")
+t.assert_color(P.Parse("text-[color:#fff]").base.textColor, { 1, 1, 1, 1 }, "text-[color:..] hint")
+t.assert_eq(P.Parse("leading-[1.4]").base.leading.mult, 1.4, "leading-[1.4] is a multiplier")
+t.assert_eq(P.Parse("leading-[20px]").base.leading.px, 20, "leading-[20px] is pixels")
+t.assert_eq(P.Parse("line-clamp-[4]").base.maxLines, 4, "line-clamp-[4]")
+t.assert_color(P.Parse("text-shadow-[#ff0000]").base.shadowColor, { 1, 0, 0, 1 }, "text-shadow-[#hex]")
+t.assert_color(P.Parse("hover:bg-[#fff]").variants.hover.bg, { 1, 1, 1, 1 }, "arbitrary values work behind a variant")
+
+-- font files: forward slashes become backslashes, the file must be .ttf or .otf
+t.assert_eq(P.Parse("font-[Fonts/ARIALN.TTF]").base.fontFile, "Fonts\\ARIALN.TTF", "font-[path] with forward slashes")
+t.assert_eq(P.Parse("font-[Fonts\\FRIZQT__.TTF]").base.fontFile, "Fonts\\FRIZQT__.TTF", "font-[path] keeps backslashes and underscores")
+t.assert_eq(#P.Parse("font-[Fonts/readme.txt]").unknown, 1, "font-[..] needs a .ttf or .otf file")
+t.assert_eq(#P.Parse("font-[nope]").unknown, 1, "font-[nope] is unknown")
+
+-- invalid arbitrary values are unknown, and do not hide the valid classes beside them
+r = P.Parse("w-[13em] w-[50%] bg-[red] w-[] w-[13px p-2")
+t.assert_eq(#r.unknown, 5, "five invalid arbitrary values reported")
+t.assert_eq(r.base.width, nil, "none of them set a width")
+t.assert_eq(r.base.padding ~= nil, true, "valid classes still apply")
 
 t.finish()

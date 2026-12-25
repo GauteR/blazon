@@ -1,7 +1,7 @@
 local here = arg and arg[0] or "tests/test_style.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua" })
+local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua" })
 local parsed = TW.Parser.Parse("w-8 bg-slate-800 border hover:bg-slate-700 active:bg-slate-600 disabled:bg-slate-900 hover:border-2")
 local S = TW.Style
 

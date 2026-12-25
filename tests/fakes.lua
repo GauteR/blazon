@@ -31,7 +31,10 @@ local function newFontString()
   function fs:GetText() return self.text end
   function fs:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
   function fs:GetFont() return self.font[1], self.font[2], self.font[3] end
-  function fs:SetFont(path, size, flags) self.font = { path, size, flags } end
+  function fs:SetFont(path, size, flags)
+    if self.failFont then error("invalid font file") end
+    self.font = { path, size, flags }
+  end
   function fs:GetTextColor() return self.textColor[1], self.textColor[2], self.textColor[3], self.textColor[4] end
   function fs:SetJustifyH(v) self.justifyH = v end
   function fs:GetJustifyH() return self.justifyH end
