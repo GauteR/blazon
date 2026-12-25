@@ -9,16 +9,48 @@ local TW = TailwindLUA
 
 if not (TW.Config and TW.Config.ENABLED) then return end
 
-local P, S, A = TW.Parser, TW.Style, TW.Apply
+local P, S, A, L = TW.Parser, TW.Style, TW.Apply, TW.Layout
+
+-- Size of a child for layout. FontStrings report their text size through GetStringWidth/Height
+-- until they get an explicit size.
+local function measure(child)
+  local w, h = child:GetWidth(), child:GetHeight()
+  if (not w or w == 0) and child.GetStringWidth then w = child:GetStringWidth() end
+  if (not h or h == 0) and child.GetStringHeight then h = child:GetStringHeight() end
+  return { w or 0, h or 0 }
+end
+
+-- Position the children of a flex container, and fit the container to its content when it has no
+-- width/height class.
+local function relayout(frame)
+  local tw = frame.tw
+  local style = tw.style
+  if not style or style.display ~= "flex" then return end
+
+  local sizes = {}
+  for i, child in ipairs(tw.children) do sizes[i] = measure(child) end
+  local result = L.Compute(style, sizes)
+
+  for i, child in ipairs(tw.children) do
+    local item = result.items[i]
+    child:ClearAllPoints()
+    child:SetPoint("TOPLEFT", frame, "TOPLEFT", item.x, -item.y)
+    if item.w ~= sizes[i][1] then child:SetWidth(item.w) end
+    if item.h ~= sizes[i][2] then child:SetHeight(item.h) end
+  end
+  if not style.width then frame:SetWidth(result.width) end
+  if not style.height then frame:SetHeight(result.height) end
+end
 
 local function repaint(frame)
   local tw = frame.tw
   local s = tw.state
-  A.Frame(frame, S.Resolve(tw.parsed, {
+  tw.style = S.Resolve(tw.parsed, {
     hover = s.hover,
     active = s.pressed or s.locked,
     disabled = s.disabled,
-  }))
+  })
+  if A.Frame(frame, tw.style) then relayout(frame) end
 end
 
 local function hasStateVariants(parsed)
@@ -54,7 +86,15 @@ local function ensureHooks(frame)
 end
 
 local function attach(frame, classes, alwaysHook)
-  frame.tw = { parsed = P.Parse(classes), state = {} }
+  frame.tw = { parsed = P.Parse(classes), state = {}, children = {} }
+  -- Flex containers position the children added with Add (they must already be children of this
+  -- frame). Without a flex class nothing is positioned.
+  function frame:Add(child)
+    table.insert(self.tw.children, child)
+    relayout(self)
+    return self
+  end
+  function frame:Relayout() relayout(self) end
   function frame:SetClasses(newClasses)
     self.tw.parsed = P.Parse(newClasses)
     if alwaysHook or hasStateVariants(self.tw.parsed) then ensureHooks(self) end

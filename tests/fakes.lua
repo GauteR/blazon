@@ -12,7 +12,17 @@ end
 
 local function newFontString()
   local fs = { text = "", textColor = nil, font = { "Fonts\\FRIZQT__.TTF", 12, "" } }
-  function fs:SetPoint() end
+  fs.points = {}
+  function fs:SetPoint(point, rel, relPoint, x, y)
+    self.points[#self.points + 1] = { point, rel, relPoint, x, y }
+  end
+  function fs:ClearAllPoints() self.points = {} end
+  function fs:GetWidth() return self.width or 0 end
+  function fs:GetHeight() return self.height or 0 end
+  function fs:GetStringWidth() return self.stringWidth or 0 end
+  function fs:GetStringHeight() return self.stringHeight or 0 end
+  function fs:SetWidth(w) self.width = w end
+  function fs:SetHeight(h) self.height = h end
   function fs:SetText(text) self.text = text end
   function fs:GetText() return self.text end
   function fs:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
@@ -31,7 +41,7 @@ function M.install(opts)
       error("unknown template: BackdropTemplate")
     end
     local f = { kind = kind, name = name, parent = parent, template = template, calls = {}, hooks = {},
-      scripts = {}, textures = {}, enabled = true, protected = false, events = {} }
+      scripts = {}, textures = {}, points = {}, enabled = true, protected = false, events = {} }
     if template == "BackdropTemplate" then
       function f:SetBackdrop(b) self.backdrop = b; self.backdropSets = (self.backdropSets or 0) + 1 end
       function f:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
@@ -40,7 +50,12 @@ function M.install(opts)
     function f:SetSize(w, h) self.width, self.height = w, h end
     function f:SetWidth(w) self.width = w end
     function f:SetHeight(h) self.height = h end
-    function f:SetPoint() end
+    function f:SetPoint(point, rel, relPoint, x, y)
+      self.points[#self.points + 1] = { point, rel, relPoint, x, y }
+    end
+    function f:ClearAllPoints() self.points = {} end
+    function f:GetWidth() return self.width or 0 end
+    function f:GetHeight() return self.height or 0 end
     function f:EnableMouse(v) self.mouse = v end
     function f:SetFrameStrata(v) self.strata = v end
     function f:SetMovable() end

@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Apply.lua", "Widgets.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Layout.lua", "Apply.lua", "Widgets.lua" }
 local function r(c) return math.floor(c * 255 + 0.5) end
 
 ---------------------------------------------------------------------------
@@ -107,5 +107,72 @@ t.assert_eq(btn:GetText(), "Cancel", "SetText updates the label")
 -- unknown classes do not break widgets
 local ok = pcall(TW.Box, UIParent, "banana p-2")
 t.assert_eq(ok, true, "unknown classes do not raise")
+
+
+---------------------------------------------------------------------------
+-- Flex containers: Add, auto-fit, relayout
+---------------------------------------------------------------------------
+local function pt(frame)
+  local p = frame.points[#frame.points]
+  return p and (p[1] .. ":" .. tostring(p[4]) .. "," .. tostring(p[5])) or "none"
+end
+
+local row = TW.Box(UIParent, "flex gap-2 p-1")
+local c1 = TW.Box(row, "w-8 h-4")
+local c2 = TW.Box(row, "w-4 h-6")
+row:Add(c1)
+row:Add(c2)
+t.assert_eq(pt(c1), "TOPLEFT:4,-4", "first child sits at the padding offset")
+t.assert_eq(pt(c2), "TOPLEFT:44,-4", "second child follows after width and gap")
+t.assert_eq(#c1.points, 1, "child is re-anchored, not anchored twice")
+t.assert_eq(row.width .. "x" .. row.height, "64x32", "container fits its content when it has no size classes")
+
+-- explicit size is kept
+local fixed = TW.Box(UIParent, "flex w-32 h-16 justify-end")
+local f1 = TW.Box(fixed, "w-8 h-4")
+fixed:Add(f1)
+t.assert_eq(fixed.width .. "x" .. fixed.height, "128x64", "explicit size is not overwritten")
+t.assert_eq(pt(f1), "TOPLEFT:96,0", "justify-end places the child at the right edge")
+
+-- stretch sizes the children on the cross axis
+local stretch = TW.Box(UIParent, "flex items-stretch h-10")
+local s1 = TW.Box(stretch, "w-8 h-4")
+stretch:Add(s1)
+t.assert_eq(s1.height, 40, "items-stretch sets the child height")
+t.assert_eq(s1.width, 32, "items-stretch keeps the child width")
+
+-- non-flex boxes do not position children
+local plain = TW.Box(UIParent, "w-32 h-16 p-2")
+local p1 = TW.Box(plain, "w-8 h-4")
+plain:Add(p1)
+t.assert_eq(#p1.points, 0, "a box without flex does not anchor its children")
+
+-- relayout follows SetClasses and state variants
+local dyn = TW.Box(UIParent, "flex gap-1 hover:gap-4")
+local d1 = TW.Box(dyn, "w-8 h-4")
+local d2 = TW.Box(dyn, "w-8 h-4")
+dyn:Add(d1)
+dyn:Add(d2)
+t.assert_eq(pt(d2), "TOPLEFT:36,0", "base gap-1")
+dyn:Fire("OnEnter")
+t.assert_eq(pt(d2), "TOPLEFT:48,0", "hover:gap-4 re-lays out")
+dyn:Fire("OnLeave")
+t.assert_eq(pt(d2), "TOPLEFT:36,0", "back to the base gap on leave")
+dyn:SetClasses("flex flex-col gap-2")
+t.assert_eq(pt(d2), "TOPLEFT:0,-24", "SetClasses re-lays out (column, gap-2)")
+
+-- text children are measured through their string size
+local label = TW.Box(UIParent, "flex gap-2")
+local fsA = label:CreateFontString()
+fsA.stringWidth, fsA.stringHeight = 30, 10
+local boxB = TW.Box(label, "w-4 h-4")
+label:Add(fsA)
+label:Add(boxB)
+t.assert_eq(pt(boxB), "TOPLEFT:38,0", "a font string child is measured with GetStringWidth")
+
+-- Relayout can be called after children change size
+boxB:SetWidth(100)
+label:Relayout()
+t.assert_eq(label.width, 138, "Relayout re-measures: 30 + 8 gap + 100")
 
 t.finish()

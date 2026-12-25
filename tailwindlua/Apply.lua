@@ -4,8 +4,8 @@
 -- Protected frames are not touched in combat: the latest style is kept and applied after combat.
 --
 -- Supported style fields today: width, height, bg, borderWidth, borderColor, textColor, fontSize.
--- Parsed but not rendered yet: radius (WHITE8X8 has no rounded corners), padding, flex fields
--- (the layout pass is separate).
+-- Parsed but not rendered here: radius (WHITE8X8 has no rounded corners); padding and flex fields
+-- are used by Widgets (layout).
 TailwindLUA = TailwindLUA or {}
 local TW = TailwindLUA
 local T = TW.Tokens
