@@ -17,12 +17,10 @@ local function build()
   local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = 384, height = 256 })
   local body = win.content
 
-  local hint = TW.Text(body, "text-sm text-slate-400", "Hover, press, select and disable. Escape closes.")
-  hint:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -10)
+  local hint = TW.Text(body, "absolute top-[10px] left-[12px] text-sm text-slate-400", "Hover, press, select and disable. Escape closes.")
 
-  -- A flex row positions the four buttons (no manual offsets).
-  local buttons = TW.Box(body, "flex gap-2")
-  buttons:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -34)
+  -- A flex row positions the four buttons (no manual offsets); the row itself is placed by classes.
+  local buttons = TW.Box(body, "flex gap-2 absolute top-[34px] left-[12px]")
   local function addButton(text)
     local b = TW.Button(buttons, BUTTON, { text = text })
     buttons:Add(b)
@@ -40,22 +38,17 @@ local function build()
     target:SetEnabled(targetEnabled)
   end)
 
-  local hover = TW.Box(body, "w-48 h-12 bg-slate-800 border border-slate-600 hover:bg-slate-700 hover:border-amber-400")
-  hover:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -82)
-  local hoverText = TW.Text(hover, "text-sm text-white", "Hover this box")
-  hoverText:SetPoint("CENTER", hover, "CENTER", 0, 0)
+  local hover = TW.Box(body, "absolute top-[82px] left-[12px] w-48 h-12 bg-slate-800 border border-slate-600 hover:bg-slate-700 hover:border-amber-400")
+  TW.Text(hover, "absolute inset-0 m-auto text-sm text-white", "Hover this box")
 
   local shades = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }
-  local swatches = TW.Box(body, "flex gap-1")
-  swatches:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -146)
+  local swatches = TW.Box(body, "flex gap-1 absolute top-[146px] left-[12px]")
   for _, shade in ipairs(shades) do
     swatches:Add(TW.Box(swatches, "w-7 h-7 bg-slate-" .. shade .. " border border-slate-600"))
   end
-  local swatchLabel = TW.Text(body, "text-xs text-slate-400", "slate 50 to 950")
-  swatchLabel:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -182)
+  TW.Text(body, "absolute top-[182px] left-[12px] text-xs text-slate-400", "slate 50 to 950")
 
-  local sample = TW.Text(body, "w-48 h-6 text-center align-middle uppercase text-amber-400 text-shadow-md", "centered, shadowed")
-  sample:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -200)
+  TW.Text(body, "absolute top-[200px] left-[12px] w-48 h-6 text-center align-middle uppercase text-amber-400 text-shadow-md", "centered, shadowed")
 
   return win
 end

@@ -15,6 +15,30 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 
 Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palette: `slate` (50-950), plus `red`, `amber`, `yellow`, `green`, `blue` (selected shades). The full default palette is planned; see [`TAILWIND.md`](TAILWIND.md).
 
+## Position and layers
+
+Like Tailwind, positioning needs `absolute`; the region is then placed relative to its parent frame (or `UIParent` when it has none).
+
+```lua
+-- fills the parent
+TW.Box(parent, "absolute inset-0 bg-black/50")
+-- 8px from the top left corner
+TW.Box(parent, "absolute top-2 left-2 w-16 h-16 bg-slate-800")
+-- centred in the parent
+TW.Box(parent, "absolute inset-0 m-auto w-32 h-8 bg-slate-800")
+-- stretches across the top, 26px down
+TW.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
+```
+
+- `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, with a negative form (`-top-2`) and arbitrary values (`top-[3px]`).
+- An edge you leave out defaults to 0 on that axis. Two opposite edges stretch the element (and `w-*`/`h-*` are then not needed).
+- Centring follows CSS: `m-auto`, `mx-auto` or `my-auto` only centre when both opposite edges are set, usually `inset-0`. With different insets the centre shifts by half the difference.
+- `relative` and `static` are accepted and do nothing: only `absolute` positions. Removing `absolute` later does not undo the anchors; use `SetClasses` with the new position instead.
+- `absolute` children of a flex container are not part of its flow.
+- `z-N` sets the frame level to the parent's level + 1 + N (`z-0` is the default stacking, `z-10` above its siblings at `z-0`). `-z-N` goes below, never under level 0. `z-auto` does nothing.
+- `z-[background|low|medium|high|dialog|fullscreen|fullscreen_dialog|tooltip]` sets the frame strata. This is a WoW extension: Tailwind's z-index is only a number.
+- Not supported yet: fractions and `full` (`left-1/2`, `inset-full`), `translate-*`, other margins.
+
 ## Arbitrary values
 
 Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem]`, `p-[6px]`, `px-[0.5rem]`, `gap-[6px]`, `size-[10px]`, `border-[3px]`, `rounded-[5px]`, `text-[18px]`, `leading-[1.4]` (a multiplier) or `leading-[20px]`, `line-clamp-[4]`.

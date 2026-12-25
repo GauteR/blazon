@@ -24,6 +24,8 @@ TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defau
 
 ## Covered today
 
+Absolute positioning (`absolute`, `top-*`/`inset-*`, `m-auto` centring, `z-*`), see [`CLASSES.md`](CLASSES.md).
+
 Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file]`), see [`CLASSES.md`](CLASSES.md).
 
 Padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants. Exact class lists: [`CLASSES.md`](CLASSES.md).

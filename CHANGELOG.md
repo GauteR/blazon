@@ -20,3 +20,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Valid Tailwind that WoW cannot do (font weights, `italic`, `tracking-*`, `font-mono`) is reported as unsupported with a reason.
 - Text styles restore the client's own values when a class (e.g. a `hover:` colour) goes away.
 - Arbitrary values: `w-[13px]`, `p-[0.5rem]`, `bg-[#1e293b]/50`, `text-[18px]`, `leading-[1.4]`, `font-[Fonts/ARIALN.TTF]` and more (px/rem lengths, hex/rgb colours).
+- Positioning and layers by class: `absolute`, `top-*`/`right-*`/`bottom-*`/`left-*`/`inset-*` (negative and arbitrary values), `inset-0 m-auto` centring, `z-N` frame level and `z-[high]` strata. Absolute children are out of the flex flow. The `Window` preset and the demo are built on classes only.

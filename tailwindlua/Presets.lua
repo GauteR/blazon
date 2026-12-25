@@ -15,10 +15,10 @@ end
 
 local function create(opts)
   opts = opts or {}
-  local win = TW.Box(UIParent, opts.classes or PANEL, { name = opts.name })
-  win:SetSize(opts.width or 640, opts.height or 460)
-  win:SetPoint("CENTER")
-  win:SetFrameStrata("HIGH")
+  -- Placement, size and layer all come from classes: centred in the screen, on the HIGH strata.
+  local classes = string.format("%s absolute inset-0 m-auto z-[high] w-[%gpx] h-[%gpx]",
+    opts.classes or PANEL, opts.width or 640, opts.height or 460)
+  local win = TW.Box(UIParent, classes, { name = opts.name })
   win:SetMovable(true)
   win:EnableMouse(true)
   win:RegisterForDrag("LeftButton")
@@ -28,27 +28,20 @@ local function create(opts)
 
   -- The title bar is a child frame, so the title text and close button belong to it (children draw
   -- above the window's own layers).
-  local bar = TW.Box(win, "bg-slate-800")
-  bar:SetPoint("TOPLEFT", win, "TOPLEFT", 1, -1)
-  bar:SetPoint("TOPRIGHT", win, "TOPRIGHT", -1, -1)
-  bar:SetHeight(TITLE_HEIGHT - 1)
+  local bar = TW.Box(win, string.format("bg-slate-800 absolute inset-x-[1px] top-[1px] h-[%dpx]", TITLE_HEIGHT - 1))
 
-  local title = TW.Text(bar, "", opts.title or "", { font = "GameFontNormal" })
-  title:SetPoint("LEFT", bar, "LEFT", 11, 0)
+  local title = TW.Text(bar, "absolute left-[11px] inset-y-0 my-auto", opts.title or "", { font = "GameFontNormal" })
   win.titleText = title
   function win:SetWindowTitle(text) title:SetText(text or "") end
 
-  local close = TW.Button(bar, "bg-transparent text-white hover:bg-red-600", { text = "x" })
-  close:SetSize(TITLE_HEIGHT, TITLE_HEIGHT)
-  close:SetPoint("TOPRIGHT", win, "TOPRIGHT", 0, 0)
+  local close = TW.Button(bar, string.format(
+    "bg-transparent text-white hover:bg-red-600 absolute -top-[1px] -right-[1px] w-[%dpx] h-[%dpx]",
+    TITLE_HEIGHT, TITLE_HEIGHT), { text = "x" })
   close:SetScript("OnClick", function() win:Hide() end)
   win.closeButton = close
 
   -- Where callers put their content: everything below the title bar.
-  local content = TW.Box(win, "")
-  content:SetPoint("TOPLEFT", win, "TOPLEFT", 0, -TITLE_HEIGHT)
-  content:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", 0, 0)
-  win.content = content
+  win.content = TW.Box(win, string.format("absolute inset-x-0 top-[%dpx] bottom-0", TITLE_HEIGHT))
 
   if opts.name and UISpecialFrames then
     table.insert(UISpecialFrames, opts.name)

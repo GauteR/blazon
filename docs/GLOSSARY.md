@@ -21,6 +21,7 @@ The global is `TailwindLUA`; `TW` below is the short alias (`local TW = Tailwind
 | Term | Meaning |
 | --- | --- |
 | `TW.Tokens` | Design token lookups. Pure Lua |
+| `TW.Position` | Absolute positioning maths: style in, anchors out. Pure Lua |
 | `TW.Values` | Parsing of arbitrary values (`[13px]`, `[#1e293b]`): lengths and colours. Pure Lua |
 | `TW.Parser` | Class string to style table, cached per string. Pure Lua |
 | `TW.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
