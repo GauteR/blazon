@@ -14,7 +14,7 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and BZ.Window) then return end
 local Demo = {}
 BZ.Demo = Demo
 
-local WIDTH, HEIGHT = 680, 600
+local WIDTH, HEIGHT = 680, 620
 local PAGE_TOP = 34
 local COL2 = 330
 
@@ -273,8 +273,8 @@ pages[3] = { name = "Layout", build = function(page)
   for _ = 1, 3 do spaceX:Add(BZ.Box(spaceX, "w-8 h-5 bg-green-500")) end
   local spaceY = put(page, COL2, 476, "flex flex-col space-y-2 p-1 bg-slate-800 border border-slate-600")
   for _ = 1, 3 do spaceY:Add(BZ.Box(spaceY, "w-8 h-2 bg-green-500")) end
-  cap(page, 12, 528, "flex space-x-3 p-1 (no gap class)")
-  cap(page, COL2, 528, "flex flex-col space-y-2 p-1")
+  cap(page, 12, 532, "flex space-x-3 p-1 (no gap class)")
+  cap(page, COL2, 532, "flex flex-col space-y-2 p-1")
 end }
 
 pages[4] = { name = "Text", build = function(page)
