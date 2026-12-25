@@ -3,7 +3,7 @@ local M = {}
 
 function M.new(scriptPath)
   local root = scriptPath:match("^(.*)[/\\]") or "."
-  local base = root .. "/../tailwind-lua/"
+  local base = root .. "/../blazon/"
   local t = { failures = 0 }
 
   local function report(ok, message, detail)
@@ -37,12 +37,12 @@ function M.new(scriptPath)
 
   -- Load addon files (relative to the nested addon folder) in TOC order, with a fresh global.
   function t.load(files)
-    TailwindLUA = nil
-    TW = nil
+    Blazon = nil
+    BZ = nil
     for _, file in ipairs(files) do
       dofile(base .. file)
     end
-    return TailwindLUA
+    return Blazon
   end
 
   function t.finish()

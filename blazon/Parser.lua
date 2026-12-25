@@ -1,18 +1,18 @@
 -- Class string -> style table. Pure Lua (no WoW API).
 --
---   local r = TailwindLUA.Parser.Parse("p-4 bg-slate-800 hover:bg-slate-700")
+--   local r = Blazon.Parser.Parse("p-4 bg-slate-800 hover:bg-slate-700")
 --   r.base      style applied always
 --   r.variants  { hover = style, disabled = style, active = style }
 --   r.unknown   class names that were not recognised, in order
 --
 -- Results are cached per class string and shared: do not mutate them.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
-local T = TW.Tokens
-local V = TW.Values
+Blazon = Blazon or {}
+local BZ = Blazon
+local T = BZ.Tokens
+local V = BZ.Values
 
-TW.Parser = TW.Parser or {}
-local P = TW.Parser
+BZ.Parser = BZ.Parser or {}
+local P = BZ.Parser
 
 local VARIANTS = { hover = true, disabled = true, active = true }
 local JUSTIFY = { start = true, center = true, ["end"] = true, between = true }
@@ -410,11 +410,11 @@ end
 local function report(cls, reason)
   if unknownHandler then
     unknownHandler(cls, reason)
-  elseif TW.Config and TW.Config.STRICT and DEFAULT_CHAT_FRAME then
+  elseif BZ.Config and BZ.Config.STRICT and DEFAULT_CHAT_FRAME then
     if reason then
-      DEFAULT_CHAT_FRAME:AddMessage("TailwindLUA: '" .. cls .. "' is valid Tailwind but not supported on WoW: " .. reason)
+      DEFAULT_CHAT_FRAME:AddMessage("Blazon: '" .. cls .. "' is valid Tailwind but not supported on WoW: " .. reason)
     else
-      DEFAULT_CHAT_FRAME:AddMessage("TailwindLUA: unknown class '" .. cls .. "'")
+      DEFAULT_CHAT_FRAME:AddMessage("Blazon: unknown class '" .. cls .. "'")
     end
   end
 end

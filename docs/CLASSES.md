@@ -26,13 +26,13 @@ Like Tailwind, positioning needs `absolute`; the region is then placed relative 
 
 ```lua
 -- fills the parent
-TW.Box(parent, "absolute inset-0 bg-black/50")
+BZ.Box(parent, "absolute inset-0 bg-black/50")
 -- 8px from the top left corner
-TW.Box(parent, "absolute top-2 left-2 w-16 h-16 bg-slate-800")
+BZ.Box(parent, "absolute top-2 left-2 w-16 h-16 bg-slate-800")
 -- centred in the parent
-TW.Box(parent, "absolute inset-0 m-auto w-32 h-8 bg-slate-800")
+BZ.Box(parent, "absolute inset-0 m-auto w-32 h-8 bg-slate-800")
 -- stretches across the top, 26px down
-TW.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
+BZ.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
 ```
 
 - `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, with a negative form (`-top-2`) and arbitrary values (`top-[3px]`).
@@ -71,14 +71,14 @@ Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem
 
 ## Text
 
-`TW.Text(parent, classes, text)` takes the text classes plus `w-*`/`h-*`; alignment needs a width (and `align-*` a height) to have an effect. `text:SetClasses(classes)` restyles it. A class that goes away (for example a `hover:` colour) returns the text to the client font object's own value.
+`BZ.Text(parent, classes, text)` takes the text classes plus `w-*`/`h-*`; alignment needs a width (and `align-*` a height) to have an effect. `text:SetClasses(classes)` restyles it. A class that goes away (for example a `hover:` colour) returns the text to the client font object's own value.
 
 - `leading-*` is converted to WoW's extra line spacing (line height minus font size, never negative), so it is approximate.
 - `truncate` and `whitespace-nowrap` turn word wrap off; `line-clamp-N` limits the number of lines. Whether the client draws an ellipsis is unverified.
-- Case transforms cover ASCII and Latin-1 letters (Nordic, German, French, Spanish and similar) and never touch colour codes, textures or links. Other scripts are left unchanged. Text set through `SetText` on a `TW.Text` or a `TW.Button` is transformed; the original text is kept and returns when the class is removed.
-- Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`, `font-mono`) is reported in `result.unsupported` with a reason (`TW.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
+- Case transforms cover ASCII and Latin-1 letters (Nordic, German, French, Spanish and similar) and never touch colour codes, textures or links. Other scripts are left unchanged. Text set through `SetText` on a `BZ.Text` or a `BZ.Button` is transformed; the original text is kept and returns when the class is removed.
+- Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`, `font-mono`) is reported in `result.unsupported` with a reason (`BZ.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
 
-Details on what the client supports: [the text API research notes](https://github.com/GauteR/tailwind-lua/blob/main/docs/research/text-api.md).
+Details on what the client supports: [the text API research notes](https://github.com/GauteR/blazon/blob/main/docs/research/text-api.md).
 
 ## What is rendered
 
@@ -89,9 +89,9 @@ Details on what the client supports: [the text API research notes](https://githu
 A box with `flex` positions the children you give it with `box:Add(child)` (they must already be children of that box). Children are anchored `TOPLEFT` inside the box.
 
 ```lua
-local row = TW.Box(parent, "flex gap-2 p-2 justify-between items-center w-64")
-row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
-row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
+local row = BZ.Box(parent, "flex gap-2 p-2 justify-between items-center w-64")
+row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
+row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 ```
 
 - A box without `w-*`/`h-*` fits its content plus padding, and re-fits when the layout runs again.
@@ -102,8 +102,8 @@ row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 ## Presets
 
-- `TW.Panel(parent, classes)`: a flat dark box (`bg-slate-900 border border-slate-600`); extra classes override the defaults.
-- `TW.Window({ name, title, width, height, classes })`: a hidden, movable window with a title bar, a close button and Escape-to-close (needs `name`). Put content in `window.content` (everything below the title bar). `window:SetWindowTitle(text)` changes the title. `classes` replaces the default panel look.
+- `BZ.Panel(parent, classes)`: a flat dark box (`bg-slate-900 border border-slate-600`); extra classes override the defaults.
+- `BZ.Window({ name, title, width, height, classes })`: a hidden, movable window with a title bar, a close button and Escape-to-close (needs `name`). Put content in `window.content` (everything below the title bar). `window:SetWindowTitle(text)` changes the title. `classes` replaces the default panel look.
 
 ## State variants
 

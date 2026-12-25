@@ -7,11 +7,11 @@
 -- 8 becomes y = -8. Only style.position == "absolute" is positioned. As in CSS, an edge you leave out
 -- defaults to 0 on that axis, two opposite edges stretch the element, and auto margins centre it
 -- only when both opposite edges are set (inset-0 m-auto).
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Position = TW.Position or {}
-local Pos = TW.Position
+BZ.Position = BZ.Position or {}
+local Pos = BZ.Position
 
 -- Horizontal and vertical choices as lists of { kind, offset }.
 local function horizontal(style)

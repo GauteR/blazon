@@ -1,10 +1,10 @@
 -- Design tokens. Pure Lua (no WoW API), so it is testable outside the client.
 -- Colour values follow the Tailwind CSS v3 default palette (MIT, https://github.com/tailwindlabs/tailwindcss).
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Tokens = TW.Tokens or {}
-local T = TW.Tokens
+BZ.Tokens = BZ.Tokens or {}
+local T = BZ.Tokens
 
 local PALETTE = {
   slate = {

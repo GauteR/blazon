@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the tailwind-lua addon into a local Forever AddOns folder for in-game testing.
+# Copy the blazon addon into a local Forever AddOns folder for in-game testing.
 #
 # Usage:
 #   ./scripts/publish-local.sh
@@ -33,7 +33,7 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-SOURCE="$REPO_ROOT/tailwind-lua"
+SOURCE="$REPO_ROOT/blazon"
 
 # Read Config.VERSION for local TOC substitution (packager uses @project-version@ at release).
 get_config_version() {
@@ -69,7 +69,7 @@ set_published_toc_version() {
 
 normalize_addons_dir() {
   local p="${1%/}"
-  if [[ "$(basename "$p")" == "tailwind-lua" ]]; then
+  if [[ "$(basename "$p")" == "blazon" ]]; then
     dirname "$p"
   else
     printf '%s\n' "$p"
@@ -83,8 +83,8 @@ resolve_forever_addons_dir() {
     return 0
   fi
 
-  if [[ -n "${TAILWIND_LUA_FOREVER_ADDONS:-}" ]]; then
-    normalize_addons_dir "$TAILWIND_LUA_FOREVER_ADDONS"
+  if [[ -n "${BLAZON_FOREVER_ADDONS:-}" ]]; then
+    normalize_addons_dir "$BLAZON_FOREVER_ADDONS"
     return 0
   fi
 
@@ -123,8 +123,8 @@ resolve_forever_addons_dir() {
   return 1
 }
 
-if [[ ! -f "$SOURCE/tailwind-lua.toc" ]]; then
-  echo "Missing addon source at $SOURCE (expected tailwind-lua.toc)." >&2
+if [[ ! -f "$SOURCE/blazon.toc" ]]; then
+  echo "Missing addon source at $SOURCE (expected blazon.toc)." >&2
   exit 1
 fi
 
@@ -145,7 +145,7 @@ fi
 if ! ADDONS_DIR="$(resolve_forever_addons_dir "$DESTINATION")"; then
   cat >&2 <<'EOF'
 Could not find Forever AddOns folder.
-Pass --destination, set TAILWIND_LUA_FOREVER_ADDONS, or create scripts/forever-addons.path
+Pass --destination, set BLAZON_FOREVER_ADDONS, or create scripts/forever-addons.path
 with one line, e.g.:
   D:\World of Warcraft\_forever_\Interface\AddOns
 EOF
@@ -157,7 +157,7 @@ if [[ ! -d "$ADDONS_DIR" ]]; then
   exit 1
 fi
 
-TARGET="$ADDONS_DIR/tailwind-lua"
+TARGET="$ADDONS_DIR/blazon"
 echo "==> Publishing $SOURCE"
 echo "    -> $TARGET"
 
@@ -173,14 +173,14 @@ fi
 
 rm -rf "$TARGET"
 mkdir -p "$TARGET"
-# Copy contents (not the tailwind-lua directory itself as an extra nesting level).
+# Copy contents (not the blazon directory itself as an extra nesting level).
 cp -a "$SOURCE"/. "$TARGET"/
 
-if [[ ! -f "$TARGET/tailwind-lua.toc" ]]; then
-  echo "Publish failed: missing $TARGET/tailwind-lua.toc" >&2
+if [[ ! -f "$TARGET/blazon.toc" ]]; then
+  echo "Publish failed: missing $TARGET/blazon.toc" >&2
   exit 1
 fi
 
-set_published_toc_version "$TARGET/tailwind-lua.toc" "$VERSION"
+set_published_toc_version "$TARGET/blazon.toc" "$VERSION"
 
 echo "==> Done. Reload the Forever client (/reload) or restart to load changes."

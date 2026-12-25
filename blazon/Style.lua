@@ -5,11 +5,11 @@
 -- Variant priority, lowest to highest: hover, active, disabled. A variant only overrides the
 -- fields it sets. The result is a fresh table (the cached parse result is never mutated); nested
 -- tables such as padding and colours are shared and must be treated as read-only.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Style = TW.Style or {}
-local S = TW.Style
+BZ.Style = BZ.Style or {}
+local S = BZ.Style
 
 local ORDER = { "hover", "active", "disabled" }
 

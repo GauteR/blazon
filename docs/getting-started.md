@@ -10,35 +10,35 @@ nav_order: 2
 Add the library to your TOC and guard against it being missing:
 
 ```text
-## Dependencies: tailwind-lua
+## Dependencies: blazon
 ```
 
 ```lua
-local TW = TailwindLUA          -- nil when the addon is not installed
-if TW and TW.Box then
+local BZ = Blazon          -- nil when the addon is not installed
+if BZ and BZ.Box then
   -- Box, Text, Button, Panel and Window exist when Config.ENABLED is true
 end
 ```
 
-The library's global is `TailwindLUA`. It also sets the short global `TW` as an alias, but only when no other addon has already defined `TW`, and it never overwrites one. `TW` is a common name, so in your own code prefer `local TW = TailwindLUA`: it is short, works whether or not the global alias exists, and cannot collide.
+The library's global is `Blazon`. It also sets the short global `BZ` as an alias, but only when no other addon has already defined `BZ`, and it never overwrites one. `BZ` is a common name, so in your own code prefer `local BZ = Blazon`: it is short, works whether or not the global alias exists, and cannot collide.
 
-The pure parts work without the client, so you can unit-test your own class strings: `TW.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
+The pure parts work without the client, so you can unit-test your own class strings: `BZ.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
 
 ## Widgets
 
 | Function | Creates |
 | --- | --- |
-| `TW.Box(parent, classes)` | A styled frame |
-| `TW.Text(parent, classes, text)` | A styled font string |
-| `TW.Button(parent, classes, { text = "OK" })` | A button with hover, pressed, disabled and selected (`LockHighlight`) states |
-| `TW.Panel(parent, classes)` | A flat dark box; extra classes override the defaults |
-| `TW.Window({ name, title, width, height })` | A movable window with a title bar, close button and Escape-to-close |
+| `BZ.Box(parent, classes)` | A styled frame |
+| `BZ.Text(parent, classes, text)` | A styled font string |
+| `BZ.Button(parent, classes, { text = "OK" })` | A button with hover, pressed, disabled and selected (`LockHighlight`) states |
+| `BZ.Panel(parent, classes)` | A flat dark box; extra classes override the defaults |
+| `BZ.Window({ name, title, width, height })` | A movable window with a title bar, close button and Escape-to-close |
 
 Every widget has `:SetClasses(newClasses)`. Boxes with a `flex` class lay out the children you give them with `box:Add(child)`.
 
 ## The demo window
 
-Set `DEMO = true` in `Config.lua` and use `/twdemo` in game. It is a kitchen-sink window with six pages (colours, buttons and states, layout, text, position and layers, contrast); each sample shows the classes it is built from. `/twdemo text` opens a page directly. The demo is off by default.
+Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game. It is a kitchen-sink window with six pages (colours, buttons and states, layout, text, position and layers, contrast); each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default.
 
 ## Contrast warnings
 
@@ -47,7 +47,7 @@ With `Config.STRICT = true`, unknown class names and text/background pairs below
 ## What differs from Tailwind
 
 - No cascade, inheritance or stylesheet: a class string resolves to a plain style table per widget.
-- Text uses the fonts the client provides and TailwindLUA ships no assets, so `font-bold`, `italic` and `tracking-*` cannot work. They are reported as "valid Tailwind, not supported on WoW" rather than as unknown classes.
+- Text uses the fonts the client provides and Blazon ships no assets, so `font-bold`, `italic` and `tracking-*` cannot work. They are reported as "valid Tailwind, not supported on WoW" rather than as unknown classes.
 - `rounded-*` is parsed but not drawn yet; margins, `flex-1` and fractional sizes are not implemented.
 - WoW additions: `z-[high]` (frame strata), `align-top/middle/bottom`, `font-[file]` for client fonts.
 

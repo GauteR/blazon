@@ -1,8 +1,8 @@
 local here = arg and arg[0] or "tests/test_parser.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua" })
-local P = TW.Parser
+local BZ = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua" })
+local P = BZ.Parser
 
 local function box(c) return { c[1], c[2], c[3], c[4] } end
 local function sides(s) return s and (s.top .. "," .. s.right .. "," .. s.bottom .. "," .. s.left) or "nil" end
@@ -95,11 +95,11 @@ local lines = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) lines[#lines + 1] = msg end }
 P.Parse("strict-off-1")
 t.assert_eq(#lines, 0, "STRICT = false stays silent")
-TW.Config.STRICT = true
+BZ.Config.STRICT = true
 P.Parse("strict-on-1 p-2")
 t.assert_eq(#lines, 1, "STRICT = true reports one line per unknown class")
 t.assert_eq(lines[1]:find("strict-on-1", 1, true) ~= nil, true, "report names the unknown class")
-TW.Config.STRICT = false
+BZ.Config.STRICT = false
 DEFAULT_CHAT_FRAME = nil
 
 -- text alignment
@@ -173,9 +173,9 @@ t.assert_eq(table.concat(got, ","), "zzz-handler=false,font-black=true", "handle
 -- strict mode words the two cases differently
 lines = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) lines[#lines + 1] = msg end }
-TW.Config.STRICT = true
+BZ.Config.STRICT = true
 P.Parse("strict-unknown-2 tracking-tight")
-TW.Config.STRICT = false
+BZ.Config.STRICT = false
 DEFAULT_CHAT_FRAME = nil
 t.assert_eq(#lines, 2, "strict reports unknown and unsupported")
 t.assert_eq(lines[1]:find("unknown class", 1, true) ~= nil, true, "unknown wording")

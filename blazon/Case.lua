@@ -4,11 +4,11 @@
 -- unconfirmed. Covers ASCII and the Latin-1 Supplement letters (Nordic, German, French, Spanish,
 -- Portuguese, Italian, ...), read as UTF-8. Other scripts are left unchanged.
 -- Colour codes, textures, links and other |-escapes are never transformed; link text is.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Case = TW.Case or {}
-local C = TW.Case
+BZ.Case = BZ.Case or {}
+local C = BZ.Case
 
 local function upperChar(ch)
   if #ch == 1 then

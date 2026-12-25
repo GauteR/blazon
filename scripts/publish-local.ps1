@@ -1,11 +1,11 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Copy the tailwind-lua addon into a local Forever AddOns folder for in-game testing.
+  Copy the blazon addon into a local Forever AddOns folder for in-game testing.
 
 .PARAMETER Destination
-  Full path to the AddOns directory (parent of the tailwind-lua folder), or to the
-  tailwind-lua folder itself. Overrides env TAILWIND_LUA_FOREVER_ADDONS.
+  Full path to the AddOns directory (parent of the blazon folder), or to the
+  blazon folder itself. Overrides env BLAZON_FOREVER_ADDONS.
 
 .PARAMETER SkipTests
   Skip lua tests.
@@ -21,7 +21,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$Source = Join-Path $RepoRoot "tailwind-lua"
+$Source = Join-Path $RepoRoot "blazon"
 
 # Read Config.VERSION for local TOC substitution (packager uses @project-version@ at release).
 function Get-ConfigVersion {
@@ -61,15 +61,15 @@ function Resolve-ForeverAddOnsDir {
 
   if ($Explicit) {
     $p = $Explicit.TrimEnd('\', '/')
-    if ((Split-Path -Leaf $p) -eq "tailwind-lua") {
+    if ((Split-Path -Leaf $p) -eq "blazon") {
       return (Split-Path -Parent $p)
     }
     return $p
   }
 
-  if ($env:TAILWIND_LUA_FOREVER_ADDONS) {
-    $p = $env:TAILWIND_LUA_FOREVER_ADDONS.TrimEnd('\', '/')
-    if ((Split-Path -Leaf $p) -eq "tailwind-lua") {
+  if ($env:BLAZON_FOREVER_ADDONS) {
+    $p = $env:BLAZON_FOREVER_ADDONS.TrimEnd('\', '/')
+    if ((Split-Path -Leaf $p) -eq "blazon") {
       return (Split-Path -Parent $p)
     }
     return $p
@@ -86,7 +86,7 @@ function Resolve-ForeverAddOnsDir {
     }
     if ($pathLine) {
       $p = $pathLine.TrimEnd('\', '/')
-      if ((Split-Path -Leaf $p) -eq "tailwind-lua") {
+      if ((Split-Path -Leaf $p) -eq "blazon") {
         return (Split-Path -Parent $p)
       }
       return $p
@@ -107,8 +107,8 @@ function Resolve-ForeverAddOnsDir {
   return $null
 }
 
-if (-not (Test-Path (Join-Path $Source "tailwind-lua.toc"))) {
-  Write-Error "Missing addon source at $Source (expected tailwind-lua.toc)."
+if (-not (Test-Path (Join-Path $Source "blazon.toc"))) {
+  Write-Error "Missing addon source at $Source (expected blazon.toc)."
 }
 
 if (-not $SkipTests) {
@@ -130,7 +130,7 @@ $addonsDir = Resolve-ForeverAddOnsDir -Explicit $Destination
 if (-not $addonsDir) {
   Write-Error @"
 Could not find Forever AddOns folder.
-Pass -Destination, set TAILWIND_LUA_FOREVER_ADDONS, or create scripts/forever-addons.path
+Pass -Destination, set BLAZON_FOREVER_ADDONS, or create scripts/forever-addons.path
 with one line, e.g.:
   D:\World of Warcraft\_forever_\Interface\AddOns
 "@
@@ -140,7 +140,7 @@ if (-not (Test-Path $addonsDir)) {
   Write-Error "AddOns directory does not exist: $addonsDir"
 }
 
-$target = Join-Path $addonsDir "tailwind-lua"
+$target = Join-Path $addonsDir "blazon"
 Write-Host "==> Publishing $Source"
 Write-Host "    -> $target"
 
@@ -160,7 +160,7 @@ if (Test-Path $target) {
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $Source "*") -Destination $target -Recurse -Force
 
-$toc = Join-Path $target "tailwind-lua.toc"
+$toc = Join-Path $target "blazon.toc"
 if (-not (Test-Path $toc)) {
   Write-Error "Publish failed: missing $toc"
 }

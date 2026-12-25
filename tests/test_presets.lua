@@ -7,10 +7,10 @@ local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.l
 local function r(c) return math.floor(c * 255 + 0.5) end
 
 fakes.install()
-local TW = t.load(FILES)
+local BZ = t.load(FILES)
 
-local win = TW.Window({ name = "TWTestWindow", title = "Planner", width = 300, height = 200 })
-t.assert_eq(win.name, "TWTestWindow", "window uses the given global name")
+local win = BZ.Window({ name = "BZTestWindow", title = "Planner", width = 300, height = 200 })
+t.assert_eq(win.name, "BZTestWindow", "window uses the given global name")
 t.assert_eq(win.width .. "x" .. win.height, "300x200", "window size from opts")
 t.assert_eq(win:IsShown(), false, "window starts hidden")
 t.assert_eq(win.strata, "HIGH", "window is on the HIGH strata")
@@ -20,7 +20,7 @@ t.assert_eq(win.titleText:GetText(), "Planner", "title text is set")
 
 -- Escape closes the window: registered once, by name
 local count = 0
-for _, n in ipairs(UISpecialFrames) do if n == "TWTestWindow" then count = count + 1 end end
+for _, n in ipairs(UISpecialFrames) do if n == "BZTestWindow" then count = count + 1 end end
 t.assert_eq(count, 1, "window is registered in UISpecialFrames once")
 
 -- title can change
@@ -48,23 +48,23 @@ t.assert_eq(win.content ~= nil, true, "window has a content frame")
 local p = win.content.points
 t.assert_eq(p[1][1] .. ":" .. p[1][4] .. "," .. p[1][5], "TOPLEFT:0,-26", "content starts below the title bar")
 t.assert_eq(p[2][1], "BOTTOMRIGHT", "content fills the rest of the window")
-t.assert_eq(TW.Window.TITLE_HEIGHT, 26, "title height constant")
+t.assert_eq(BZ.Window.TITLE_HEIGHT, 26, "title height constant")
 
 -- no name: no Escape registration, no crash
 local before = #UISpecialFrames
-local anon = TW.Window({ title = "Anon" })
+local anon = BZ.Window({ title = "Anon" })
 t.assert_eq(#UISpecialFrames, before, "unnamed window is not registered for Escape")
 t.assert_eq(anon.width .. "x" .. anon.height, "640x460", "default window size")
 
 -- custom classes replace the default look
-local custom = TW.Window({ name = "TWCustom", classes = "bg-black border-0" })
+local custom = BZ.Window({ name = "TWCustom", classes = "bg-black border-0" })
 t.assert_eq(r(custom.backdropColor[1]), 0, "custom classes change the fill")
 
 -- Panel: a flat box with the default panel look
-local panel = TW.Panel(UIParent, "w-10 h-10")
+local panel = BZ.Panel(UIParent, "w-10 h-10")
 t.assert_eq(r(panel.backdropColor[1]), 0x0f, "Panel has the slate-900 fill")
 t.assert_eq(panel.width, 40, "Panel takes extra classes")
-local override = TW.Panel(UIParent, "bg-black")
+local override = BZ.Panel(UIParent, "bg-black")
 t.assert_eq(r(override.backdropColor[1]), 0, "later classes override the panel defaults")
 
 t.finish()

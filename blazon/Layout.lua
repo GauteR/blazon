@@ -6,11 +6,11 @@
 -- sizes: array of { width, height } for the children, in order.
 -- Positions are offsets from the container's top-left corner, y growing downwards.
 -- Without an explicit width or height the container fits its content plus padding.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Layout = TW.Layout or {}
-local L = TW.Layout
+BZ.Layout = BZ.Layout or {}
+local L = BZ.Layout
 
 local NO_PADDING = { top = 0, right = 0, bottom = 0, left = 0 }
 
