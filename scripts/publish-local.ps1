@@ -10,12 +10,17 @@
 .PARAMETER SkipTests
   Skip lua tests.
 
+.PARAMETER Demo
+  Set DEMO = true in the installed Config.lua so /bzdemo works. The repository
+  copy is not changed.
+
 .PARAMETER WhatIf
   Show what would be copied without writing files.
 #>
 param(
   [string]$Destination = "",
   [switch]$SkipTests,
+  [switch]$Demo,
   [switch]$WhatIf
 )
 
@@ -151,6 +156,7 @@ if (-not $version) {
 
 if ($WhatIf) {
   Write-Host "WhatIf: would replace target with source contents and set TOC Version to $version."
+  if ($Demo) { Write-Host "WhatIf: would set DEMO = true in the installed Config.lua." }
   return
 }
 
@@ -166,5 +172,18 @@ if (-not (Test-Path $toc)) {
 }
 
 Set-PublishedTocVersion -TocPath $toc -Version $version
+
+# Only the installed copy changes; the repository Config.lua keeps DEMO = false.
+if ($Demo) {
+  $config = Join-Path $target "Config.lua"
+  $raw = [System.IO.File]::ReadAllText($config)
+  $updated = [regex]::Replace($raw, '(?m)^(\s*DEMO\s*=\s*)false', '${1}true')
+  if ($updated -notmatch '(?m)^\s*DEMO\s*=\s*true') {
+    Write-Error "Could not set DEMO = true in $config."
+  }
+  $utf8 = New-Object System.Text.UTF8Encoding $false
+  [System.IO.File]::WriteAllText($config, $updated, $utf8)
+  Write-Host "    DEMO -> true (/bzdemo is available)"
+}
 
 Write-Host "==> Done. Reload the Forever client (/reload) or restart to load changes."

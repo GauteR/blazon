@@ -43,7 +43,7 @@ The pure parts work without the client, so you can unit-test your own class stri
 
 Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game: a kitchen-sink window with six pages (colours, buttons and states, layout, text, position and layers, contrast). Each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default and is not registered otherwise.
 
-`scripts/publish-local` replaces the installed `Config.lua` with the repository copy, so it resets `DEMO` to `false`. After each publish, set `DEMO = true` again in the installed `AddOns/blazon/Config.lua` and `/reload`. If `/bzdemo` does nothing, this is the cause.
+`scripts/publish-local` replaces the installed `Config.lua` with the repository copy, so it resets `DEMO` to `false`. Publish with `--demo` (`-Demo` in PowerShell) to set `DEMO = true` in the installed copy only, then `/reload`; otherwise set it by hand in the installed `AddOns/blazon/Config.lua`. If `/bzdemo` does nothing, this is the cause.
 
 ## Contrast warnings
 

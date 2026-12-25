@@ -5,11 +5,13 @@
 #   ./scripts/publish-local.sh
 #   ./scripts/publish-local.sh --destination "/path/to/Interface/AddOns"
 #   ./scripts/publish-local.sh --skip-tests --dry-run
+#   ./scripts/publish-local.sh --demo    # sets DEMO = true in the installed Config.lua (/bzdemo)
 set -euo pipefail
 
 DESTINATION=""
 SKIP_TESTS=0
 DRY_RUN=0
+DEMO=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,8 +22,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-tests) SKIP_TESTS=1; shift ;;
     --dry-run|--what-if) DRY_RUN=1; shift ;;
+    --demo) DEMO=1; shift ;;
     -h|--help)
-      sed -n '2,8p' "$0"
+      sed -n '2,9p' "$0"
       exit 0
       ;;
     *)
@@ -168,6 +171,7 @@ fi
 
 if [[ $DRY_RUN -eq 1 ]]; then
   echo "Dry-run: would replace target with source contents and set TOC Version to $VERSION."
+  [[ $DEMO -eq 1 ]] && echo "Dry-run: would set DEMO = true in the installed Config.lua."
   exit 0
 fi
 
@@ -182,5 +186,15 @@ if [[ ! -f "$TARGET/blazon.toc" ]]; then
 fi
 
 set_published_toc_version "$TARGET/blazon.toc" "$VERSION"
+
+# Only the installed copy changes; the repository Config.lua keeps DEMO = false.
+if [[ $DEMO -eq 1 ]]; then
+  sed -i -E 's/^([[:space:]]*DEMO[[:space:]]*=[[:space:]]*)false/\1true/' "$TARGET/Config.lua"
+  if ! grep -Eq '^[[:space:]]*DEMO[[:space:]]*=[[:space:]]*true' "$TARGET/Config.lua"; then
+    echo "Could not set DEMO = true in $TARGET/Config.lua." >&2
+    exit 1
+  fi
+  echo "    DEMO -> true (/bzdemo is available)"
+fi
 
 echo "==> Done. Reload the Forever client (/reload) or restart to load changes."
