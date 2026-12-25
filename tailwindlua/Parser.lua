@@ -17,12 +17,43 @@ local VARIANTS = { hover = true, disabled = true, active = true }
 local JUSTIFY = { start = true, center = true, ["end"] = true, between = true }
 local ITEMS = { start = true, center = true, ["end"] = true, stretch = true }
 local BORDER_WIDTH = { ["0"] = 0, ["2"] = 2, ["4"] = 4, ["8"] = 8 }
+local ALIGN_H = { left = true, center = true, right = true }
+local ALIGN_V = { top = true, middle = true, bottom = true }
+local LEADING = { none = 1, tight = 1.25, snug = 1.375, normal = 1.5, relaxed = 1.625, loose = 2 }
+-- Text shadow offsets in WoW's coordinate system (negative y is down).
+local SHADOW = { sm = { 1, -1 }, md = { 2, -2 }, lg = { 3, -3 }, none = { 0, 0 } }
+local TRANSFORM = { uppercase = "uppercase", lowercase = "lowercase", capitalize = "capitalize", ["normal-case"] = "none" }
+
+-- Valid Tailwind classes that WoW cannot do. They are reported as unsupported (with a reason),
+-- not as unknown. font-normal and not-italic are accepted as no-ops: WoW text already is that.
+local NO_OP = { ["font-normal"] = true, ["not-italic"] = true }
+local WEIGHTS = {
+  thin = true, extralight = true, light = true, medium = true, semibold = true,
+  bold = true, extrabold = true, black = true,
+}
+local REASON_WEIGHT = "WoW fonts have no weights or synthetic bold, and this library bundles no fonts"
+local REASON_ITALIC = "WoW has no synthetic italic, and this library bundles no fonts"
+local REASON_TRACKING = "WoW has no letter-spacing API"
+local REASON_MONO = "the client ships no monospace font"
 
 local cache = {}
 local unknownHandler = nil
 
 function P.SetUnknownHandler(fn)
   unknownHandler = fn
+end
+
+--- Why a class that is valid Tailwind cannot work on WoW, or nil when it is supported or unknown.
+--- A variant prefix ("hover:italic") is ignored.
+function P.UnsupportedReason(cls)
+  if type(cls) ~= "string" then return nil end
+  local utility = cls:match("^%a+:(.+)$") or cls
+  if utility == "italic" then return REASON_ITALIC end
+  if utility == "font-mono" then return REASON_MONO end
+  if utility:match("^tracking%-") then return REASON_TRACKING end
+  local weight = utility:match("^font%-(%a+)$")
+  if weight and WEIGHTS[weight] then return REASON_WEIGHT end
+  return nil
 end
 
 -- "slate-800/50" -> colour table (or nil)
@@ -125,6 +156,21 @@ local function applyUtility(style, cls)
 
   rest = cls:match("^text%-(.+)$")
   if rest then
+    if ALIGN_H[rest] then
+      style.textAlign = rest
+      return true
+    end
+    local shadow = rest:match("^shadow%-(.+)$")
+    if shadow then
+      if SHADOW[shadow] then
+        style.shadowOffset = { x = SHADOW[shadow][1], y = SHADOW[shadow][2] }
+        return true
+      end
+      local c = parseColor(shadow)
+      if not c then return false end
+      style.shadowColor = c
+      return true
+    end
     local size = T.FontSize(rest)
     if size then
       style.fontSize = size
@@ -135,6 +181,51 @@ local function applyUtility(style, cls)
     style.textColor = c
     return true
   end
+
+  rest = cls:match("^align%-(.+)$")
+  if rest then
+    if not ALIGN_V[rest] then return false end
+    style.verticalAlign = rest
+    return true
+  end
+
+  rest = cls:match("^leading%-(.+)$")
+  if rest then
+    if LEADING[rest] then
+      style.leading = { mult = LEADING[rest] }
+      return true
+    end
+    local v = T.Spacing(rest)
+    if v == nil then return false end
+    style.leading = { px = v }
+    return true
+  end
+
+  if cls == "truncate" or cls == "whitespace-nowrap" then
+    style.wrap = false
+    return true
+  end
+  if cls == "whitespace-normal" then
+    style.wrap = true
+    return true
+  end
+
+  rest = cls:match("^line%-clamp%-(.+)$")
+  if rest then
+    if rest == "none" then
+      style.maxLines = 0
+      return true
+    end
+    if not rest:match("^%d+$") then return false end
+    style.maxLines = tonumber(rest)
+    return true
+  end
+
+  if TRANSFORM[cls] then
+    style.transform = TRANSFORM[cls]
+    return true
+  end
+  if NO_OP[cls] then return true end
 
   if cls == "flex" then
     style.display = "flex"
@@ -165,16 +256,28 @@ local function applyUtility(style, cls)
   return false
 end
 
+local function report(cls, reason)
+  if unknownHandler then
+    unknownHandler(cls, reason)
+  elseif TW.Config and TW.Config.STRICT and DEFAULT_CHAT_FRAME then
+    if reason then
+      DEFAULT_CHAT_FRAME:AddMessage("TailwindLUA: '" .. cls .. "' is valid Tailwind but not supported on WoW: " .. reason)
+    else
+      DEFAULT_CHAT_FRAME:AddMessage("TailwindLUA: unknown class '" .. cls .. "'")
+    end
+  end
+end
+
 local function parse(input)
-  local result = { base = {}, variants = {}, unknown = {} }
+  local result = { base = {}, variants = {}, unknown = {}, unsupported = {} }
   if type(input) ~= "string" then return result end
 
   for cls in input:gmatch("%S+") do
     local variant, utility = cls:match("^(%a+):(.+)$")
-    local target, ok
+    local ok
     if variant then
       if VARIANTS[variant] then
-        target = result.variants[variant]
+        local target = result.variants[variant]
         if not target then
           target = {}
           result.variants[variant] = target
@@ -188,12 +291,13 @@ local function parse(input)
     end
 
     if not ok then
-      result.unknown[#result.unknown + 1] = cls
-      if unknownHandler then
-        unknownHandler(cls)
-      elseif TW.Config and TW.Config.STRICT and DEFAULT_CHAT_FRAME then
-        DEFAULT_CHAT_FRAME:AddMessage("TailwindLUA: unknown class '" .. cls .. "'")
+      local reason = (not variant or VARIANTS[variant]) and P.UnsupportedReason(cls) or nil
+      if reason then
+        result.unsupported[#result.unsupported + 1] = cls
+      else
+        result.unknown[#result.unknown + 1] = cls
       end
+      report(cls, reason)
     end
   end
   return result

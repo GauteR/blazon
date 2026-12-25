@@ -102,4 +102,83 @@ t.assert_eq(lines[1]:find("strict-on-1", 1, true) ~= nil, true, "report names th
 TW.Config.STRICT = false
 DEFAULT_CHAT_FRAME = nil
 
+-- text alignment
+t.assert_eq(P.Parse("text-left").base.textAlign, "left", "text-left")
+t.assert_eq(P.Parse("text-center").base.textAlign, "center", "text-center")
+t.assert_eq(P.Parse("text-right").base.textAlign, "right", "text-right")
+t.assert_eq(P.Parse("align-top").base.verticalAlign, "top", "align-top")
+t.assert_eq(P.Parse("align-middle").base.verticalAlign, "middle", "align-middle")
+t.assert_eq(P.Parse("align-bottom").base.verticalAlign, "bottom", "align-bottom")
+r = P.Parse("text-center text-sm text-white")
+t.assert_eq(r.base.textAlign .. r.base.fontSize, "center14", "alignment does not disturb size and colour")
+t.assert_eq(#r.unknown, 0, "text-center is not reported as unknown")
+
+-- line height
+t.assert_eq(P.Parse("leading-none").base.leading.mult, 1, "leading-none")
+t.assert_eq(P.Parse("leading-tight").base.leading.mult, 1.25, "leading-tight")
+t.assert_eq(P.Parse("leading-snug").base.leading.mult, 1.375, "leading-snug")
+t.assert_eq(P.Parse("leading-normal").base.leading.mult, 1.5, "leading-normal")
+t.assert_eq(P.Parse("leading-relaxed").base.leading.mult, 1.625, "leading-relaxed")
+t.assert_eq(P.Parse("leading-loose").base.leading.mult, 2, "leading-loose")
+t.assert_eq(P.Parse("leading-6").base.leading.px, 24, "leading-6 is 24px")
+t.assert_eq(#P.Parse("leading-banana").unknown, 1, "unknown leading value")
+
+-- wrapping and truncation
+t.assert_eq(P.Parse("truncate").base.wrap, false, "truncate turns wrapping off")
+t.assert_eq(P.Parse("whitespace-nowrap").base.wrap, false, "whitespace-nowrap")
+t.assert_eq(P.Parse("whitespace-normal").base.wrap, true, "whitespace-normal")
+t.assert_eq(P.Parse("line-clamp-3").base.maxLines, 3, "line-clamp-3")
+t.assert_eq(P.Parse("line-clamp-none").base.maxLines, 0, "line-clamp-none")
+t.assert_eq(#P.Parse("line-clamp-x").unknown, 1, "bad line-clamp value")
+
+-- text shadow (Tailwind v4.1 names)
+r = P.Parse("text-shadow-md")
+t.assert_eq(r.base.shadowOffset.x .. "," .. r.base.shadowOffset.y, "2,-2", "text-shadow-md offset (y negative = down in WoW)")
+t.assert_eq(P.Parse("text-shadow-sm").base.shadowOffset.x, 1, "text-shadow-sm")
+t.assert_eq(P.Parse("text-shadow-lg").base.shadowOffset.x, 3, "text-shadow-lg")
+t.assert_eq(P.Parse("text-shadow-none").base.shadowOffset.x, 0, "text-shadow-none")
+r = P.Parse("text-shadow-red-500")
+t.assert_color(r.base.shadowColor, { 0xef / 255, 0x44 / 255, 0x44 / 255, 1 }, "text-shadow-<colour> sets only the colour")
+t.assert_eq(r.base.shadowOffset, nil, "colour alone leaves the offset to the default")
+t.assert_eq(#P.Parse("text-shadow-banana").unknown, 1, "unknown shadow value")
+
+-- case
+t.assert_eq(P.Parse("uppercase").base.transform, "uppercase", "uppercase")
+t.assert_eq(P.Parse("lowercase").base.transform, "lowercase", "lowercase")
+t.assert_eq(P.Parse("capitalize").base.transform, "capitalize", "capitalize")
+t.assert_eq(P.Parse("normal-case").base.transform, "none", "normal-case")
+
+-- accepted no-ops: Tailwind defaults that WoW text already has
+r = P.Parse("font-normal not-italic")
+t.assert_eq(#r.unknown + #r.unsupported, 0, "font-normal and not-italic are accepted")
+t.assert_eq(next(r.base), nil, "and change nothing")
+
+-- valid Tailwind that WoW cannot do: reported as unsupported with a reason, not as unknown
+r = P.Parse("font-bold italic tracking-wide font-mono p-2")
+t.assert_eq(table.concat(r.unsupported, " "), "font-bold italic tracking-wide font-mono", "unsupported classes are listed in order")
+t.assert_eq(#r.unknown, 0, "unsupported classes are not unknown")
+t.assert_eq(r.base.padding ~= nil, true, "supported classes next to them still apply")
+t.assert_eq(type(P.UnsupportedReason("tracking-widest")), "string", "unsupported classes have a reason")
+t.assert_eq(P.UnsupportedReason("p-2"), nil, "supported classes have no reason")
+t.assert_eq(P.UnsupportedReason("banana"), nil, "unknown classes have no reason")
+t.assert_eq(P.Parse("hover:italic").unsupported[1], "hover:italic", "unsupported class behind a variant")
+
+-- handler gets the reason for unsupported classes only
+local got = {}
+P.SetUnknownHandler(function(cls, reason) got[#got + 1] = cls .. "=" .. tostring(reason ~= nil) end)
+P.Parse("zzz-handler font-black")
+P.SetUnknownHandler(nil)
+t.assert_eq(table.concat(got, ","), "zzz-handler=false,font-black=true", "handler: reason only for unsupported")
+
+-- strict mode words the two cases differently
+lines = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) lines[#lines + 1] = msg end }
+TW.Config.STRICT = true
+P.Parse("strict-unknown-2 tracking-tight")
+TW.Config.STRICT = false
+DEFAULT_CHAT_FRAME = nil
+t.assert_eq(#lines, 2, "strict reports unknown and unsupported")
+t.assert_eq(lines[1]:find("unknown class", 1, true) ~= nil, true, "unknown wording")
+t.assert_eq(lines[2]:find("not supported", 1, true) ~= nil, true, "unsupported wording")
+
 t.finish()
