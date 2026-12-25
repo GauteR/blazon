@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Case.lua", "Apply.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Position.lua", "Case.lua", "Apply.lua" }
 
 local function resolved(TW, classes, state)
   return TW.Style.Resolve(TW.Parser.Parse(classes), state)
@@ -208,5 +208,55 @@ bad.failFont = true
 ok = pcall(A.Text, bad, resolved(TW, "font-[Fonts/Missing.ttf]"))
 t.assert_eq(ok, true, "a font path the client rejects does not raise")
 t.assert_eq(bad.font[1], "Fonts\\FRIZQT__.TTF", "and the font is unchanged")
+
+-- positioning and layers from classes
+fakes.install()
+TW = t.load(FILES)
+A = TW.Apply
+local host = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+host.level = 5
+local kid = CreateFrame("Frame", nil, host, "BackdropTemplate")
+local function pts(f)
+  local out = {}
+  for i, p in ipairs(f.points) do out[i] = p[1] .. ":" .. tostring(p[4]) .. "," .. tostring(p[5]) .. (p[2] == host and "@host" or "@other") end
+  return table.concat(out, " ")
+end
+A.Frame(kid, resolved(TW, "absolute top-2 left-4 w-8 h-8"))
+t.assert_eq(pts(kid), "TOPLEFT:16,-8@host", "absolute child is anchored to its parent")
+t.assert_eq(kid.width, 32, "size still applies")
+local sets = kid.anchorSets
+A.Frame(kid, resolved(TW, "absolute top-2 left-4 w-8 h-8 bg-black"))
+t.assert_eq(kid.anchorSets, sets, "the same position is not re-anchored on every repaint")
+A.Frame(kid, resolved(TW, "absolute top-4 left-4 w-8 h-8"))
+t.assert_eq(pts(kid), "TOPLEFT:16,-16@host", "a changed inset re-anchors (and clears the old anchor)")
+
+A.Frame(kid, resolved(TW, "absolute inset-0"))
+t.assert_eq(pts(kid), "TOPLEFT:0,0@host BOTTOMRIGHT:0,0@host", "inset-0 anchors two corners")
+
+local orphan = CreateFrame("Frame", nil, nil, "BackdropTemplate")
+A.Frame(orphan, resolved(TW, "absolute top-1"))
+t.assert_eq(orphan.points[1][2], UIParent, "a frame without a parent is anchored to UIParent")
+
+local plainKid = CreateFrame("Frame", nil, host, "BackdropTemplate")
+A.Frame(plainKid, resolved(TW, "top-2 w-8"))
+t.assert_eq(#plainKid.points, 0, "no absolute class: position classes do nothing")
+
+-- layers: z-N is the frame level above the parent, z-[name] the strata
+A.Frame(kid, resolved(TW, "z-10"))
+t.assert_eq(kid.level, 16, "z-10 = parent level 5 + 1 + 10")
+A.Frame(kid, resolved(TW, "z-0"))
+t.assert_eq(kid.level, 6, "z-0 = one above the parent")
+A.Frame(kid, resolved(TW, "-z-100"))
+t.assert_eq(kid.level, 0, "the frame level never goes below 0")
+A.Frame(kid, resolved(TW, "z-[dialog]"))
+t.assert_eq(kid.strata, "DIALOG", "z-[dialog] sets the strata")
+
+-- text positioned by classes (standalone text only)
+local label = host:CreateFontString()
+A.Text(label, resolved(TW, "absolute top-1 right-2"), true)
+t.assert_eq(label.points[1][1] .. ":" .. label.points[1][4] .. "," .. label.points[1][5], "TOPRIGHT:-8,-4", "a font string is anchored to its frame")
+local btnLabel = host:CreateFontString()
+A.Text(btnLabel, resolved(TW, "absolute top-1 right-2"))
+t.assert_eq(#btnLabel.points, 0, "a button label is not positioned by the button's own classes")
 
 t.finish()

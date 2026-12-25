@@ -27,11 +27,18 @@ local function relayout(frame)
   local style = tw.style
   if not style or style.display ~= "flex" then return end
 
+  -- absolute children position themselves and are not part of the flow
+  local flow = {}
+  for _, child in ipairs(tw.children) do
+    local cs = child.tw and child.tw.style
+    if not (cs and cs.position == "absolute") then flow[#flow + 1] = child end
+  end
+
   local sizes = {}
-  for i, child in ipairs(tw.children) do sizes[i] = measure(child) end
+  for i, child in ipairs(flow) do sizes[i] = measure(child) end
   local result = L.Compute(style, sizes)
 
-  for i, child in ipairs(tw.children) do
+  for i, child in ipairs(flow) do
     local item = result.items[i]
     child:ClearAllPoints()
     child:SetPoint("TOPLEFT", frame, "TOPLEFT", item.x, -item.y)
@@ -125,9 +132,14 @@ function TW.Text(parent, classes, text, opts)
   local fs = parent:CreateFontString(nil, "OVERLAY", (opts and opts.font) or "GameFontHighlight")
   A.WrapSetText(fs)
   fs:SetText(text or "")
-  A.Text(fs, S.Resolve(P.Parse(classes), nil), true)
+  local function style(c)
+    local resolved = S.Resolve(P.Parse(c), nil)
+    fs.tw = { style = resolved } -- lets a flex parent see that this text is absolutely positioned
+    return resolved
+  end
+  A.Text(fs, style(classes), true)
   function fs:SetClasses(newClasses)
-    A.Text(self, S.Resolve(P.Parse(newClasses), nil), true)
+    A.Text(self, style(newClasses), true)
   end
   return fs
 end

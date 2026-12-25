@@ -19,7 +19,9 @@ local function newFontString()
   fs.points = {}
   function fs:SetPoint(point, rel, relPoint, x, y)
     self.points[#self.points + 1] = { point, rel, relPoint, x, y }
+    self.anchorSets = (self.anchorSets or 0) + 1
   end
+  function fs:GetParent() return self.parent end
   function fs:ClearAllPoints() self.points = {} end
   function fs:GetWidth() return self.width or 0 end
   function fs:GetHeight() return self.height or 0 end
@@ -74,12 +76,16 @@ function M.install(opts)
     function f:SetHeight(h) self.height = h end
     function f:SetPoint(point, rel, relPoint, x, y)
       self.points[#self.points + 1] = { point, rel, relPoint, x, y }
+      self.anchorSets = (self.anchorSets or 0) + 1
     end
     function f:ClearAllPoints() self.points = {} end
     function f:GetWidth() return self.width or 0 end
     function f:GetHeight() return self.height or 0 end
     function f:EnableMouse(v) self.mouse = v end
     function f:SetFrameStrata(v) self.strata = v end
+    function f:GetParent() return self.parent end
+    function f:SetFrameLevel(v) self.level = v end
+    function f:GetFrameLevel() return self.level or 1 end
     function f:SetMovable() end
     function f:RegisterForDrag() end
     function f:StartMoving() end
@@ -96,6 +102,7 @@ function M.install(opts)
     end
     function f:CreateFontString()
       local fs = newFontString()
+      fs.parent = self
       self.fontString = fs
       return fs
     end

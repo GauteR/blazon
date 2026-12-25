@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Layout.lua", "Case.lua", "Apply.lua", "Widgets.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Layout.lua", "Position.lua", "Case.lua", "Apply.lua", "Widgets.lua" }
 local function r(c) return math.floor(c * 255 + 0.5) end
 
 ---------------------------------------------------------------------------
@@ -211,5 +211,15 @@ t.assert_eq(sized.justifyH, "RIGHT", "SetClasses changes alignment")
 -- a button's own size classes do not resize its label
 local sb = TW.Button(UIParent, "w-24 h-6", { text = "x" })
 t.assert_eq(sb.label.width, nil, "Button size classes are not copied to the label")
+
+-- absolute children are out of the flex flow
+local flow = TW.Box(UIParent, "flex gap-2")
+local inFlow = TW.Box(flow, "w-8 h-4")
+local floating = TW.Box(flow, "absolute top-1 left-1 w-20 h-20")
+flow:Add(inFlow)
+flow:Add(floating)
+t.assert_eq(flow.width .. "x" .. flow.height, "32x16", "the container fits only the children that are in the flow")
+t.assert_eq(floating.points[1][1] .. ":" .. floating.points[1][4] .. "," .. floating.points[1][5], "TOPLEFT:4,-4", "the absolute child positions itself")
+t.assert_eq(#floating.points, 1, "and is not re-anchored by the flex layout")
 
 t.finish()

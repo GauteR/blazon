@@ -176,6 +176,29 @@ local TEXT_FIELDS = {
   },
 }
 
+-- Anchors (position classes) and layers (z-*) for a frame or a font string. Anchors are only
+-- re-applied when they change; removing the classes later does not un-anchor the region.
+local function applyPlacement(region, style, st)
+  local anchors = TW.Position.Anchors(style)
+  if anchors then
+    local parent = (region.GetParent and region:GetParent()) or UIParent
+    local parts = {}
+    for i, a in ipairs(anchors) do parts[i] = a.point .. ":" .. a.x .. ":" .. a.y end
+    local key = tostring(parent) .. "|" .. table.concat(parts, "|")
+    if st.placementKey ~= key then
+      region:ClearAllPoints()
+      for _, a in ipairs(anchors) do region:SetPoint(a.point, parent, a.point, a.x, a.y) end
+      st.placementKey = key
+    end
+  end
+  if style.zIndex ~= nil and region.SetFrameLevel then
+    local parent = region.GetParent and region:GetParent()
+    local base = (parent and parent.GetFrameLevel and parent:GetFrameLevel()) or 0
+    region:SetFrameLevel(math.max(0, base + 1 + style.zIndex))
+  end
+  if style.strata and region.SetFrameStrata then region:SetFrameStrata(style.strata) end
+end
+
 local function display(fs, st, text)
   (st.native or fs.SetText)(fs, text)
 end
@@ -200,6 +223,7 @@ end
 --- (for text that is its own widget, not the label of a button).
 function A.Text(fs, style, standalone)
   local st = textState(fs)
+  if standalone then applyPlacement(fs, style, st) end
   for _, field in ipairs(TEXT_FIELDS) do
     if (standalone or not field.standalone) and field.has(fs) then
       local v = field.value(style, fs)
@@ -279,6 +303,7 @@ function A.Frame(frame, style)
 
   if style.width then frame:SetWidth(style.width) end
   if style.height then frame:SetHeight(style.height) end
+  applyPlacement(frame, style, st)
   paintBackground(frame, style, st)
   if frame.label then A.Text(frame.label, style) end
   return true
