@@ -38,7 +38,8 @@ BZ.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
 
 - `top-N`, `right-N`, `bottom-N`, `left-N`, `inset-N`, `inset-x-N`, `inset-y-N`, with a negative form (`-top-2`) and arbitrary values (`top-[3px]`).
 - An edge you leave out defaults to 0 on that axis. Two opposite edges stretch the element (and `w-*`/`h-*` are then not needed).
-- Centring follows CSS: `m-auto`, `mx-auto` or `my-auto` only centre when both opposite edges are set, usually `inset-0`. With different insets the centre shifts by half the difference.
+- Margins (`ml-2`, `-mt-1`, `m-2`) are added to the inset of the edge in use: `left-4 ml-2` sits 24px from the left, `inset-0 m-2` pulls a stretched element in 8px from every edge. A margin on an edge that is not used is ignored (`right-1 ml-2` keeps the right edge). Without any inset, the margin shifts the default top-left position.
+- Centring follows CSS: `m-auto`, `mx-auto` or `my-auto` only centre when both opposite edges are set, usually `inset-0`. With different insets the centre shifts by half the difference. A fixed margin on one side replaces auto there (`m-auto ml-2` no longer centres horizontally).
 - `relative` and `static` are accepted and do nothing: only `absolute` positions. Removing `absolute` later does not undo the anchors; use `SetClasses` with the new position instead.
 - `absolute` children of a flex container are not part of its flow.
 - `z-N` sets the frame level to the parent's level + 1 + N (`z-0` is the default stacking, `z-10` above its siblings at `z-0`). `-z-N` goes below, never under level 0. `z-auto` does nothing.

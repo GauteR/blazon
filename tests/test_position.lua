@@ -48,6 +48,24 @@ t.assert_eq(anchors("absolute top-2 bottom-0 my-auto left-0"), "LEFT 0,-4", "ver
 t.assert_eq(anchors("absolute m-auto"), "TOPLEFT 0,0", "auto margins need insets on both sides, as in CSS")
 t.assert_eq(anchors("absolute left-2 m-auto"), "TOPLEFT 8,0", "auto margins with a single edge do nothing")
 
+-- margins are added to the inset of the edge that is used
+t.assert_eq(anchors("absolute left-4 ml-2"), "TOPLEFT 24,0", "left-4 ml-2")
+t.assert_eq(anchors("absolute right-4 mr-2"), "TOPRIGHT -24,0", "right-4 mr-2")
+t.assert_eq(anchors("absolute top-2 -mt-1"), "TOPLEFT 0,-4", "a negative top margin moves the element up")
+t.assert_eq(anchors("absolute bottom-2 mb-1"), "BOTTOMLEFT 0,12", "bottom-2 mb-1")
+t.assert_eq(anchors("absolute -ml-2"), "TOPLEFT -8,0", "a negative margin without an inset moves it out of the parent")
+t.assert_eq(anchors("absolute ml-2 mt-1"), "TOPLEFT 8,-4", "margins shift the default top-left position")
+t.assert_eq(anchors("absolute right-1 ml-2 mt-1"), "TOPRIGHT -4,-4", "only the margin of the edge in use counts (ml is ignored with right-1)")
+t.assert_eq(anchors("absolute inset-0 m-2"), "TOPLEFT 8,-8 | BOTTOMRIGHT -8,8", "margins pull a stretched element in from all edges")
+t.assert_eq(anchors("absolute inset-x-0 top-0 mx-2"), "TOPLEFT 8,0 | TOPRIGHT -8,0", "mx-2 on a horizontal stretch")
+t.assert_eq(anchors("absolute inset-0 -m-1"), "TOPLEFT -4,4 | BOTTOMRIGHT 4,-4", "negative margins grow a stretched element")
+t.assert_eq(anchors("absolute left-[3px] ml-[2px]"), "TOPLEFT 5,0", "arbitrary values")
+
+-- auto margins still centre; a fixed margin on one side replaces auto there
+t.assert_eq(anchors("absolute inset-0 m-auto"), "CENTER 0,0", "m-auto is unchanged")
+t.assert_eq(anchors("absolute inset-0 m-auto ml-2"), "LEFT 8,0 | RIGHT 0,0", "a fixed ml-2 makes the horizontal axis stretch again, vertical still centres")
+t.assert_eq(anchors("absolute inset-0 ml-2 m-auto"), "CENTER 0,0", "a later m-auto wins over ml-2")
+
 -- state variants can change the insets
 local parsed = BZ.Parser.Parse("absolute top-2 hover:top-4")
 local function resolvedAnchors(state)
