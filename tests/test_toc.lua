@@ -26,9 +26,10 @@ local TW = TailwindLUA
 for _, name in ipairs({ "Tokens", "Parser", "Style", "Layout", "Apply" }) do
   t.assert_eq(type(TW[name]), "table", "module " .. name .. " is loaded")
 end
-for _, name in ipairs({ "Box", "Text", "Button" }) do
+for _, name in ipairs({ "Box", "Text", "Button", "Panel" }) do
   t.assert_eq(type(TW[name]), "function", "widget " .. name .. " is created")
 end
+t.assert_eq(getmetatable(TW.Window).__call ~= nil, true, "Window is callable")
 t.assert_eq(TW.Config.DEMO, false, "the shipped Config has DEMO off")
 t.assert_eq(TW.Config.ENABLED, true, "the shipped Config has ENABLED on")
 t.assert_eq(TW.Demo, nil, "no demo module is created with the shipped Config")
