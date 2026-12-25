@@ -10,7 +10,7 @@ nav_order: 2
 Add the library to your TOC and guard against it being missing:
 
 ```text
-## Dependencies: tailwindlua
+## Dependencies: tailwind-lua
 ```
 
 ```lua
