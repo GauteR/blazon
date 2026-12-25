@@ -35,14 +35,14 @@ Absolute positioning (`absolute`, `top-*`/`inset-*`, `m-auto` centring, `z-*`), 
 
 Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file]`), see [`CLASSES.md`](CLASSES.md).
 
-Padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants. Exact class lists: [`CLASSES.md`](CLASSES.md).
+Margin (`m-*`, negative, arbitrary and auto margins in flex), padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants. Exact class lists: [`CLASSES.md`](CLASSES.md).
 
 ## Planned (Tailwind features not covered yet)
 
 Blazon ships no external assets: no fonts, no images, no textures. Everything is drawn with the client's own fonts and plain colour textures.
 
 
-- Margin, `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
+- `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
 - Fractions and `full` sizes (`w-1/2`, `w-full`), `min-*`/`max-*`.
 - Stacked variants (`hover:disabled:`), `focus:`, `first:`/`last:`, `group-hover:`.
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.

@@ -14,7 +14,7 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and BZ.Window) then return end
 local Demo = {}
 BZ.Demo = Demo
 
-local WIDTH, HEIGHT = 680, 500
+local WIDTH, HEIGHT = 680, 540
 local PAGE_TOP = 34
 local COL2 = 330
 
@@ -257,6 +257,16 @@ pages[3] = { name = "Layout", build = function(page)
   for _ = 1, 4 do hover:Add(BZ.Box(hover, "w-8 h-5 bg-violet-500")) end
   cap(page, 12, 368, "flex-col gap-1 p-1 (fits its content)")
   cap(page, COL2, 368, "flex gap-1 hover:gap-4")
+
+  head(page, 12, 392, "margins: mx-2 / -ml-2 (overlap) and ml-auto")
+  local margins = put(page, 12, 408, "flex p-1 bg-slate-800 border border-slate-600")
+  margins:Add(BZ.Box(margins, "w-8 h-5 mx-2 bg-green-500"))
+  margins:Add(BZ.Box(margins, "w-8 h-5 -ml-2 bg-amber-500"))
+  local pushed = put(page, COL2, 408, "flex w-[260px] p-1 bg-slate-800 border border-slate-600")
+  pushed:Add(BZ.Box(pushed, "w-8 h-5 bg-violet-500"))
+  pushed:Add(BZ.Box(pushed, "w-8 h-5 ml-auto bg-violet-500"))
+  cap(page, 12, 440, "mx-2, then -ml-2 pulls the second one back")
+  cap(page, COL2, 440, "the second box has ml-auto")
 end }
 
 pages[4] = { name = "Text", build = function(page)
@@ -392,7 +402,8 @@ local function build()
   local body = win.content
 
   local tabs = BZ.Box(body, "flex gap-1 absolute left-[12px] top-[6px]")
-  local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0", PAGE_TOP)
+  -- overflow-hidden: a sample that is too big is cut off at the page edge, not drawn over the window
+  local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0 overflow-hidden", PAGE_TOP)
   for i, p in ipairs(pages) do
     p.tab = BZ.Button(tabs, TAB, { text = p.name })
     p.tab:SetScript("OnClick", function() Demo.Select(i) end)
@@ -404,6 +415,11 @@ local function build()
   Demo.Select(1)
   return win
 end
+
+-- For tests: the pages and the size of the area each one has.
+Demo.pages = pages
+Demo.PAGE_WIDTH = WIDTH
+Demo.PAGE_HEIGHT = HEIGHT - BZ.Window.TITLE_HEIGHT - PAGE_TOP
 
 function Demo.Toggle(page)
   if not Demo.frame then Demo.frame = build() end

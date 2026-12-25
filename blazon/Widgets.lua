@@ -35,7 +35,14 @@ local function relayout(frame)
   end
 
   local sizes = {}
-  for i, child in ipairs(flow) do sizes[i] = measure(child) end
+  for i, child in ipairs(flow) do
+    sizes[i] = measure(child)
+    local cs = child.bz and child.bz.style
+    if cs then
+      sizes[i].margin = cs.margin
+      sizes[i].auto = cs.marginAuto
+    end
+  end
   local result = L.Compute(style, sizes)
 
   for i, child in ipairs(flow) do
