@@ -13,6 +13,7 @@ Style.lua
 Layout.lua
 Position.lua
 Case.lua
+Contrast.lua
 Apply.lua
 Widgets.lua
 Presets.lua

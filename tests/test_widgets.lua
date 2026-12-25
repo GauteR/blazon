@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Layout.lua", "Position.lua", "Case.lua", "Apply.lua", "Widgets.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Layout.lua", "Position.lua", "Case.lua", "Contrast.lua", "Apply.lua", "Widgets.lua" }
 local function r(c) return math.floor(c * 255 + 0.5) end
 
 ---------------------------------------------------------------------------
@@ -230,5 +230,31 @@ hflow:Add(shown)
 hflow:Add(gone)
 t.assert_eq(hflow.width, 32, "a hidden child takes no space")
 t.assert_eq(gone:IsShown(), false, "and is hidden")
+
+---------------------------------------------------------------------------
+-- Contrast warnings (Config.STRICT only)
+---------------------------------------------------------------------------
+local cLines = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) cLines[#cLines + 1] = msg end }
+
+TW.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
+t.assert_eq(#cLines, 0, "STRICT off: no contrast report")
+TW.Config.STRICT = true
+TW.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
+t.assert_eq(#cLines, 1, "STRICT on: low contrast is reported")
+t.assert_eq(cLines[1]:find("contrast", 1, true) ~= nil and cLines[1]:find("bg-white text-[#777777]", 1, true) ~= nil, true, "the report names the ratio and the classes")
+TW.Button(UIParent, "bg-white text-[#777777]", { text = "y" })
+t.assert_eq(#cLines, 1, "the same classes are reported once")
+TW.Button(UIParent, "bg-white text-black", { text = "z" })
+t.assert_eq(#cLines, 1, "good contrast is not reported")
+local cb2 = TW.Button(UIParent, "bg-white text-black hover:bg-black", { text = "z" })
+t.assert_eq(#cLines, 1, "the base state is fine")
+cb2:Fire("OnEnter")
+t.assert_eq(#cLines, 2, "a state that ends in low contrast is reported when it is reached")
+cb2:Fire("OnLeave")
+cb2:Fire("OnEnter")
+t.assert_eq(#cLines, 2, "and only once")
+TW.Config.STRICT = false
+DEFAULT_CHAT_FRAME = nil
 
 t.finish()

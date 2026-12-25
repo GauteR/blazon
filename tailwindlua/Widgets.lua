@@ -9,7 +9,7 @@ local TW = TailwindLUA
 
 if not (TW.Config and TW.Config.ENABLED) then return end
 
-local P, S, A, L = TW.Parser, TW.Style, TW.Apply, TW.Layout
+local P, S, A, L, K = TW.Parser, TW.Style, TW.Apply, TW.Layout, TW.Contrast
 
 -- Size of a child for layout. FontStrings report their text size through GetStringWidth/Height
 -- until they get an explicit size.
@@ -49,6 +49,21 @@ local function relayout(frame)
   if not style.height then frame:SetHeight(result.height) end
 end
 
+-- Config.STRICT: report text/background pairs below WCAG AA, once per classes + colours.
+local reported = {}
+local function colourKey(c) return c and (c[1] .. "," .. c[2] .. "," .. c[3] .. "," .. (c[4] or 1)) or "-" end
+local function checkContrast(frame)
+  if not (TW.Config.STRICT and K and DEFAULT_CHAT_FRAME) then return end
+  local style = frame.tw.style
+  local verdict = K.Check(style)
+  if not verdict or verdict.ok then return end
+  local key = (frame.tw.classes or "") .. "|" .. colourKey(style.textColor) .. "|" .. colourKey(style.bg)
+  if reported[key] then return end
+  reported[key] = true
+  DEFAULT_CHAT_FRAME:AddMessage(string.format(
+    "TailwindLUA: low contrast %.2f:1 (needs %.1f:1) in '%s'", verdict.ratio, verdict.required, frame.tw.classes or ""))
+end
+
 local function repaint(frame)
   local tw = frame.tw
   local s = tw.state
@@ -58,6 +73,7 @@ local function repaint(frame)
     disabled = s.disabled,
   })
   if A.Frame(frame, tw.style) then relayout(frame) end
+  checkContrast(frame)
 end
 
 local function hasStateVariants(parsed)
@@ -93,7 +109,7 @@ local function ensureHooks(frame)
 end
 
 local function attach(frame, classes, alwaysHook)
-  frame.tw = { parsed = P.Parse(classes), state = {}, children = {} }
+  frame.tw = { parsed = P.Parse(classes), classes = classes, state = {}, children = {} }
   -- Flex containers position the children added with Add (they must already be children of this
   -- frame). Without a flex class nothing is positioned.
   function frame:Add(child)
@@ -104,6 +120,7 @@ local function attach(frame, classes, alwaysHook)
   function frame:Relayout() relayout(self) end
   function frame:SetClasses(newClasses)
     self.tw.parsed = P.Parse(newClasses)
+    self.tw.classes = newClasses
     if alwaysHook or hasStateVariants(self.tw.parsed) then ensureHooks(self) end
     repaint(self)
   end

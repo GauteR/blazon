@@ -105,3 +105,7 @@ row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 `hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.
 
 Not supported yet: arbitrary values (`w-[13px]`), percentage or `full` sizes, margins, stacked variants, responsive prefixes.
+
+## Contrast check
+
+With `Config.STRICT = true`, widgets whose resolved style has an opaque `text-*` colour and an opaque `bg-*` colour are checked against WCAG AA (4.5:1; 3:1 for text of 24px and up). A failing pair is reported once in chat with its ratio and class string. Hover/active/disabled states are checked when they are reached. Translucent colours give no verdict.
