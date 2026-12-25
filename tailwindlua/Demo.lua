@@ -1,5 +1,10 @@
--- Development aid: /twdemo toggles a window that shows the library in the client.
--- Only registered when Config.DEMO is true (default false). UI text is ASCII only.
+-- Development aid and kitchen sink: /twdemo toggles a window that shows what the library can do.
+-- Every page is built with the library itself, and each sample shows the classes it uses.
+-- Only registered when Config.DEMO is true (default false). UI text is ASCII only, except one
+-- Norwegian word that exercises the case transforms.
+--
+--   /twdemo            toggle the window
+--   /twdemo text       open it on a page (colours, buttons, layout, text, position, contrast)
 TailwindLUA = TailwindLUA or {}
 local TW = TailwindLUA
 
@@ -9,62 +14,312 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and TW.Window) then return end
 local Demo = {}
 TW.Demo = Demo
 
+local WIDTH, HEIGHT = 560, 500
+local PAGE_TOP = 34
+local COL2 = 290
+
+---------------------------------------------------------------------------
+-- Helpers
+---------------------------------------------------------------------------
+local function put(parent, x, y, classes)
+  return TW.Box(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes))
+end
+
+local function say(parent, x, y, classes, text)
+  return TW.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
+end
+
+local function head(page, x, y, text) return say(page, x, y, "text-xs uppercase text-amber-400", text) end
+local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
+
+-- Text that fills its parent and centres itself in it.
+local function centred(box, classes, text)
+  return TW.Text(box, "absolute inset-0 text-center align-middle " .. classes, text)
+end
+
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
+local TAB = "w-[80px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+  .. "hover:bg-slate-700 active:bg-slate-500"
+local CHIP = "w-8 h-5 bg-blue-500"
 
-local function build()
-  -- Window preset: title bar, close button, drag, Escape. Content goes into win.content.
-  local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = 384, height = 420 })
-  local body = win.content
+local function button(parent, text)
+  return TW.Button(parent, BUTTON, { text = text })
+end
 
-  local hint = TW.Text(body, "absolute top-[10px] left-[12px] text-sm text-slate-400", "Toggle enables or disables Target.")
+---------------------------------------------------------------------------
+-- Pages
+---------------------------------------------------------------------------
+local pages = {}
 
-  -- A flex row positions the four buttons (no manual offsets); the row itself is placed by classes.
-  local buttons = TW.Box(body, "flex gap-2 absolute top-[34px] left-[12px]")
-  local function addButton(text)
-    local b = TW.Button(buttons, BUTTON, { text = text })
-    buttons:Add(b)
-    return b
+-- Every family of the palette, 50 to 950, plus opacity.
+pages[1] = { name = "Colours", build = function(page)
+  local families = { "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber", "yellow", "lime", "green",
+    "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose" }
+  local shades = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }
+  local column = put(page, 12, 8, "flex flex-col gap-px")
+  for _, family in ipairs(families) do
+    local row = TW.Box(column, "flex gap-px items-center")
+    row:Add(TW.Text(row, "w-[64px] h-[14px] text-xs text-slate-400 align-middle", family))
+    for _, shade in ipairs(shades) do
+      row:Add(TW.Box(row, "w-[14px] h-[14px] bg-" .. family .. "-" .. shade))
+    end
+    column:Add(row)
   end
 
-  addButton("Default")
-  local selected = addButton("Selected")
+  head(page, 290, 8, "Opacity: bg-blue-500/100 /75 /50 /25")
+  local strip = put(page, 290, 24, "w-[250px] h-[40px] bg-white")
+  for i, a in ipairs({ 100, 75, 50, 25 }) do
+    TW.Box(strip, string.format("absolute left-[%dpx] top-[5px] w-[54px] h-[30px] bg-blue-500/%d", 5 + (i - 1) * 61, a))
+  end
+
+  head(page, 290, 80, "Arbitrary colours")
+  put(page, 290, 96, "w-[120px] h-[28px] bg-[#1e3a8a] border border-[#fbbf24]")
+  put(page, 420, 96, "w-[120px] h-[28px] bg-[rgba(220,38,38,0.5)] border border-red-400")
+  cap(page, 290, 128, "bg-[#1e3a8a]     bg-[rgba(220,38,38,0.5)]")
+  cap(page, 290, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
+end }
+
+pages[2] = { name = "Buttons", build = function(page)
+  head(page, 12, 8, "Buttons: hover, press, selected, disabled")
+  local row = put(page, 12, 24, "flex gap-2")
+  row:Add(button(row, "Normal"))
+  local selected = button(row, "Selected")
   selected:LockHighlight()
-  local target = addButton("Target")
-  local toggle = addButton("Toggle")
-  local targetEnabled = true
-  toggle:SetScript("OnClick", function()
-    targetEnabled = not targetEnabled
-    target:SetEnabled(targetEnabled)
+  row:Add(selected)
+  local off = button(row, "Disabled")
+  off:Disable()
+  row:Add(off)
+  local counter = button(row, "Clicked 0")
+  local clicks = 0
+  counter:SetScript("OnClick", function()
+    clicks = clicks + 1
+    counter:SetText("Clicked " .. clicks)
   end)
+  row:Add(counter)
 
-  local hover = TW.Box(body, "absolute top-[82px] left-[12px] w-48 h-12 bg-slate-800 border border-slate-600 hover:bg-slate-700 hover:border-amber-400")
-  TW.Text(hover, "absolute inset-0 m-auto text-sm text-white", "Hover this box")
+  head(page, 12, 68, "State variants on any box")
+  local a = put(page, 12, 84, "w-[130px] h-[40px] bg-slate-800 border border-slate-600 hover:border-amber-400")
+  centred(a, "text-xs text-white", "hover:border")
+  local b = put(page, 152, 84, "w-[130px] h-[40px] bg-blue-600 hover:bg-blue-500 active:bg-blue-800")
+  centred(b, "text-xs text-white", "hover and press")
+  local c = put(page, 292, 84, "w-[130px] h-[40px] bg-slate-800 border border-slate-600 pointer-events-none hover:bg-red-500")
+  centred(c, "text-xs text-white", "pointer-events-none")
 
-  -- Palette: one row per family, shades 50 to 950.
-  local shades = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }
-  local families = { "slate", "red", "amber", "green", "blue", "violet" }
-  for row, family in ipairs(families) do
-    local top = 146 + (row - 1) * 32
-    local swatches = TW.Box(body, "flex gap-1 absolute left-[12px] top-[" .. top .. "px]")
-    for _, shade in ipairs(shades) do
-      swatches:Add(TW.Box(swatches, "w-7 h-7 border border-slate-600 bg-" .. family .. "-" .. shade))
+  head(page, 12, 136, "Border widths and arbitrary values")
+  for i, w in ipairs({ "border-0", "border", "border-2", "border-4" }) do
+    put(page, 12 + (i - 1) * 70, 152, "w-[60px] h-[34px] bg-slate-800 border-blue-400 " .. w)
+  end
+  put(page, 300, 152, "w-[120px] h-[2rem] bg-[#1e3a8a] border-[3px] border-[#fbbf24]")
+  cap(page, 12, 190, "border-0   border   border-2   border-4")
+  cap(page, 300, 190, "w-[120px] h-[2rem] border-[3px]")
+
+  head(page, 12, 212, "Opacity of the whole box")
+  for i, o in ipairs({ 100, 75, 50, 25 }) do
+    put(page, 12 + (i - 1) * 70, 228, string.format("w-[60px] h-[30px] bg-green-500 opacity-%d", o))
+  end
+  cap(page, 12, 262, "opacity-100   opacity-75   opacity-50   opacity-25")
+
+  head(page, 12, 284, "Show and hide with a class")
+  local sample = put(page, 12, 300, "w-[100px] h-[28px] bg-red-500")
+  local isHidden = false
+  local toggle = button(page, "hidden")
+  toggle:SetPoint("TOPLEFT", page, "TOPLEFT", 130, -296)
+  toggle:SetScript("OnClick", function()
+    isHidden = not isHidden
+    sample:SetClasses("absolute left-[12px] top-[300px] w-[100px] h-[28px] bg-red-500" .. (isHidden and " hidden" or ""))
+  end)
+end }
+
+pages[3] = { name = "Layout", build = function(page)
+  head(page, 12, 8, "justify-start, center, end, between")
+  local function justify(x, y, mode)
+    local box = put(page, x, y, "w-[260px] h-[30px] bg-slate-800 border border-slate-600 flex gap-1 p-1 items-center justify-" .. mode)
+    for _ = 1, 3 do box:Add(TW.Box(box, CHIP)) end
+    cap(page, x, y + 32, "flex gap-1 p-1 justify-" .. mode)
+  end
+  justify(12, 24, "start")
+  justify(COL2, 24, "center")
+  justify(12, 76, "end")
+  justify(COL2, 76, "between")
+
+  head(page, 12, 128, "items-start, center, end, stretch")
+  local function items(x, y, mode)
+    local box = put(page, x, y, "w-[260px] h-[48px] bg-slate-800 border border-slate-600 flex gap-1 p-1 items-" .. mode)
+    box:Add(TW.Box(box, "w-6 h-3 bg-amber-500"))
+    box:Add(TW.Box(box, "w-6 h-6 bg-amber-500"))
+    box:Add(TW.Box(box, "w-6 h-9 bg-amber-500"))
+    cap(page, x, y + 50, "items-" .. mode)
+  end
+  items(12, 144, "start")
+  items(COL2, 144, "center")
+  items(12, 212, "end")
+  items(COL2, 212, "stretch")
+
+  head(page, 12, 282, "flex-col, and hover:gap-4 (hover the row)")
+  local col = put(page, 12, 298, "flex flex-col gap-1 p-1 bg-slate-800 border border-slate-600")
+  for _, w in ipairs({ 40, 80, 120 }) do col:Add(TW.Box(col, string.format("w-[%dpx] h-4 bg-green-500", w))) end
+  local hover = put(page, COL2, 298, "flex gap-1 hover:gap-4 p-1 bg-slate-800 border border-slate-600")
+  for _ = 1, 4 do hover:Add(TW.Box(hover, "w-8 h-5 bg-violet-500")) end
+  cap(page, 12, 368, "flex-col gap-1 p-1: no width or height, it fits its content")
+  cap(page, COL2, 368, "flex gap-1 hover:gap-4")
+end }
+
+pages[4] = { name = "Text", build = function(page)
+  head(page, 12, 8, "Sizes")
+  local sizes = put(page, 12, 22, "flex gap-3 items-end")
+  for _, s in ipairs({ "xs", "sm", "base", "lg", "xl", "2xl", "3xl" }) do
+    sizes:Add(TW.Text(sizes, "text-white text-" .. s, "Aa " .. s))
+  end
+
+  head(page, 12, 62, "Colours")
+  local colours = put(page, 12, 76, "flex gap-3")
+  for _, c in ipairs({ "text-red-400", "text-amber-400", "text-green-400", "text-sky-400", "text-violet-400", "text-[#ff8800]" }) do
+    colours:Add(TW.Text(colours, "text-sm " .. c, (c:gsub("^text%-", ""))))
+  end
+
+  head(page, 12, 100, "Horizontal: text-left, text-center, text-right")
+  for i, m in ipairs({ "left", "center", "right" }) do
+    local bar = put(page, 12 + (i - 1) * 184, 114, "w-[170px] h-[22px] bg-slate-800")
+    TW.Text(bar, "absolute inset-x-[4px] inset-y-0 align-middle text-xs text-white text-" .. m, "text-" .. m)
+  end
+
+  head(page, 12, 144, "Vertical: align-top, align-middle, align-bottom")
+  for i, m in ipairs({ "top", "middle", "bottom" }) do
+    local box = put(page, 12 + (i - 1) * 184, 158, "w-[170px] h-[44px] bg-slate-800")
+    TW.Text(box, "absolute inset-1 text-xs text-white align-" .. m, "align-" .. m)
+  end
+
+  head(page, 12, 210, "Case: uppercase, lowercase, capitalize (handles the Norwegian letters)")
+  local case = put(page, 12, 224, "flex gap-4")
+  case:Add(TW.Text(case, "text-sm text-white uppercase", "Blåbærsyltetøy"))
+  case:Add(TW.Text(case, "text-sm text-white lowercase", "BLÅBÆRSYLTETØY"))
+  case:Add(TW.Text(case, "text-sm text-white capitalize", "blåbær og syltetøy"))
+
+  head(page, 12, 250, "Shadow: text-shadow-sm, md, lg, none")
+  local bar = put(page, 12, 264, "flex gap-6 p-[7px] w-[538px] h-[30px] bg-slate-400")
+  for _, s in ipairs({ "sm", "md", "lg", "none" }) do
+    bar:Add(TW.Text(bar, "text-white text-shadow-" .. s, "shadow-" .. s))
+  end
+
+  head(page, 12, 302, "Wrapping: leading-relaxed, line-clamp-2, truncate")
+  local long = "The quick brown fox jumps over the lazy dog, again and again, until the line runs out."
+  say(page, 12, 316, "w-[170px] h-[64px] text-xs text-slate-200 leading-relaxed", long)
+  say(page, 196, 316, "w-[170px] h-[32px] text-xs text-slate-200 line-clamp-2", long)
+  say(page, 380, 316, "w-[170px] h-[16px] text-xs text-slate-200 truncate", long)
+
+  say(page, 12, 392, "text-xs text-slate-500", "Not available in WoW (no font to switch to): bold, italic, underline, letter-spacing.")
+end }
+
+pages[5] = { name = "Position", build = function(page)
+  head(page, 12, 8, "absolute, inset and m-auto")
+  local stage = put(page, 12, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
+  TW.Box(stage, "absolute top-1 left-1 w-8 h-8 bg-red-500")
+  TW.Box(stage, "absolute top-1 right-1 w-8 h-8 bg-amber-500")
+  TW.Box(stage, "absolute bottom-1 left-1 w-8 h-8 bg-green-500")
+  TW.Box(stage, "absolute bottom-1 right-1 w-8 h-8 bg-blue-500")
+  TW.Box(stage, "absolute inset-x-[44px] top-1 h-3 bg-slate-500")
+  local mid = TW.Box(stage, "absolute inset-0 m-auto w-[80px] h-[28px] bg-violet-500")
+  centred(mid, "text-xs text-white", "m-auto")
+  cap(page, 12, 198, "top-1 left-1 / right-1 / bottom-1, inset-x-[44px], inset-0 m-auto")
+
+  head(page, COL2, 8, "Layers: z-0, z-10, z-20")
+  local layers = put(page, COL2, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
+  -- created in the opposite order of their z, so only z decides what is on top
+  local top = TW.Box(layers, "absolute left-[68px] top-[68px] w-[110px] h-[70px] bg-green-600 border border-green-400 z-20")
+  centred(top, "text-xs text-white", "z-20")
+  local middle = TW.Box(layers, "absolute left-[40px] top-[40px] w-[110px] h-[70px] bg-amber-600 border border-amber-400 z-10")
+  centred(middle, "text-xs text-white", "z-10")
+  local back = TW.Box(layers, "absolute left-[12px] top-[12px] w-[110px] h-[70px] bg-red-600 border border-red-400 z-0")
+  centred(back, "text-xs text-white", "z-0")
+  cap(page, COL2, 198, "created last, drawn first: the z class decides")
+
+  head(page, 12, 222, "Negative offsets")
+  local badgeHost = put(page, 12, 240, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
+  local badge = TW.Box(badgeHost, "absolute -top-[6px] -right-[6px] w-4 h-4 bg-red-500 border border-red-300")
+  centred(badge, "text-xs text-white", "!")
+  cap(page, 12, 304, "-top-[6px] -right-[6px]")
+
+  head(page, COL2, 222, "overflow-hidden clips children")
+  local clip = put(page, COL2, 240, "w-[260px] h-[60px] bg-slate-800 border border-slate-600 overflow-hidden")
+  TW.Box(clip, "absolute -top-[6px] -right-[6px] w-[40px] h-[40px] bg-red-500")
+  TW.Box(clip, "absolute left-[10px] top-[30px] w-[200px] h-[60px] bg-blue-500")
+  cap(page, COL2, 304, "overflow-hidden: the same overflow, cut at the edge")
+end }
+
+pages[6] = { name = "Contrast", build = function(page)
+  head(page, 12, 8, "WCAG AA: 4.5:1 for text, 3:1 from 24px. Config.STRICT = true warns in chat.")
+  local samples = {
+    "bg-white text-black",
+    "bg-slate-900 text-slate-400",
+    "bg-slate-900 text-slate-600",
+    "bg-white text-[#777777]",
+    "bg-white text-[#777777] text-3xl",
+    "bg-amber-400 text-white",
+    "bg-blue-600 text-white",
+  }
+  for i, classes in ipairs(samples) do
+    local y = 26 + (i - 1) * 46
+    local box = put(page, 12, y, "w-[260px] h-[38px] " .. classes)
+    centred(box, classes, "Sample text")
+    local verdict = TW.Contrast.Check(TW.Parser.Parse(classes).base)
+    cap(page, COL2, y + 4, classes)
+    if verdict then
+      say(page, COL2, y + 20, "text-xs " .. (verdict.ok and "text-green-400" or "text-red-400"),
+        string.format("%.2f:1 %s (needs %.1f)", verdict.ratio, verdict.ok and "pass" or "FAIL", verdict.required))
     end
   end
-  TW.Text(body, "absolute top-[340px] left-[12px] text-xs text-slate-400", "slate, red, amber, green, blue, violet: 50 to 950")
+end }
 
-  -- Text styles on a mid-grey bar the width of the window: text-center centres the text in the bar,
-  -- text-shadow-lg draws a black shadow (visible on a light background, hardly at all on a dark one).
-  local bar = TW.Box(body, "absolute left-[12px] right-[12px] top-[360px] h-8 bg-slate-400")
-  TW.Text(bar, "absolute inset-0 text-center align-middle uppercase text-white text-shadow-lg", "centered, shadowed")
+---------------------------------------------------------------------------
+-- Window
+---------------------------------------------------------------------------
+function Demo.Select(index)
+  if type(index) == "string" then
+    local wanted = index:lower()
+    index = nil
+    for i, p in ipairs(pages) do
+      if p.name:lower() == wanted then index = i end
+    end
+  end
+  if not (index and pages[index]) then return false end
+  for i, p in ipairs(pages) do
+    local on = i == index
+    p.frame:SetClasses(p.base .. (on and "" or " hidden"))
+    if on then p.tab:LockHighlight() else p.tab:UnlockHighlight() end
+  end
+  Demo.current = index
+  return true
+end
 
+local function build()
+  local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = WIDTH, height = HEIGHT })
+  local body = win.content
+
+  local tabs = TW.Box(body, "flex gap-1 absolute left-[12px] top-[6px]")
+  local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0", PAGE_TOP)
+  for i, p in ipairs(pages) do
+    p.tab = TW.Button(tabs, TAB, { text = p.name })
+    p.tab:SetScript("OnClick", function() Demo.Select(i) end)
+    tabs:Add(p.tab)
+    p.base = pageClasses
+    p.frame = TW.Box(body, pageClasses .. " hidden")
+    p.build(p.frame)
+  end
+  Demo.Select(1)
   return win
 end
 
-function Demo.Toggle()
+function Demo.Toggle(page)
   if not Demo.frame then Demo.frame = build() end
-  if Demo.frame:IsShown() then Demo.frame:Hide() else Demo.frame:Show() end
+  if page and page ~= "" and Demo.Select(page) then
+    Demo.frame:Show()
+  elseif Demo.frame:IsShown() then
+    Demo.frame:Hide()
+  else
+    Demo.frame:Show()
+  end
 end
 
 SLASH_TWDEMO1 = "/twdemo"
-SlashCmdList.TWDEMO = function() Demo.Toggle() end
+SlashCmdList.TWDEMO = function(msg) Demo.Toggle(msg and msg:match("^%s*(%S+)")) end

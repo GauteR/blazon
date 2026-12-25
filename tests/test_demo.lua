@@ -30,6 +30,26 @@ t.assert_eq(win:IsShown(), false, "second call hides it")
 SlashCmdList.TWDEMO("")
 t.assert_eq(#UISpecialFrames, before + 1, "window is built only once")
 
+-- Kitchen sink: tabs switch pages, /twdemo <page> opens a page
+local Demo = TailwindLUA.Demo
+t.assert_eq(Demo.current, 1, "the first page is selected")
+t.assert_eq(Demo.frame.content ~= nil, true, "window has content")
+local pagesCount = 0
+for i = 1, 20 do
+  local ok = Demo.Select(i)
+  if ok then pagesCount = pagesCount + 1 end
+end
+t.assert_eq(pagesCount, 6, "six pages")
+t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
+t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
+t.assert_eq(Demo.current, 4, "text is page 4")
+SlashCmdList.TWDEMO("position")
+t.assert_eq(Demo.current, 5, "/twdemo position opens that page")
+t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
+SlashCmdList.TWDEMO("")
+t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
+SlashCmdList.TWDEMO("")
+
 -- ENABLED = false wins over DEMO
 fakes.install()
 TailwindLUA = nil
