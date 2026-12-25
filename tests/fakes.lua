@@ -11,7 +11,11 @@ local function newTexture()
 end
 
 local function newFontString()
-  local fs = { text = "", textColor = nil, font = { "Fonts\\FRIZQT__.TTF", 12, "" } }
+  local fs = {
+    text = "", textColor = { 1, 0.82, 0, 1 }, font = { "Fonts\\FRIZQT__.TTF", 12, "" },
+    justifyH = "CENTER", justifyV = "MIDDLE", spacing = 0, wordWrap = true, maxLines = 0,
+    shadowColor = { 0, 0, 0, 0 }, shadowOffset = { 0, 0 },
+  }
   fs.points = {}
   function fs:SetPoint(point, rel, relPoint, x, y)
     self.points[#self.points + 1] = { point, rel, relPoint, x, y }
@@ -28,6 +32,21 @@ local function newFontString()
   function fs:SetTextColor(r, g, b, a) self.textColor = { r, g, b, a } end
   function fs:GetFont() return self.font[1], self.font[2], self.font[3] end
   function fs:SetFont(path, size, flags) self.font = { path, size, flags } end
+  function fs:GetTextColor() return self.textColor[1], self.textColor[2], self.textColor[3], self.textColor[4] end
+  function fs:SetJustifyH(v) self.justifyH = v end
+  function fs:GetJustifyH() return self.justifyH end
+  function fs:SetJustifyV(v) self.justifyV = v end
+  function fs:GetJustifyV() return self.justifyV end
+  function fs:SetSpacing(v) self.spacing = v end
+  function fs:GetSpacing() return self.spacing end
+  function fs:SetWordWrap(v) self.wordWrap = v end
+  function fs:CanWordWrap() return self.wordWrap end
+  function fs:SetMaxLines(v) self.maxLines = v end
+  function fs:GetMaxLines() return self.maxLines end
+  function fs:SetShadowColor(r, g, b, a) self.shadowColor = { r, g, b, a or 1 } end
+  function fs:GetShadowColor() return self.shadowColor[1], self.shadowColor[2], self.shadowColor[3], self.shadowColor[4] end
+  function fs:SetShadowOffset(x, y) self.shadowOffset = { x, y } end
+  function fs:GetShadowOffset() return self.shadowOffset[1], self.shadowOffset[2] end
   return fs
 end
 

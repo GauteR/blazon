@@ -15,3 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Panel` and `Window` presets (title bar, close button, drag, Escape).
 - `Box`, `Text` and `Button` widgets (not created when `Config.ENABLED` is false).
 - Short global alias `TW` for `TailwindLUA`, set only when the name is free.
+- Text classes: `text-left/center/right`, `align-top/middle/bottom`, `leading-*`, `truncate`, `whitespace-*`, `line-clamp-N`, `text-shadow-*`, `uppercase`/`lowercase`/`capitalize`. `TW.Text` takes `w-*`/`h-*` and has `SetClasses`.
+- `Case.Transform`: escape-safe case transforms for ASCII and Latin-1 (incl. Nordic letters), independent of `string.upper`.
+- Valid Tailwind that WoW cannot do (font weights, `italic`, `tracking-*`, `font-mono`) is reported as unsupported with a reason.
+- Text styles restore the client's own values when a class (e.g. a `hover:` colour) goes away.

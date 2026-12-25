@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Layout.lua", "Apply.lua", "Widgets.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Layout.lua", "Case.lua", "Apply.lua", "Widgets.lua" }
 local function r(c) return math.floor(c * 255 + 0.5) end
 
 ---------------------------------------------------------------------------
@@ -174,5 +174,42 @@ t.assert_eq(pt(boxB), "TOPLEFT:38,0", "a font string child is measured with GetS
 boxB:SetWidth(100)
 label:Relayout()
 t.assert_eq(label.width, 138, "Relayout re-measures: 30 + 8 gap + 100")
+
+---------------------------------------------------------------------------
+-- Case transform through Text and Button
+---------------------------------------------------------------------------
+local up = TW.Text(CreateFrame("Frame"), "uppercase", "hello")
+t.assert_eq(up:GetText(), "HELLO", "Text applies uppercase to its initial string")
+up:SetText("abc")
+t.assert_eq(up:GetText(), "ABC", "Text applies uppercase to later strings")
+
+local cb = TW.Button(UIParent, "uppercase hover:lowercase", { text = "ok" })
+t.assert_eq(cb:GetText(), "OK", "Button label is uppercased")
+cb:SetText("cancel")
+t.assert_eq(cb:GetText(), "CANCEL", "SetText is transformed")
+cb:Fire("OnEnter")
+t.assert_eq(cb:GetText(), "cancel", "hover:lowercase changes the label on hover")
+cb:Fire("OnLeave")
+t.assert_eq(cb:GetText(), "CANCEL", "and back on leave")
+
+-- a hover text colour does not stick after the mouse leaves
+local hc = TW.Button(UIParent, "hover:text-amber-400", { text = "x" })
+local before = hc.label.textColor[1] .. "," .. hc.label.textColor[2]
+hc:Fire("OnEnter")
+t.assert_eq(r(hc.label.textColor[1]), 0xfb, "hover text colour applies")
+hc:Fire("OnLeave")
+t.assert_eq(hc.label.textColor[1] .. "," .. hc.label.textColor[2], before, "text colour returns to the font object's colour on leave")
+
+-- Text can be sized and restyled with classes only
+local sized = TW.Text(CreateFrame("Frame"), "w-24 h-8 text-center align-middle text-sm", "x")
+t.assert_eq(sized.width .. "x" .. sized.height, "96x32", "Text takes w-* and h-* classes")
+t.assert_eq(sized.justifyH .. "/" .. sized.justifyV, "CENTER/MIDDLE", "alignment classes apply to Text")
+sized:SetClasses("w-12 text-right")
+t.assert_eq(sized.width .. "x" .. sized.height, "48x0", "SetClasses re-styles Text; a dropped size class returns to auto (0)")
+t.assert_eq(sized.justifyH, "RIGHT", "SetClasses changes alignment")
+
+-- a button's own size classes do not resize its label
+local sb = TW.Button(UIParent, "w-24 h-6", { text = "x" })
+t.assert_eq(sb.label.width, nil, "Button size classes are not copied to the label")
 
 t.finish()

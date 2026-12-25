@@ -164,6 +164,7 @@ local function applyUtility(style, cls)
     if shadow then
       if SHADOW[shadow] then
         style.shadowOffset = { x = SHADOW[shadow][1], y = SHADOW[shadow][2] }
+        if shadow == "none" then style.shadowColor = { 0, 0, 0, 0 } end
         return true
       end
       local c = parseColor(shadow)

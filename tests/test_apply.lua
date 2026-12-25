@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Apply.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Parser.lua", "Style.lua", "Case.lua", "Apply.lua" }
 
 local function resolved(TW, classes, state)
   return TW.Style.Resolve(TW.Parser.Parse(classes), state)
@@ -108,5 +108,86 @@ t.assert_eq(watcher ~= nil, true, "an event frame listens for PLAYER_REGEN_ENABL
 env.inCombat = false
 if watcher then watcher:Fire("OnEvent", "PLAYER_REGEN_ENABLED") end
 t.assert_eq(f.width, 16, "event flushes deferred styles")
+
+---------------------------------------------------------------------------
+-- Text fields: apply, restore defaults, missing APIs, case transform
+---------------------------------------------------------------------------
+fakes.install()
+TW = t.load(FILES)
+A = TW.Apply
+local function newFs() return CreateFrame("Frame"):CreateFontString() end
+local function rgba(c) return string.format("%d,%d,%d,%g", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5), math.floor(c[4] * 100 + 0.5) / 100) end
+
+fs = newFs()
+A.Text(fs, resolved(TW, "text-right align-bottom"))
+t.assert_eq(fs.justifyH .. "/" .. fs.justifyV, "RIGHT/BOTTOM", "text-right align-bottom")
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(fs.justifyH .. "/" .. fs.justifyV, "CENTER/MIDDLE", "alignment returns to the client default when the class goes away")
+
+A.Text(fs, resolved(TW, "truncate line-clamp-2"))
+t.assert_eq(tostring(fs.wordWrap) .. "/" .. fs.maxLines, "false/2", "truncate and line-clamp-2")
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(tostring(fs.wordWrap) .. "/" .. fs.maxLines, "true/0", "wrapping and line count return to the defaults")
+
+-- leading: extra line spacing = line height - font size
+A.Text(fs, resolved(TW, "text-sm leading-6"))
+t.assert_eq(fs.font[2] .. "/" .. fs.spacing, "14/10", "leading-6 (24px) on 14px text")
+A.Text(fs, resolved(TW, "text-sm leading-normal"))
+t.assert_eq(fs.spacing, 7, "leading-normal = 1.5 x 14 = 21, so 7 extra")
+A.Text(fs, resolved(TW, "text-sm leading-none"))
+t.assert_eq(fs.spacing, 0, "leading-none never gives negative spacing")
+A.Text(fs, resolved(TW, "leading-6"))
+t.assert_eq(fs.spacing, 12, "without a size class the current font size (12) is used")
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(fs.spacing .. "/" .. fs.font[2], "0/12", "spacing and size return to the defaults")
+
+-- shadow
+A.Text(fs, resolved(TW, "text-shadow-md"))
+t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2] .. " " .. rgba(fs.shadowColor), "2,-2 0,0,0,0.75", "text-shadow-md: offset and default black shadow")
+A.Text(fs, resolved(TW, "text-shadow-sm text-shadow-red-500"))
+t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2] .. " " .. rgba(fs.shadowColor), "1,-1 239,68,68,1", "text-shadow-sm with a colour")
+A.Text(fs, resolved(TW, "text-shadow-red-500"))
+t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2], "1,-1", "a shadow colour alone gets the small offset")
+A.Text(fs, resolved(TW, "text-shadow-none"))
+t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2] .. " " .. rgba(fs.shadowColor), "0,0 0,0,0,0", "text-shadow-none")
+A.Text(fs, resolved(TW, "text-shadow-md"))
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2] .. " " .. rgba(fs.shadowColor), "0,0 0,0,0,0", "shadow returns to the default")
+
+-- colour and size return to the client's own values (not stuck on a hover colour)
+fs = newFs()
+A.Text(fs, resolved(TW, "text-amber-400 text-lg"))
+t.assert_eq(rgba(fs.textColor) .. "/" .. fs.font[2], "251,191,36,1/18", "amber, large")
+A.Text(fs, resolved(TW, ""))
+t.assert_eq(rgba(fs.textColor) .. "/" .. fs.font[2], "255,209,0,1/12", "colour and size restored to the font object's values")
+
+-- APIs the client may lack are skipped without errors
+local bare = newFs()
+bare.SetMaxLines, bare.SetSpacing, bare.SetJustifyV, bare.SetShadowOffset = nil, nil, nil, nil
+local ok = pcall(A.Text, bare, resolved(TW, "text-right line-clamp-2 leading-6 align-top text-shadow-md"))
+t.assert_eq(ok, true, "missing text APIs do not raise")
+t.assert_eq(bare.justifyH, "RIGHT", "the available fields are still applied")
+
+-- case transform
+local tf = newFs()
+tf:SetText("xyz")
+A.Text(tf, resolved(TW, "uppercase"))
+t.assert_eq(tf.text, "XYZ", "uppercase transforms text that was set before")
+A.Text(tf, resolved(TW, ""))
+t.assert_eq(tf.text, "xyz", "and gives the original back")
+A.WrapSetText(tf)
+tf:SetText("abc")
+t.assert_eq(tf.text, "abc", "SetText passes through with no transform")
+A.Text(tf, resolved(TW, "uppercase"))
+t.assert_eq(tf.text, "ABC", "uppercase applies to existing text")
+tf:SetText("def")
+t.assert_eq(tf.text, "DEF", "new text is transformed")
+A.Text(tf, resolved(TW, "capitalize"))
+t.assert_eq(tf.text, "Def", "capitalize")
+A.Text(tf, resolved(TW, ""))
+t.assert_eq(tf.text, "def", "removing the class restores the raw text")
+A.WrapSetText(tf)
+tf:SetText("again")
+t.assert_eq(tf.text, "again", "wrapping twice does not double wrap")
 
 t.finish()

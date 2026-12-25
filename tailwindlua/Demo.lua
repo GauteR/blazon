@@ -54,6 +54,9 @@ local function build()
   local swatchLabel = TW.Text(body, "text-xs text-slate-400", "slate 50 to 950")
   swatchLabel:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -182)
 
+  local sample = TW.Text(body, "w-48 h-6 text-center align-middle uppercase text-amber-400 text-shadow-md", "centered, shadowed")
+  sample:SetPoint("TOPLEFT", body, "TOPLEFT", 12, -200)
+
   return win
 end
 

@@ -119,11 +119,16 @@ function TW.Box(parent, classes, opts)
   return frame
 end
 
---- Styled text. opts: font (font object name, default "GameFontHighlight").
+--- Styled text. Takes the text classes plus w-* and h-* (needed for alignment). fs:SetClasses(classes)
+--- restyles it. opts: font (font object name, default "GameFontHighlight").
 function TW.Text(parent, classes, text, opts)
   local fs = parent:CreateFontString(nil, "OVERLAY", (opts and opts.font) or "GameFontHighlight")
+  A.WrapSetText(fs)
   fs:SetText(text or "")
-  A.Text(fs, S.Resolve(P.Parse(classes), nil))
+  A.Text(fs, S.Resolve(P.Parse(classes), nil), true)
+  function fs:SetClasses(newClasses)
+    A.Text(self, S.Resolve(P.Parse(newClasses), nil), true)
+  end
   return fs
 end
 
@@ -137,6 +142,7 @@ function TW.Button(parent, classes, opts)
 
   local label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   label:SetPoint("CENTER", 0, 0)
+  A.WrapSetText(label)
   label:SetText(opts.text or "")
   btn.label = label
 

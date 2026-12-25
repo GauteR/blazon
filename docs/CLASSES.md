@@ -15,6 +15,17 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 
 Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palette: `slate` (50-950), plus `red`, `amber`, `yellow`, `green`, `blue` (selected shades). The full default palette is planned; see [`TAILWIND.md`](TAILWIND.md).
 
+## Text
+
+`TW.Text(parent, classes, text)` takes the text classes plus `w-*`/`h-*`; alignment needs a width (and `align-*` a height) to have an effect. `text:SetClasses(classes)` restyles it. A class that goes away (for example a `hover:` colour) returns the text to the client font object's own value.
+
+- `leading-*` is converted to WoW's extra line spacing (line height minus font size, never negative), so it is approximate.
+- `truncate` and `whitespace-nowrap` turn word wrap off; `line-clamp-N` limits the number of lines. Whether the client draws an ellipsis is unverified.
+- Case transforms cover ASCII and Latin-1 letters (Nordic, German, French, Spanish and similar) and never touch colour codes, textures or links. Other scripts are left unchanged. Text set through `SetText` on a `TW.Text` or a `TW.Button` is transformed; the original text is kept and returns when the class is removed.
+- Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`, `font-mono`) is reported in `result.unsupported` with a reason (`TW.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
+
+Details on what the client supports: [`research/text-api.md`](research/text-api.md).
+
 ## What is rendered
 
 `width`, `height`, `bg`, `border`/`border-<colour>` and `text-*` are applied to frames. `rounded` is parsed into the style table but not rendered yet (the flat WHITE8X8 backdrop has no rounded corners). `p-*` only has an effect inside a flex container (see below). Without `BackdropTemplate` only the background is drawn, not the border.

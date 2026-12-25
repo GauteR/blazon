@@ -3,7 +3,8 @@
 -- else a background texture (no border in that fallback).
 -- Protected frames are not touched in combat: the latest style is kept and applied after combat.
 --
--- Supported style fields today: width, height, bg, borderWidth, borderColor, textColor, fontSize.
+-- Supported style fields today: width, height, bg, borderWidth, borderColor, and for text: textColor,
+-- fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
 -- Parsed but not rendered here: radius (WHITE8X8 has no rounded corners); padding and flex fields
 -- are used by Widgets (layout).
 TailwindLUA = TailwindLUA or {}
@@ -33,14 +34,193 @@ local function ensureEventFrame()
   eventFrame:SetScript("OnEvent", function() A.FlushPending() end)
 end
 
---- Style a FontString: size and colour.
-function A.Text(fontString, style)
-  if style.fontSize then
-    local path, _, flags = fontString:GetFont()
-    fontString:SetFont(path or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", style.fontSize, flags)
+local FALLBACK_FONT = "Fonts\\FRIZQT__.TTF"
+local DEFAULT_SHADOW_COLOR = { 0, 0, 0, 0.75 }
+local DEFAULT_SHADOW_OFFSET = { 1, -1 }
+
+local textInfo = setmetatable({}, { __mode = "k" })
+
+local function textState(fs)
+  local st = textInfo[fs]
+  if not st then
+    st = { defaults = {}, hasDefault = {}, applied = {} }
+    textInfo[fs] = st
   end
-  local c = style.textColor
-  if c then fontString:SetTextColor(c[1], c[2], c[3], c[4]) end
+  return st
+end
+
+local function currentFontSize(fs)
+  local _, size = fs:GetFont()
+  return size or 12
+end
+
+-- Text fields, applied in this order. For each: has(fs) says whether the client object supports it,
+-- value(style, fs) is what the style asks for (nil = not set), read(fs) captures the object's own
+-- value the first time we change it, write(fs, v) sets a value. A field that was applied and is no
+-- longer asked for goes back to the captured value, so e.g. a hover colour does not stick.
+local TEXT_FIELDS = {
+  {
+    key = "color",
+    has = function(fs) return fs.SetTextColor ~= nil end,
+    value = function(style) return style.textColor end,
+    read = function(fs)
+      if fs.GetTextColor then return { fs:GetTextColor() } end
+      return { 1, 1, 1, 1 }
+    end,
+    write = function(fs, v) fs:SetTextColor(v[1], v[2], v[3], v[4]) end,
+  },
+  {
+    key = "font",
+    has = function(fs) return fs.SetFont ~= nil and fs.GetFont ~= nil end,
+    value = function(style) return style.fontSize end,
+    read = function(fs) return { fs:GetFont() } end,
+    write = function(fs, v)
+      if type(v) == "number" then
+        local path, _, flags = fs:GetFont()
+        fs:SetFont(path or STANDARD_TEXT_FONT or FALLBACK_FONT, v, flags)
+      elseif v[1] then
+        fs:SetFont(v[1], v[2], v[3])
+      end
+    end,
+  },
+  {
+    -- Only for standalone text (TW.Text): a button or box passes its own size, which is not the label's.
+    key = "width",
+    standalone = true,
+    has = function(fs) return fs.SetWidth ~= nil end,
+    value = function(style) return style.width end,
+    read = function(fs) return fs.GetWidth and fs:GetWidth() or 0 end,
+    write = function(fs, v) fs:SetWidth(v) end,
+  },
+  {
+    key = "height",
+    standalone = true,
+    has = function(fs) return fs.SetHeight ~= nil end,
+    value = function(style) return style.height end,
+    read = function(fs) return fs.GetHeight and fs:GetHeight() or 0 end,
+    write = function(fs, v) fs:SetHeight(v) end,
+  },
+  {
+    key = "justifyH",
+    has = function(fs) return fs.SetJustifyH ~= nil end,
+    value = function(style) return style.textAlign and style.textAlign:upper() end,
+    read = function(fs) return fs.GetJustifyH and fs:GetJustifyH() or "CENTER" end,
+    write = function(fs, v) fs:SetJustifyH(v) end,
+  },
+  {
+    key = "justifyV",
+    has = function(fs) return fs.SetJustifyV ~= nil end,
+    value = function(style) return style.verticalAlign and style.verticalAlign:upper() end,
+    read = function(fs) return fs.GetJustifyV and fs:GetJustifyV() or "MIDDLE" end,
+    write = function(fs, v) fs:SetJustifyV(v) end,
+  },
+  {
+    key = "wrap",
+    has = function(fs) return fs.SetWordWrap ~= nil end,
+    value = function(style) return style.wrap end,
+    read = function(fs)
+      if fs.CanWordWrap then return fs:CanWordWrap() and true or false end
+      return true
+    end,
+    write = function(fs, v) fs:SetWordWrap(v) end,
+  },
+  {
+    key = "maxLines",
+    has = function(fs) return fs.SetMaxLines ~= nil end,
+    value = function(style) return style.maxLines end,
+    read = function(fs) return fs.GetMaxLines and fs:GetMaxLines() or 0 end,
+    write = function(fs, v) fs:SetMaxLines(v) end,
+  },
+  {
+    -- Tailwind line height -> WoW extra line spacing (line height minus font size, never negative).
+    key = "leading",
+    has = function(fs) return fs.SetSpacing ~= nil and fs.GetFont ~= nil end,
+    value = function(style, fs)
+      local l = style.leading
+      if not l then return nil end
+      local size = (type(style.fontSize) == "number" and style.fontSize) or currentFontSize(fs)
+      local height = l.px or (l.mult * size)
+      return math.max(0, height - size)
+    end,
+    read = function(fs) return fs.GetSpacing and fs:GetSpacing() or 0 end,
+    write = function(fs, v) fs:SetSpacing(v) end,
+  },
+  {
+    key = "shadow",
+    has = function(fs) return fs.SetShadowColor ~= nil and fs.SetShadowOffset ~= nil end,
+    value = function(style)
+      if not (style.shadowOffset or style.shadowColor) then return nil end
+      local o = style.shadowOffset
+      return {
+        color = style.shadowColor or DEFAULT_SHADOW_COLOR,
+        offset = o and { o.x, o.y } or DEFAULT_SHADOW_OFFSET,
+      }
+    end,
+    read = function(fs)
+      local color, offset = { 0, 0, 0, 0 }, { 0, 0 }
+      if fs.GetShadowColor then color = { fs:GetShadowColor() } end
+      if fs.GetShadowOffset then offset = { fs:GetShadowOffset() } end
+      return { color = color, offset = offset }
+    end,
+    write = function(fs, v)
+      fs:SetShadowColor(v.color[1], v.color[2], v.color[3], v.color[4])
+      fs:SetShadowOffset(v.offset[1], v.offset[2])
+    end,
+  },
+}
+
+local function display(fs, st, text)
+  (st.native or fs.SetText)(fs, text)
+end
+
+--- Set a FontString's text through its current case transform (uppercase/lowercase/capitalize).
+--- The raw text is remembered, so removing the class gives it back.
+function A.SetText(fs, text)
+  local st = textState(fs)
+  st.raw = text or ""
+  display(fs, st, TW.Case.Transform(st.raw, st.transform))
+end
+
+--- Route fs:SetText through A.SetText, so later SetText calls respect the case transform.
+function A.WrapSetText(fs)
+  local st = textState(fs)
+  if st.native then return end
+  st.native = fs.SetText
+  fs.SetText = function(self, text) A.SetText(self, text) end
+end
+
+--- Style a FontString from a resolved style table. standalone = true also applies width and height
+--- (for text that is its own widget, not the label of a button).
+function A.Text(fs, style, standalone)
+  local st = textState(fs)
+  for _, field in ipairs(TEXT_FIELDS) do
+    if (standalone or not field.standalone) and field.has(fs) then
+      local v = field.value(style, fs)
+      if v ~= nil then
+        if not st.hasDefault[field.key] then
+          st.defaults[field.key] = field.read(fs)
+          st.hasDefault[field.key] = true
+        end
+        field.write(fs, v)
+        st.applied[field.key] = true
+      elseif st.applied[field.key] then
+        field.write(fs, st.defaults[field.key])
+        st.applied[field.key] = nil
+      end
+    end
+  end
+
+  local want = style.transform
+  if want == "none" then want = nil end
+  if want ~= st.transform then
+    st.transform = want
+    if want then
+      if st.raw == nil then st.raw = fs:GetText() or "" end
+      display(fs, st, TW.Case.Transform(st.raw, want))
+    elseif st.raw ~= nil then
+      display(fs, st, st.raw)
+    end
+  end
 end
 
 local function paintBackground(frame, style, st)
