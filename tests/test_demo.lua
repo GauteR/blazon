@@ -50,6 +50,14 @@ SlashCmdList.TWDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.TWDEMO("")
 
+-- Complementary colour (hue + 180 degrees)
+local function hex(c) return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
+t.assert_eq(hex(Demo.Complement({ 1, 0, 0 })), "00ffff", "red <-> cyan")
+t.assert_eq(hex(Demo.Complement({ 0, 0, 1 })), "ffff00", "blue <-> yellow")
+t.assert_eq(hex(Demo.Complement({ 1, 1, 1 })), "ffffff", "white is its own complement")
+t.assert_eq(hex(Demo.Complement({ 0.5, 0.5, 0.5 })), "808080", "grey is its own complement")
+t.assert_eq(hex(Demo.Complement(Demo.Complement({ 59 / 255, 130 / 255, 246 / 255 }))), "3b82f6", "the complement of the complement is the colour")
+
 -- ENABLED = false wins over DEMO
 fakes.install()
 TailwindLUA = nil

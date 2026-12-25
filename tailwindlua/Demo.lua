@@ -47,6 +47,32 @@ local function button(parent, text)
   return TW.Button(parent, BUTTON, { text = text })
 end
 
+-- Complementary colour: the same saturation and lightness with the hue turned 180 degrees.
+-- Takes and returns {r, g, b} in 0..1. Greys are their own complement.
+function Demo.Complement(c)
+  local r, g, b = c[1], c[2], c[3]
+  local max, min = math.max(r, g, b), math.min(r, g, b)
+  local l = (max + min) / 2
+  if max == min then return { r, g, b } end
+  local d = max - min
+  local sat = l > 0.5 and d / (2 - max - min) or d / (max + min)
+  local h
+  if max == r then h = (g - b) / d + (g < b and 6 or 0)
+  elseif max == g then h = (b - r) / d + 2
+  else h = (r - g) / d + 4 end
+  h = (h / 6 + 0.5) % 1
+  local function hue(p, q, t)
+    t = t % 1
+    if t < 1 / 6 then return p + (q - p) * 6 * t end
+    if t < 1 / 2 then return q end
+    if t < 2 / 3 then return p + (q - p) * (2 / 3 - t) * 6 end
+    return p
+  end
+  local q = l < 0.5 and l * (1 + sat) or l + sat - l * sat
+  local p = 2 * l - q
+  return { hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3) }
+end
+
 ---------------------------------------------------------------------------
 -- Pages
 ---------------------------------------------------------------------------
@@ -79,6 +105,11 @@ pages[1] = { name = "Colours", build = function(page)
   local arbRgba = put(page, COL2 + 130, 208, "w-[120px] h-[28px]")
   local arbHexCap = cap(page, COL2, 240, "")
   local arbRgbaCap = cap(page, COL2 + 130, 240, "")
+  head(page, COL2, 264, "Complementary colour (hue turned 180 degrees)")
+  local compSelected = put(page, COL2, 280, "w-[120px] h-[28px]")
+  local compOpposite = put(page, COL2 + 130, 280, "w-[120px] h-[28px]")
+  local compSelectedCap = cap(page, COL2, 312, "")
+  local compOppositeCap = cap(page, COL2 + 130, 312, "")
   cap(page, COL2, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
 
   local buttons = {}
@@ -113,6 +144,13 @@ pages[1] = { name = "Colours", build = function(page)
     arbRgba:SetClasses(string.format("absolute left-[%dpx] top-[208px] w-[120px] h-[28px] border border-slate-400 bg-[%s]", COL2 + 130, rgba))
     arbHexCap:SetText("bg-[" .. hexValue .. "]")
     arbRgbaCap:SetText("bg-[" .. rgba .. "]")
+    local opposite = Demo.Complement(c)
+    local oppositeHex = string.format("#%02x%02x%02x", math.floor(opposite[1] * 255 + 0.5),
+      math.floor(opposite[2] * 255 + 0.5), math.floor(opposite[3] * 255 + 0.5))
+    compSelected:SetClasses(string.format("absolute left-[%dpx] top-[280px] w-[120px] h-[28px] border border-slate-400 bg-%s", COL2, name))
+    compOpposite:SetClasses(string.format("absolute left-[%dpx] top-[280px] w-[120px] h-[28px] border border-slate-400 bg-[%s]", COL2 + 130, oppositeHex))
+    compSelectedCap:SetText("bg-" .. name)
+    compOppositeCap:SetText("bg-[" .. oppositeHex .. "]")
     classesLine:SetText("bg-" .. name .. "   text-" .. name .. "   border-" .. name)
     for i, a in ipairs(alphas) do
       alphaBoxes[i]:SetClasses(string.format("absolute left-[%dpx] top-[5px] w-[54px] h-[30px] bg-%s/%d",
