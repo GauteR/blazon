@@ -1,32 +1,50 @@
 # TailwindLUA
 
-A Tailwind-style UI library for World of Warcraft: Forever (`Interface: 16001`) addons. It has no user interface of its own. Other addons depend on it and describe their frames with Tailwind-like class strings:
-
-```lua
-local r = TailwindLUA.Parser.Parse("p-4 bg-slate-800 border border-slate-600 rounded hover:bg-slate-700")
--- r.base.padding, r.base.bg, r.base.borderWidth, r.base.radius
--- r.variants.hover.bg
-```
+[Tailwind CSS](https://tailwindcss.com/) for World of Warcraft: Forever (`Interface: 16001`) addons. Style frames with utility classes instead of hand-written `SetBackdrop`, `SetPoint` and colour code:
 
 ```lua
 local box = TailwindLUA.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
 local btn = TailwindLUA.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-slate-600 disabled:bg-slate-900", { text = "OK" })
 local label = TailwindLUA.Text(box, "text-sm text-amber-400", "Hello")
+
+local row = TailwindLUA.Box(UIParent, "flex gap-2 p-2 justify-between items-center w-64")
+row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
+row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 ```
 
-Status: early work in progress. Tokens, the parser, state variants and the `Box`/`Text`/`Button` widgets work (size, background, border, text colour and size). Flex layout (`flex`, `gap`, `justify`, `items`, padding) works through `box:Add(child)`. Not rendered yet: `rounded`. `Panel` and `Window` presets exist. See [`docs/CLASSES.md`](docs/CLASSES.md) for what is supported today.
+The class names, the spacing scale (4px per unit), the colour palette and the `hover:`/`disabled:` variants follow Tailwind, so what you know from the web carries over. It has no user interface of its own: it is a library other addons depend on.
+
+Status: early work in progress. See [`docs/TAILWIND.md`](docs/TAILWIND.md) for what is covered compared with Tailwind, and [`docs/CLASSES.md`](docs/CLASSES.md) for the supported classes.
+
+## Using it from your addon
+
+Add the library to your TOC and guard against it being missing:
+
+```text
+## Dependencies: tailwindlua
+```
+
+```lua
+local TW = TailwindLUA          -- global; nil when the addon is not installed
+if TW and TW.Box then
+  -- Box, Text, Button, Panel and Window exist when Config.ENABLED is true
+end
+```
+
+The pure parts work without the client, so you can unit-test your own class strings: `TailwindLUA.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
 
 ## Design
 
 - Pure Lua core (no WoW API), tested outside the client.
 - A thin WoW adapter (`Apply`) applies resolved styles to frames, textures and backdrops. It uses `BackdropTemplate` when available and a texture fallback otherwise, and defers changes to protected frames until combat ends.
 - Standalone dependency addon with the global `TailwindLUA`. No LibStub, no SavedVariables.
-- `Config.ENABLED` is the feature flag; consumers keep a fallback for when the library is missing.
+- `Config.ENABLED` is the feature flag. When it is false the widget API is not created.
 
 ## Docs
 
 | Doc | Content |
 | --- | --- |
+| [`docs/TAILWIND.md`](docs/TAILWIND.md) | Coverage compared with Tailwind CSS, differences, planned features |
 | [`docs/CLASSES.md`](docs/CLASSES.md) | Supported utility classes and variants |
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Terms |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes |

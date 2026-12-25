@@ -9,7 +9,7 @@ Forever (`Interface: 16001`) only.
 | Term | Meaning |
 | --- | --- |
 | Class string | A space-separated list of utility classes, e.g. `"p-4 bg-slate-800 rounded"` |
-| Utility class | One class that sets one style property, e.g. `p-4` |
+| Utility class | One class that sets one style property, e.g. `p-4`, named as in Tailwind CSS |
 | Variant | A prefix that makes a utility conditional, e.g. `hover:`. Supported: `hover`, `disabled`, `active` |
 | Style table | The parsed result for a set of classes: plain Lua fields such as `padding`, `bg`, `radius` |
 | Token | A named design value (colour, spacing step, radius, font size) |
@@ -30,5 +30,5 @@ Forever (`Interface: 16001`) only.
 
 | Flag | Meaning |
 | --- | --- |
-| `ENABLED` | `false` = the library does not create its API; consumers must fall back |
+| `ENABLED` | `false` = the library does not create its API; addons using it must check for it |
 | `STRICT` | `true` = report unknown classes in chat (development aid) |

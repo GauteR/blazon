@@ -1,5 +1,5 @@
 -- Public widget API: TailwindLUA.Box, TailwindLUA.Text, TailwindLUA.Button.
--- Not created when Config.ENABLED is false (consumers keep a fallback).
+-- Not created when Config.ENABLED is false (addons using it should check for TailwindLUA.Box).
 --
 --   local box = TailwindLUA.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
 --   box:SetClasses("w-64 h-32 bg-slate-900")

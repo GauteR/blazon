@@ -1,0 +1,38 @@
+# Tailwind coverage
+
+TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. This page lists what is covered, how WoW differs from the web, and what is planned. Planned items are intentions, not promises.
+
+## How it maps
+
+| Tailwind | TailwindLUA |
+| --- | --- |
+| Utility classes in a `class` attribute | A class string passed to `Box`, `Text`, `Button`, `Panel` or `Window`, or to `Parser.Parse` |
+| `rem`-based spacing scale (1 unit = 0.25rem) | 1 unit = 4px, so `p-4` = 16px, `w-64` = 256px |
+| Default colour palette (`slate-800`, `amber-400`) | The same names and hex values, for the shades listed in [`CLASSES.md`](CLASSES.md) |
+| `bg-black/50` colour opacity | `bg-black/50` (opacity percentage 0-100) |
+| `hover:`, `disabled:`, `active:` | Same names. Driven by frame events (`OnEnter`/`OnLeave`, `OnMouseDown`/`OnMouseUp`, `Enable`/`Disable`); priority `disabled:` over `active:` over `hover:` |
+| Flexbox (`flex`, `flex-col`, `gap-*`, `justify-*`, `items-*`) | A layout pass over the children you give a box with `box:Add(child)`; see [`CLASSES.md`](CLASSES.md) |
+| Components via `@apply` | The `Panel` and `Window` presets; your own helper functions that build a class string |
+
+## Differences from the web
+
+- There is no cascade, no inheritance and no stylesheet. A class string is resolved into a plain style table, per widget.
+- Frames are not laid out automatically. Flex layout runs on the children added with `Add`, and runs again on `Add`, `SetClasses`, state changes and `Relayout()`.
+- Rounded corners are parsed but not drawn yet: WoW's flat backdrop texture has no rounded corners.
+- Fonts come from WoW font objects. Text classes set size and colour only.
+- Protected frames are not restyled in combat; the latest style is applied when combat ends.
+
+## Covered today
+
+Padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants. Exact class lists: [`CLASSES.md`](CLASSES.md).
+
+## Planned (Tailwind features not covered yet)
+
+- The full default colour palette (all families and shades).
+- Margin, `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
+- Fractions and `full` sizes (`w-1/2`, `w-full`), `min-*`/`max-*`.
+- Arbitrary values (`w-[13px]`, `bg-[#1e293b]`).
+- Stacked variants (`hover:disabled:`), `focus:`, `first:`/`last:`, `group-hover:`.
+- Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
+- Rendering `rounded-*`.
+- `hidden`, `opacity-*`.
