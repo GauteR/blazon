@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/images/logo.png" alt="Blazon logo" width="200"></p>
+
 # Blazon
 
 Utility-class styling, in the style of [Tailwind CSS](https://tailwindcss.com/), for World of Warcraft: Forever (`Interface: 16001`) addons. Style frames with utility classes instead of hand-written `SetBackdrop`, `SetPoint` and colour code:
