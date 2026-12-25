@@ -78,7 +78,7 @@ Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem
 - Case transforms cover ASCII and Latin-1 letters (Nordic, German, French, Spanish and similar) and never touch colour codes, textures or links. Other scripts are left unchanged. Text set through `SetText` on a `TW.Text` or a `TW.Button` is transformed; the original text is kept and returns when the class is removed.
 - Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`, `font-mono`) is reported in `result.unsupported` with a reason (`TW.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
 
-Details on what the client supports: [`research/text-api.md`](research/text-api.md).
+Details on what the client supports: [the text API research notes](https://github.com/GauteR/tailwind-lua/blob/main/docs/research/text-api.md).
 
 ## What is rendered
 

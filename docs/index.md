@@ -25,4 +25,3 @@ The class names, the spacing scale (4px per unit), the colour palette and the `h
 - [Getting started](getting-started.md): add it to your addon, the demo window, contrast warnings.
 - [Supported classes](CLASSES.md): every class and variant.
 - [Tailwind coverage](TAILWIND.md): what is covered, what differs, what is planned.
-- [Glossary](GLOSSARY.md) and the [text API research](research/text-api.md).

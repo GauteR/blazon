@@ -24,6 +24,8 @@ footer_content: "TailwindLUA is MIT licensed. The colour palette and naming foll
 
 # not part of the site
 exclude:
+  - GLOSSARY.md
+  - research
   - Gemfile
   - Gemfile.lock
   - README.md

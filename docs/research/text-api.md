@@ -1,8 +1,3 @@
----
-title: Text API research
-nav_order: 6
----
-
 # Text-related APIs on Classic-based clients ("Forever", Interface 16001)
 
 Researched 2026-12-25. Purpose: decide which Tailwind CSS typography utilities a Lua UI library can support.
