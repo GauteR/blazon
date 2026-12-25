@@ -73,11 +73,12 @@ pages[1] = { name = "Colours", build = function(page)
   for i = 1, #alphas do
     alphaBoxes[i] = TW.Box(strip2, "absolute w-[54px] h-[30px]")
   end
-  head(page, COL2, 192, "Arbitrary colours")
-  put(page, COL2, 208, "w-[120px] h-[28px] bg-[#1e3a8a] border border-[#fbbf24]")
-  put(page, COL2 + 130, 208, "w-[120px] h-[28px] bg-[rgba(220,38,38,0.5)] border border-red-400")
-  cap(page, COL2, 240, "bg-[#1e3a8a]")
-  cap(page, COL2 + 130, 240, "bg-[rgba(220,38,38,0.5)]")
+  head(page, COL2, 192, "Arbitrary values for the same colour")
+  -- the same colour written as arbitrary values: hex, and rgba with an alpha
+  local arbHex = put(page, COL2, 208, "w-[120px] h-[28px]")
+  local arbRgba = put(page, COL2 + 130, 208, "w-[120px] h-[28px]")
+  local arbHexCap = cap(page, COL2, 240, "")
+  local arbRgbaCap = cap(page, COL2 + 130, 240, "")
   cap(page, COL2, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
 
   local buttons = {}
@@ -104,6 +105,14 @@ pages[1] = { name = "Colours", build = function(page)
         labels[i]:SetText("")
       end
     end
+    local c = TW.Tokens.Color(name)
+    local r, g, b = math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)
+    local hexValue = hex(name)
+    local rgba = string.format("rgba(%d,%d,%d,0.5)", r, g, b)
+    arbHex:SetClasses(string.format("absolute left-[%dpx] top-[208px] w-[120px] h-[28px] border border-white bg-[%s]", COL2, hexValue))
+    arbRgba:SetClasses(string.format("absolute left-[%dpx] top-[208px] w-[120px] h-[28px] border border-white bg-[%s]", COL2 + 130, rgba))
+    arbHexCap:SetText("bg-[" .. hexValue .. "]")
+    arbRgbaCap:SetText("bg-[" .. rgba .. "]")
     classesLine:SetText("bg-" .. name .. "   text-" .. name .. "   border-" .. name)
     for i, a in ipairs(alphas) do
       alphaBoxes[i]:SetClasses(string.format("absolute left-[%dpx] top-[5px] w-[54px] h-[30px] bg-%s/%d",
