@@ -259,4 +259,49 @@ local btnLabel = host:CreateFontString()
 A.Text(btnLabel, resolved(TW, "absolute top-1 right-2"))
 t.assert_eq(#btnLabel.points, 0, "a button label is not positioned by the button's own classes")
 
+-- frame behaviour from classes
+fakes.install()
+TW = t.load(FILES)
+A = TW.Apply
+local bf = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+A.Frame(bf, resolved(TW, "opacity-50"))
+t.assert_eq(bf.alpha, 0.5, "opacity-50 sets the alpha")
+A.Frame(bf, resolved(TW, ""))
+t.assert_eq(bf.alpha, 1, "alpha returns to the default when the class goes away")
+
+bf:Show()
+A.Frame(bf, resolved(TW, "hidden"))
+t.assert_eq(bf:IsShown(), false, "hidden hides the frame")
+A.Frame(bf, resolved(TW, "w-4"))
+t.assert_eq(bf:IsShown(), true, "and showing it again when the class goes away")
+bf:Hide()
+A.Frame(bf, resolved(TW, "w-4"))
+t.assert_eq(bf:IsShown(), false, "a frame hidden by other code is not shown by an unrelated repaint")
+
+bf:EnableMouse(true)
+A.Frame(bf, resolved(TW, "pointer-events-none"))
+t.assert_eq(bf.mouse, false, "pointer-events-none turns the mouse off")
+A.Frame(bf, resolved(TW, ""))
+t.assert_eq(bf.mouse, true, "and back to the previous state")
+A.Frame(bf, resolved(TW, "pointer-events-auto"))
+t.assert_eq(bf.mouse, true, "pointer-events-auto turns the mouse on")
+
+A.Frame(bf, resolved(TW, "overflow-hidden"))
+t.assert_eq(bf.clips, true, "overflow-hidden clips children")
+A.Frame(bf, resolved(TW, ""))
+t.assert_eq(bf.clips, false, "and stops when the class goes away")
+
+-- a client without these methods is skipped quietly
+local old = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+old.SetClipsChildren, old.SetAlpha = nil, nil
+t.assert_eq(pcall(A.Frame, old, resolved(TW, "overflow-hidden opacity-50 hidden")), true, "missing behaviour APIs do not raise")
+t.assert_eq(old:IsShown(), false, "the available ones still apply")
+
+-- standalone text takes opacity and hidden too
+local ts = CreateFrame("Frame"):CreateFontString()
+A.Text(ts, resolved(TW, "opacity-25 hidden"), true)
+t.assert_eq(ts.alpha .. "/" .. tostring(ts.shown), "0.25/false", "text: opacity and hidden")
+A.Text(ts, resolved(TW, ""), true)
+t.assert_eq(ts.alpha .. "/" .. tostring(ts.shown), "1/true", "text: restored")
+
 t.finish()

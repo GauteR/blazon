@@ -22,6 +22,11 @@ local function newFontString()
     self.anchorSets = (self.anchorSets or 0) + 1
   end
   function fs:GetParent() return self.parent end
+  function fs:SetAlpha(v) self.alpha = v end
+  function fs:GetAlpha() return self.alpha or 1 end
+  function fs:Show() self.shown = true end
+  function fs:Hide() self.shown = false end
+  function fs:IsShown() return self.shown ~= false end
   function fs:ClearAllPoints() self.points = {} end
   function fs:GetWidth() return self.width or 0 end
   function fs:GetHeight() return self.height or 0 end
@@ -82,6 +87,11 @@ function M.install(opts)
     function f:GetWidth() return self.width or 0 end
     function f:GetHeight() return self.height or 0 end
     function f:EnableMouse(v) self.mouse = v end
+    function f:IsMouseEnabled() return self.mouse == true end
+    function f:SetAlpha(v) self.alpha = v end
+    function f:GetAlpha() return self.alpha or 1 end
+    function f:SetClipsChildren(v) self.clips = v end
+    function f:DoesClipChildren() return self.clips == true end
     function f:SetFrameStrata(v) self.strata = v end
     function f:GetParent() return self.parent end
     function f:SetFrameLevel(v) self.level = v end

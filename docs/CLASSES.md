@@ -39,6 +39,22 @@ TW.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
 - `z-[background|low|medium|high|dialog|fullscreen|fullscreen_dialog|tooltip]` sets the frame strata. This is a WoW extension: Tailwind's z-index is only a number.
 - Not supported yet: fractions and `full` (`left-1/2`, `inset-full`), `translate-*`, other margins.
 
+## Visibility and behaviour
+
+| Class | Effect |
+| --- | --- |
+| `hidden` | hides the frame or text (`Hide`); showing it again when the class goes away. `block` and `flex` count as showing, so `hidden hover:flex` works |
+| `invisible` | opacity 0, keeps its place |
+| `opacity-N` | `N` is 0-100 (`opacity-50`), or `opacity-[0.3]` |
+| `pointer-events-none` / `pointer-events-auto` | turns mouse input off or on (`EnableMouse`) |
+| `overflow-hidden` / `overflow-visible` | clips or does not clip children (`SetClipsChildren`) |
+
+- Like the text classes, each of these returns to the client object's own value when the class goes away.
+- `hidden` only hides and shows what it hid itself: a frame you hid with `Hide()` yourself is not shown by an unrelated repaint, and a `hidden` frame you `Show()` yourself is hidden again at the next repaint (the class wins).
+- A `hidden` child of a flex container takes no space. Call `parent:Relayout()` after changing a child's classes.
+- Methods the client lacks (for example `SetClipsChildren`) are skipped without an error.
+- Dragging has no Tailwind utility, so there is no class for it. The `Window` preset is draggable; for your own frames use `RegisterForDrag` and `StartMoving`.
+
 ## Arbitrary values
 
 Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem]`, `p-[6px]`, `px-[0.5rem]`, `gap-[6px]`, `size-[10px]`, `border-[3px]`, `rounded-[5px]`, `text-[18px]`, `leading-[1.4]` (a multiplier) or `leading-[20px]`, `line-clamp-[4]`.

@@ -222,4 +222,13 @@ t.assert_eq(flow.width .. "x" .. flow.height, "32x16", "the container fits only 
 t.assert_eq(floating.points[1][1] .. ":" .. floating.points[1][4] .. "," .. floating.points[1][5], "TOPLEFT:4,-4", "the absolute child positions itself")
 t.assert_eq(#floating.points, 1, "and is not re-anchored by the flex layout")
 
+-- hidden children are out of the flex flow (display: none)
+local hflow = TW.Box(UIParent, "flex gap-2")
+local shown = TW.Box(hflow, "w-8 h-4")
+local gone = TW.Box(hflow, "hidden w-8 h-4")
+hflow:Add(shown)
+hflow:Add(gone)
+t.assert_eq(hflow.width, 32, "a hidden child takes no space")
+t.assert_eq(gone:IsShown(), false, "and is hidden")
+
 t.finish()

@@ -27,11 +27,11 @@ local function relayout(frame)
   local style = tw.style
   if not style or style.display ~= "flex" then return end
 
-  -- absolute children position themselves and are not part of the flow
+  -- absolute children position themselves and hidden ones take no space: neither is in the flow
   local flow = {}
   for _, child in ipairs(tw.children) do
     local cs = child.tw and child.tw.style
-    if not (cs and cs.position == "absolute") then flow[#flow + 1] = child end
+    if not (cs and (cs.position == "absolute" or cs.hidden == true)) then flow[#flow + 1] = child end
   end
 
   local sizes = {}

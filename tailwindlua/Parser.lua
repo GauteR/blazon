@@ -157,6 +157,46 @@ local function applyUtility(style, cls)
     if cls ~= "mx-auto" then style.autoY = true end
     return true
   end
+  -- visibility and behaviour
+  if cls == "hidden" then
+    style.hidden = true
+    return true
+  end
+  if cls == "block" then
+    style.hidden = false
+    return true
+  end
+  if cls == "invisible" then
+    style.opacity = 0
+    return true
+  end
+  if cls == "visible" then return true end
+  if cls == "pointer-events-none" or cls == "pointer-events-auto" then
+    style.pointerEvents = cls:match("^pointer%-events%-(.+)$")
+    return true
+  end
+  if cls == "overflow-hidden" or cls == "overflow-visible" then
+    style.clip = cls == "overflow-hidden"
+    return true
+  end
+  local opacity = cls:match("^opacity%-(.+)$")
+  if opacity then
+    local inner = V.Bracket(opacity)
+    local n
+    if inner then
+      n = V.Number(inner)
+      if n and n > 1 then n = nil end
+    else
+      n = tonumber(opacity:match("^%d+$") or "")
+      if n then
+        if n > 100 then n = nil else n = n / 100 end
+      end
+    end
+    if n == nil then return false end
+    style.opacity = n
+    return true
+  end
+
   local handled = applyInset(style, cls)
   if handled ~= nil then return handled end
   handled = applyLayer(style, cls)
@@ -339,6 +379,7 @@ local function applyUtility(style, cls)
 
   if cls == "flex" then
     style.display = "flex"
+    style.hidden = false -- like display in CSS: showing it again, e.g. "hidden hover:flex"
     style.direction = style.direction or "row"
     return true
   end

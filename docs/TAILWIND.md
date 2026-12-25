@@ -24,6 +24,8 @@ TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defau
 
 ## Covered today
 
+Visibility and behaviour (`hidden`, `opacity-*`, `pointer-events-*`, `overflow-hidden`), see [`CLASSES.md`](CLASSES.md).
+
 Absolute positioning (`absolute`, `top-*`/`inset-*`, `m-auto` centring, `z-*`), see [`CLASSES.md`](CLASSES.md).
 
 Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file]`), see [`CLASSES.md`](CLASSES.md).
@@ -41,7 +43,6 @@ TailwindLUA ships no external assets: no fonts, no images, no textures. Everythi
 - Stacked variants (`hover:disabled:`), `focus:`, `first:`/`last:`, `group-hover:`.
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
 - Rendering `rounded-*`.
-- `hidden`, `opacity-*`.
 
 ### Typography and accessibility
 

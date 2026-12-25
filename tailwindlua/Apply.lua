@@ -199,6 +199,64 @@ local function applyPlacement(region, style, st)
   if style.strata and region.SetFrameStrata then region:SetFrameStrata(style.strata) end
 end
 
+-- Behaviour fields for frames and standalone text. Same rules as the text fields: the object's own
+-- value is captured before the first change and restored when the class goes away.
+local BEHAVIOR_FIELDS = {
+  {
+    key = "opacity",
+    has = function(o) return o.SetAlpha ~= nil end,
+    value = function(style) return style.opacity end,
+    read = function(o) return o.GetAlpha and o:GetAlpha() or 1 end,
+    write = function(o, v) o:SetAlpha(v) end,
+  },
+  {
+    -- Only hides or shows frames it hid itself, so an unrelated repaint never undoes a Hide/Show
+    -- done by other code.
+    key = "hidden",
+    has = function(o) return o.Hide ~= nil and o.Show ~= nil end,
+    value = function(style) if style.hidden == true then return true end end,
+    read = function() return false end,
+    write = function(o, v) if v then o:Hide() else o:Show() end end,
+  },
+  {
+    key = "pointerEvents",
+    has = function(o) return o.EnableMouse ~= nil end,
+    value = function(style)
+      if style.pointerEvents == "none" then return false end
+      if style.pointerEvents == "auto" then return true end
+    end,
+    read = function(o) return o.IsMouseEnabled and o:IsMouseEnabled() or false end,
+    write = function(o, v) o:EnableMouse(v) end,
+  },
+  {
+    key = "clip",
+    has = function(o) return o.SetClipsChildren ~= nil end,
+    value = function(style) return style.clip end,
+    read = function(o) return o.DoesClipChildren and o:DoesClipChildren() or false end,
+    write = function(o, v) o:SetClipsChildren(v) end,
+  },
+}
+
+local function runFields(obj, style, st, fields, standalone)
+  st.defaults, st.hasDefault, st.applied = st.defaults or {}, st.hasDefault or {}, st.applied or {}
+  for _, field in ipairs(fields) do
+    if (standalone or not field.standalone) and field.has(obj) then
+      local v = field.value(style, obj)
+      if v ~= nil then
+        if not st.hasDefault[field.key] then
+          st.defaults[field.key] = field.read(obj)
+          st.hasDefault[field.key] = true
+        end
+        field.write(obj, v)
+        st.applied[field.key] = true
+      elseif st.applied[field.key] then
+        field.write(obj, st.defaults[field.key])
+        st.applied[field.key] = nil
+      end
+    end
+  end
+end
+
 local function display(fs, st, text)
   (st.native or fs.SetText)(fs, text)
 end
@@ -223,23 +281,11 @@ end
 --- (for text that is its own widget, not the label of a button).
 function A.Text(fs, style, standalone)
   local st = textState(fs)
-  if standalone then applyPlacement(fs, style, st) end
-  for _, field in ipairs(TEXT_FIELDS) do
-    if (standalone or not field.standalone) and field.has(fs) then
-      local v = field.value(style, fs)
-      if v ~= nil then
-        if not st.hasDefault[field.key] then
-          st.defaults[field.key] = field.read(fs)
-          st.hasDefault[field.key] = true
-        end
-        field.write(fs, v)
-        st.applied[field.key] = true
-      elseif st.applied[field.key] then
-        field.write(fs, st.defaults[field.key])
-        st.applied[field.key] = nil
-      end
-    end
+  if standalone then
+    applyPlacement(fs, style, st)
+    runFields(fs, style, st, BEHAVIOR_FIELDS, true)
   end
+  runFields(fs, style, st, TEXT_FIELDS, standalone)
 
   local want = style.transform
   if want == "none" then want = nil end
@@ -305,6 +351,7 @@ function A.Frame(frame, style)
   if style.height then frame:SetHeight(style.height) end
   applyPlacement(frame, style, st)
   paintBackground(frame, style, st)
+  runFields(frame, style, st, BEHAVIOR_FIELDS, true)
   if frame.label then A.Text(frame.label, style) end
   return true
 end
