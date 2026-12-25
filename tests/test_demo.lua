@@ -12,7 +12,7 @@ t.assert_eq(BZ.Config.DEMO, false, "DEMO is off by default")
 t.assert_eq(SlashCmdList.BZDEMO, nil, "no slash command when DEMO is off")
 
 -- DEMO = true: slash command toggles a window that Escape can close
-fakes.install()
+local env = fakes.install()
 Blazon = nil
 dofile(dir .. "/../blazon/Config.lua")
 Blazon.Config.DEMO = true
@@ -49,6 +49,30 @@ t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
 SlashCmdList.BZDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.BZDEMO("")
+
+-- Every sample on every page stays inside the page. Pages clip their children (overflow-hidden),
+-- so a sample that is too big or too low would be cut off in the client without any error.
+local D = Blazon.Demo
+SlashCmdList.BZDEMO("") -- builds the window
+t.assert_eq(D.PAGE_HEIGHT > 0, true, "the page has a height")
+for i, page in ipairs(D.pages) do
+  t.assert_eq(page.frame:DoesClipChildren(), true, page.name .. " page clips its children")
+  local function check(child, w, h)
+    local pt = child.points[1]
+    if not (pt and pt[1] == "TOPLEFT") then return end
+    local right, bottom = pt[4] + w, -pt[5] + h
+    if bottom > D.PAGE_HEIGHT or (w > 0 and right > D.PAGE_WIDTH) then
+      t.assert_eq(false, true, string.format("%s page: a sample ends at %gx%g, outside the %gx%g page", page.name, right, bottom, D.PAGE_WIDTH, D.PAGE_HEIGHT))
+    end
+  end
+  for _, f in ipairs(env.frames) do
+    if f.parent == page.frame then check(f, f:GetWidth(), f:GetHeight()) end
+  end
+  for _, fs in ipairs(env.fontStrings) do
+    if fs.parent == page.frame then check(fs, 0, (fs.height and fs.height > 0) and fs.height or fs.font[2]) end
+  end
+end
+t.assert_eq(true, true, "all demo samples fit their page")
 
 -- Complementary colour (hue + 180 degrees)
 local function hex(c) return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end

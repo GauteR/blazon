@@ -63,7 +63,7 @@ end
 -- opts.noBackdrop = true: BackdropTemplate creation fails (like a client without it).
 function M.install(opts)
   opts = opts or {}
-  local env = { frames = {} }
+  local env = { frames = {}, fontStrings = {} }
 
   function CreateFrame(kind, name, parent, template)
     if template == "BackdropTemplate" and opts.noBackdrop then
@@ -114,6 +114,7 @@ function M.install(opts)
       local fs = newFontString()
       fs.parent = self
       self.fontString = fs
+      env.fontStrings[#env.fontStrings + 1] = fs
       return fs
     end
     function f:HookScript(name, fn)

@@ -14,7 +14,7 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and BZ.Window) then return end
 local Demo = {}
 BZ.Demo = Demo
 
-local WIDTH, HEIGHT = 680, 500
+local WIDTH, HEIGHT = 680, 540
 local PAGE_TOP = 34
 local COL2 = 330
 
@@ -402,7 +402,8 @@ local function build()
   local body = win.content
 
   local tabs = BZ.Box(body, "flex gap-1 absolute left-[12px] top-[6px]")
-  local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0", PAGE_TOP)
+  -- overflow-hidden: a sample that is too big is cut off at the page edge, not drawn over the window
+  local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0 overflow-hidden", PAGE_TOP)
   for i, p in ipairs(pages) do
     p.tab = BZ.Button(tabs, TAB, { text = p.name })
     p.tab:SetScript("OnClick", function() Demo.Select(i) end)
@@ -414,6 +415,11 @@ local function build()
   Demo.Select(1)
   return win
 end
+
+-- For tests: the pages and the size of the area each one has.
+Demo.pages = pages
+Demo.PAGE_WIDTH = WIDTH
+Demo.PAGE_HEIGHT = HEIGHT - BZ.Window.TITLE_HEIGHT - PAGE_TOP
 
 function Demo.Toggle(page)
   if not Demo.frame then Demo.frame = build() end
