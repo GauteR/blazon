@@ -3,7 +3,7 @@ local M = {}
 
 function M.new(scriptPath)
   local root = scriptPath:match("^(.*)[/\\]") or "."
-  local base = root .. "/../tailwindlua/"
+  local base = root .. "/../tailwind-lua/"
   local t = { failures = 0 }
 
   local function report(ok, message, detail)

@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- The addon folder and TOC are now `tailwind-lua` (was `tailwindlua`), matching the repository name. Use `## Dependencies: tailwind-lua`. The Lua global stays `TailwindLUA`.
+
 ### Added
 - Documentation site: the `docs/` folder is a Jekyll site (just-the-docs theme, MIT) with a home page, getting started, classes, Tailwind coverage, glossary and research pages.
 - The `/twdemo` window (with `Config.DEMO = true`) is now a kitchen sink with six pages: colours, buttons and states, layout, text, position and layers, contrast. `/twdemo <page>` opens a page.

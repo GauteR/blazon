@@ -11,9 +11,9 @@ local function r(c) return math.floor(c * 255 + 0.5) end
 ---------------------------------------------------------------------------
 fakes.install()
 TailwindLUA = nil
-dofile(dir .. "/../tailwindlua/Config.lua")
+dofile(dir .. "/../tailwind-lua/Config.lua")
 TailwindLUA.Config.ENABLED = false
-for i = 2, #FILES do dofile(dir .. "/../tailwindlua/" .. FILES[i]) end
+for i = 2, #FILES do dofile(dir .. "/../tailwind-lua/" .. FILES[i]) end
 t.assert_eq(TailwindLUA.Box, nil, "ENABLED = false creates no Box")
 t.assert_eq(TailwindLUA.Button, nil, "ENABLED = false creates no Button")
 t.assert_eq(type(TailwindLUA.Parser.Parse), "function", "parser stays available when disabled")

@@ -23,7 +23,7 @@ Status: early work in progress, checked in the Forever client with the demo wind
 Add the library to your TOC and guard against it being missing:
 
 ```text
-## Dependencies: tailwindlua
+## Dependencies: tailwind-lua
 ```
 
 ```lua
