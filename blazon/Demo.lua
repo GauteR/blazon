@@ -29,7 +29,12 @@ local function say(parent, x, y, classes, text)
   return BZ.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
-local function head(page, x, y, text) return say(page, x, y, "text-xs text-amber-400", text) end
+-- A heading with a thin line under it, as wide as a column.
+local RULE_WIDTH = COL2 - 24
+local function head(page, x, y, text)
+  put(page, x, y + 13, string.format("w-[%dpx] h-px bg-slate-700", RULE_WIDTH))
+  return say(page, x, y, "text-xs text-amber-400", text)
+end
 local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
 
 -- Text that fills its parent and centres itself in it.
