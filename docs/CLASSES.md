@@ -35,6 +35,11 @@ row:Add(TailwindLUA.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 - The layout runs again on `Add`, `SetClasses`, state changes (so `hover:gap-4` works) and `box:Relayout()`. Call `Relayout()` yourself after a child changes size or text.
 - Not supported: wrapping, `grow`/`shrink`, margins, percentage sizes, removing a child.
 
+## Presets
+
+- `TailwindLUA.Panel(parent, classes)`: a flat dark box (`bg-slate-900 border border-slate-600`); extra classes override the defaults.
+- `TailwindLUA.Window({ name, title, width, height, classes })`: a hidden, movable window with a title bar, a close button and Escape-to-close (needs `name`). Put content in `window.content` (everything below the title bar). `window:SetWindowTitle(text)` changes the title. `classes` replaces the default panel look.
+
 ## State variants
 
 `hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.

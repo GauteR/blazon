@@ -14,7 +14,7 @@ local btn = TailwindLUA.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-s
 local label = TailwindLUA.Text(box, "text-sm text-amber-400", "Hello")
 ```
 
-Status: early work in progress. Tokens, the parser, state variants and the `Box`/`Text`/`Button` widgets work (size, background, border, text colour and size). Flex layout (`flex`, `gap`, `justify`, `items`, padding) works through `box:Add(child)`. Not rendered yet: `rounded`. No presets yet. See [`docs/CLASSES.md`](docs/CLASSES.md) for what is supported today.
+Status: early work in progress. Tokens, the parser, state variants and the `Box`/`Text`/`Button` widgets work (size, background, border, text colour and size). Flex layout (`flex`, `gap`, `justify`, `items`, padding) works through `box:Add(child)`. Not rendered yet: `rounded`. `Panel` and `Window` presets exist. See [`docs/CLASSES.md`](docs/CLASSES.md) for what is supported today.
 
 ## Design
 
@@ -40,6 +40,7 @@ lua tests/test_style.lua
 lua tests/test_apply.lua      # uses a fake frame API (tests/fakes.lua)
 lua tests/test_layout.lua
 lua tests/test_widgets.lua
+lua tests/test_presets.lua
 lua tests/test_toc.lua        # loads the addon as the TOC lists it
 ./scripts/publish-local.sh      # runs the tests, copies the addon into Forever's AddOns folder
 ```

@@ -23,6 +23,7 @@ Forever (`Interface: 16001`) only.
 | `TailwindLUA.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
 | `TailwindLUA.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
 | `TailwindLUA.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
+| `TailwindLUA.Presets` | `Panel` and `Window`, built on the widgets. Not created when `ENABLED` is false |
 | `TailwindLUA.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
 
 ## Config flags
