@@ -1,0 +1,30 @@
+title: TailwindLUA
+description: Tailwind CSS utility classes for World of Warcraft Forever addon frames
+baseurl: /tailwind-lua
+url: https://gauter.github.io
+
+# just-the-docs (MIT, https://github.com/just-the-docs/just-the-docs), pinned
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-include-cache
+  - jekyll-relative-links
+
+# links such as [CLASSES.md](CLASSES.md) between the doc files keep working on GitHub and on the site
+relative_links:
+  enabled: true
+  collections: false
+
+search_enabled: true
+heading_anchors: true
+color_scheme: dark
+
+footer_content: "TailwindLUA is MIT licensed. The colour palette and naming follow <a href=\"https://github.com/tailwindlabs/tailwindcss\">Tailwind CSS</a> (MIT, Copyright (c) Tailwind Labs, Inc.); this is an independent project, not affiliated with Tailwind Labs."
+
+# not part of the site
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor

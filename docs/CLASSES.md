@@ -1,3 +1,8 @@
+---
+title: Supported classes
+nav_order: 3
+---
+
 # Supported classes
 
 Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are collected in `result.unknown` and never raise errors. Spacing uses Tailwind's scale: 1 unit = 4px (`4` = 16px, `0.5` = 2px, `px` = 1px).
