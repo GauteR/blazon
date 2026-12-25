@@ -146,6 +146,48 @@ local function setSides(style, which, value)
   if which == "" or which == "y" or which == "b" then p.bottom = value end
 end
 
+local SIDE_NAMES = { l = "left", r = "right", t = "top", b = "bottom" }
+
+-- The sides a margin class letter covers: "" = all, "x" = left and right, "y" = top and bottom.
+local function marginSides(which)
+  local out = {}
+  for letter, name in pairs(SIDE_NAMES) do
+    if which == "" or which == letter
+      or (which == "x" and (letter == "l" or letter == "r"))
+      or (which == "y" and (letter == "t" or letter == "b")) then
+      out[#out + 1] = name
+    end
+  end
+  return out
+end
+
+-- m-4, -mt-2, mx-[3px], ml-auto. Fixed and auto margins replace each other per side.
+-- Returns true/false when the class is a margin class, nil if not.
+local function applyMargin(style, cls)
+  local neg, which, token = cls:match("^(%-?)m([xytrbl]?)%-(.+)$")
+  if not token then return nil end
+  local sides = marginSides(which)
+  if token == "auto" then
+    if neg == "-" then return false end
+    style.marginAuto = style.marginAuto or {}
+    style.margin = style.margin or { top = 0, right = 0, bottom = 0, left = 0 }
+    for _, side in ipairs(sides) do
+      style.marginAuto[side] = true
+      style.margin[side] = 0
+    end
+    return true
+  end
+  local v = spacingValue(token)
+  if v == nil then return false end
+  if neg == "-" and v ~= 0 then v = -v end
+  style.margin = style.margin or { top = 0, right = 0, bottom = 0, left = 0 }
+  for _, side in ipairs(sides) do
+    style.margin[side] = v
+    if style.marginAuto then style.marginAuto[side] = nil end
+  end
+  return true
+end
+
 -- Apply one utility class to a style table. Returns true when recognised.
 local function applyUtility(style, cls)
   if POSITIONS[cls] then
@@ -155,6 +197,7 @@ local function applyUtility(style, cls)
   if cls == "m-auto" or cls == "mx-auto" or cls == "my-auto" then
     if cls ~= "my-auto" then style.autoX = true end
     if cls ~= "mx-auto" then style.autoY = true end
+    applyMargin(style, cls) -- also the per-side flags, for flex layout
     return true
   end
   -- visibility and behaviour
@@ -198,6 +241,8 @@ local function applyUtility(style, cls)
   end
 
   local handled = applyInset(style, cls)
+  if handled ~= nil then return handled end
+  handled = applyMargin(style, cls)
   if handled ~= nil then return handled end
   handled = applyLayer(style, cls)
   if handled ~= nil then return handled end
