@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 100" role="img" aria-label="Blazon">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#c9d3dd"/>
+      <stop offset="1" stop-color="#8794a3"/>
+    </linearGradient>
+  </defs>
+  <text x="220" y="76" text-anchor="middle" textLength="420" lengthAdjust="spacingAndGlyphs"
+        font-family="'Segoe UI', 'Trebuchet MS', 'Helvetica Neue', Arial, sans-serif"
+        font-size="82" font-weight="800" fill="url(#metal)">BLAZON</text>
+</svg>

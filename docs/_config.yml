@@ -1,6 +1,5 @@
 title: Blazon
 description: Utility-class styling in the style of Tailwind CSS for World of Warcraft Forever addon frames
-logo: /assets/images/logo.png
 favicon_ico: /assets/images/favicon.ico
 baseurl: /blazon
 url: https://gauter.github.io
