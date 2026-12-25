@@ -1,6 +1,6 @@
-title: TailwindLUA
-description: Tailwind CSS utility classes for World of Warcraft Forever addon frames
-baseurl: /tailwind-lua
+title: Blazon
+description: Utility-class styling in the style of Tailwind CSS for World of Warcraft Forever addon frames
+baseurl: /blazon
 url: https://gauter.github.io
 
 # just-the-docs (MIT, https://github.com/just-the-docs/just-the-docs), pinned
@@ -20,7 +20,7 @@ search_enabled: true
 heading_anchors: true
 color_scheme: dark
 
-footer_content: "TailwindLUA is MIT licensed. The colour palette and naming follow <a href=\"https://github.com/tailwindlabs/tailwindcss\">Tailwind CSS</a> (MIT, Copyright (c) Tailwind Labs, Inc.); this is an independent project, not affiliated with Tailwind Labs."
+footer_content: "Blazon is MIT licensed. The colour palette and naming follow <a href=\"https://github.com/tailwindlabs/tailwindcss\">Tailwind CSS</a> (MIT, Copyright (c) Tailwind Labs, Inc.); this is an independent project, not affiliated with Tailwind Labs."
 
 # not part of the site
 exclude:

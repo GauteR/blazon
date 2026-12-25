@@ -3,11 +3,11 @@
 -- Lengths: px and rem (1rem = 16px, the browser default); a bare 0 is allowed. Not supported: em,
 -- percentages, calc(), negative values.
 -- Colours: #rgb, #rgba, #rrggbb, #rrggbbaa and rgb()/rgba() with comma separated parts.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
-TW.Values = TW.Values or {}
-local V = TW.Values
+BZ.Values = BZ.Values or {}
+local V = BZ.Values
 
 local REM = 16
 

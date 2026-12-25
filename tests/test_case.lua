@@ -1,8 +1,8 @@
 local here = arg and arg[0] or "tests/test_case.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Case.lua" })
-local C = TW.Case
+local BZ = t.load({ "Config.lua", "Case.lua" })
+local C = BZ.Case
 
 -- UTF-8 escapes so this file stays ASCII: ae = C3 A6, oe = C3 B8, aa = C3 A5 (upper: C3 86, C3 98, C3 85)
 local ae, oe, aa = "\195\166", "\195\184", "\195\165"

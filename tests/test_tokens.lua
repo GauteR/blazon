@@ -1,8 +1,8 @@
 local here = arg and arg[0] or "tests/test_tokens.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua" })
-local T = TW.Tokens
+local BZ = t.load({ "Config.lua", "Tokens.lua" })
+local T = BZ.Tokens
 
 -- spacing: Tailwind uses a 4px base unit
 t.assert_eq(T.Spacing("0"), 0, "spacing 0")

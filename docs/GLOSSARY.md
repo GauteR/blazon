@@ -1,4 +1,4 @@
-# Glossary - TailwindLUA
+# Glossary - Blazon
 
 Forever (`Interface: 16001`) only.
 
@@ -16,19 +16,19 @@ Forever (`Interface: 16001`) only.
 
 ## Modules
 
-The global is `TailwindLUA`; `TW` below is the short alias (`local TW = TailwindLUA`).
+The global is `Blazon`; `BZ` below is the short alias (`local BZ = Blazon`).
 
 | Term | Meaning |
 | --- | --- |
-| `TW.Tokens` | Design token lookups. Pure Lua |
-| `TW.Position` | Absolute positioning maths: style in, anchors out. Pure Lua |
-| `TW.Values` | Parsing of arbitrary values (`[13px]`, `[#1e293b]`): lengths and colours. Pure Lua |
-| `TW.Parser` | Class string to style table, cached per string. Pure Lua |
-| `TW.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
-| `TW.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
-| `TW.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
-| `TW.Presets` | `Panel` and `Window`, built on the widgets. Not created when `ENABLED` is false |
-| `TW.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
+| `BZ.Tokens` | Design token lookups. Pure Lua |
+| `BZ.Position` | Absolute positioning maths: style in, anchors out. Pure Lua |
+| `BZ.Values` | Parsing of arbitrary values (`[13px]`, `[#1e293b]`): lengths and colours. Pure Lua |
+| `BZ.Parser` | Class string to style table, cached per string. Pure Lua |
+| `BZ.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
+| `BZ.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
+| `BZ.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
+| `BZ.Presets` | `Panel` and `Window`, built on the widgets. Not created when `ENABLED` is false |
+| `BZ.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
 
 ## Config flags
 

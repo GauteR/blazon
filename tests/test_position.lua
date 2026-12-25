@@ -1,10 +1,10 @@
 local here = arg and arg[0] or "tests/test_position.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Position.lua" })
+local BZ = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua", "Position.lua" })
 
 local function anchors(classes)
-  local list = TW.Position.Anchors(TW.Parser.Parse(classes).base)
+  local list = BZ.Position.Anchors(BZ.Parser.Parse(classes).base)
   if not list then return "nil" end
   local out = {}
   for i, a in ipairs(list) do out[i] = string.format("%s %g,%g", a.point, a.x, a.y) end
@@ -49,9 +49,9 @@ t.assert_eq(anchors("absolute m-auto"), "TOPLEFT 0,0", "auto margins need insets
 t.assert_eq(anchors("absolute left-2 m-auto"), "TOPLEFT 8,0", "auto margins with a single edge do nothing")
 
 -- state variants can change the insets
-local parsed = TW.Parser.Parse("absolute top-2 hover:top-4")
+local parsed = BZ.Parser.Parse("absolute top-2 hover:top-4")
 local function resolvedAnchors(state)
-  local a = TW.Position.Anchors(TW.Style.Resolve(parsed, state))
+  local a = BZ.Position.Anchors(BZ.Style.Resolve(parsed, state))
   return a[1].point .. " " .. a[1].x .. "," .. a[1].y
 end
 t.assert_eq(resolvedAnchors({}), "TOPLEFT 0,-8", "base inset")

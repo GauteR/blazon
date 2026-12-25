@@ -1,9 +1,9 @@
 -- WCAG 2.x contrast maths (pure Lua). Used by Config.STRICT to warn about unreadable text.
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+Blazon = Blazon or {}
+local BZ = Blazon
 
 local C = {}
-TW.Contrast = C
+BZ.Contrast = C
 
 local function channel(v)
   if v <= 0.03928 then return v / 12.92 end

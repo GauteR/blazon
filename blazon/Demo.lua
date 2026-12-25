@@ -1,18 +1,18 @@
--- Development aid and kitchen sink: /twdemo toggles a window that shows what the library can do.
+-- Development aid and kitchen sink: /bzdemo toggles a window that shows what the library can do.
 -- Every page is built with the library itself, and each sample shows the classes it uses.
 -- Only registered when Config.DEMO is true (default false). UI text is ASCII only, except one
 -- Norwegian word that exercises the case transforms.
 --
---   /twdemo            toggle the window
---   /twdemo text       open it on a page (colours, buttons, layout, text, position, contrast)
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
+--   /bzdemo            toggle the window
+--   /bzdemo text       open it on a page (colours, buttons, layout, text, position, contrast)
+Blazon = Blazon or {}
+local BZ = Blazon
 
-local cfg = TW.Config
-if not (cfg and cfg.ENABLED and cfg.DEMO and TW.Window) then return end
+local cfg = BZ.Config
+if not (cfg and cfg.ENABLED and cfg.DEMO and BZ.Window) then return end
 
 local Demo = {}
-TW.Demo = Demo
+BZ.Demo = Demo
 
 local WIDTH, HEIGHT = 680, 500
 local PAGE_TOP = 34
@@ -22,11 +22,11 @@ local COL2 = 330
 -- Helpers
 ---------------------------------------------------------------------------
 local function put(parent, x, y, classes)
-  return TW.Box(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes))
+  return BZ.Box(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes))
 end
 
 local function say(parent, x, y, classes, text)
-  return TW.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
+  return BZ.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
 local function head(page, x, y, text) return say(page, x, y, "text-xs text-amber-400", text) end
@@ -34,7 +34,7 @@ local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-
 
 -- Text that fills its parent and centres itself in it.
 local function centred(box, classes, text)
-  return TW.Text(box, "absolute inset-0 text-center align-middle " .. classes, text)
+  return BZ.Text(box, "absolute inset-0 text-center align-middle " .. classes, text)
 end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
@@ -44,7 +44,7 @@ local TAB = "w-[80px] h-[22px] bg-slate-800 border border-slate-600 text-white t
 local CHIP = "w-8 h-5 bg-blue-500"
 
 local function button(parent, text)
-  return TW.Button(parent, BUTTON, { text = text })
+  return BZ.Button(parent, BUTTON, { text = text })
 end
 
 -- Complementary colour: the same saturation and lightness with the hue turned 180 degrees.
@@ -97,7 +97,7 @@ pages[1] = { name = "Colours", build = function(page)
   local strip2 = put(page, COL2, 136, "w-[250px] h-[40px] bg-white")
   local alphas, alphaBoxes = { 100, 75, 50, 25 }, {}
   for i = 1, #alphas do
-    alphaBoxes[i] = TW.Box(strip2, "absolute w-[54px] h-[30px]")
+    alphaBoxes[i] = BZ.Box(strip2, "absolute w-[54px] h-[30px]")
   end
   head(page, COL2, 192, "Arbitrary values for the same colour")
   -- the same colour written as arbitrary values: hex, and rgba with an alpha
@@ -115,7 +115,7 @@ pages[1] = { name = "Colours", build = function(page)
   local buttons = {}
   local current
   local function hex(name)
-    local c = TW.Tokens.Color(name)
+    local c = BZ.Tokens.Color(name)
     return string.format("#%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
   end
   local function select(family, index)
@@ -136,7 +136,7 @@ pages[1] = { name = "Colours", build = function(page)
         labels[i]:SetText("")
       end
     end
-    local c = TW.Tokens.Color(name)
+    local c = BZ.Tokens.Color(name)
     local r, g, b = math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)
     local hexValue = hex(name)
     local rgba = string.format("rgba(%d,%d,%d,0.5)", r, g, b)
@@ -160,10 +160,10 @@ pages[1] = { name = "Colours", build = function(page)
 
   local column = put(page, 12, 8, "flex flex-col gap-px")
   for _, family in ipairs(families) do
-    local row = TW.Box(column, "flex gap-px items-center")
-    row:Add(TW.Text(row, "w-[64px] h-[14px] text-xs text-slate-400 align-middle", family))
+    local row = BZ.Box(column, "flex gap-px items-center")
+    row:Add(BZ.Text(row, "w-[64px] h-[14px] text-xs text-slate-400 align-middle", family))
     for index, shade in ipairs(shades) do
-      local swatch = TW.Button(row, "w-[14px] h-[14px] border border-transparent hover:border-slate-400 active:border-white bg-"
+      local swatch = BZ.Button(row, "w-[14px] h-[14px] border border-transparent hover:border-slate-400 active:border-white bg-"
         .. family .. "-" .. shade, { text = "" })
       swatch:SetScript("OnClick", function() select(family, index) end)
       buttons[family .. index] = swatch
@@ -229,7 +229,7 @@ pages[3] = { name = "Layout", build = function(page)
   head(page, 12, 8, "justify-start, center, end, between")
   local function justify(x, y, mode)
     local box = put(page, x, y, "w-[260px] h-[30px] bg-slate-800 border border-slate-600 flex gap-1 p-1 items-center justify-" .. mode)
-    for _ = 1, 3 do box:Add(TW.Box(box, CHIP)) end
+    for _ = 1, 3 do box:Add(BZ.Box(box, CHIP)) end
     cap(page, x, y + 32, "flex gap-1 p-1 justify-" .. mode)
   end
   justify(12, 24, "start")
@@ -240,9 +240,9 @@ pages[3] = { name = "Layout", build = function(page)
   head(page, 12, 128, "items-start, center, end, stretch")
   local function items(x, y, mode)
     local box = put(page, x, y, "w-[260px] h-[48px] bg-slate-800 border border-slate-600 flex gap-1 p-1 items-" .. mode)
-    box:Add(TW.Box(box, "w-6 h-3 bg-amber-500"))
-    box:Add(TW.Box(box, "w-6 h-6 bg-amber-500"))
-    box:Add(TW.Box(box, "w-6 h-9 bg-amber-500"))
+    box:Add(BZ.Box(box, "w-6 h-3 bg-amber-500"))
+    box:Add(BZ.Box(box, "w-6 h-6 bg-amber-500"))
+    box:Add(BZ.Box(box, "w-6 h-9 bg-amber-500"))
     cap(page, x, y + 50, "items-" .. mode)
   end
   items(12, 144, "start")
@@ -252,9 +252,9 @@ pages[3] = { name = "Layout", build = function(page)
 
   head(page, 12, 282, "flex-col, and hover:gap-4 (hover the row)")
   local col = put(page, 12, 298, "flex flex-col gap-1 p-1 bg-slate-800 border border-slate-600")
-  for _, w in ipairs({ 40, 80, 120 }) do col:Add(TW.Box(col, string.format("w-[%dpx] h-4 bg-green-500", w))) end
+  for _, w in ipairs({ 40, 80, 120 }) do col:Add(BZ.Box(col, string.format("w-[%dpx] h-4 bg-green-500", w))) end
   local hover = put(page, COL2, 298, "flex gap-1 hover:gap-4 p-1 bg-slate-800 border border-slate-600")
-  for _ = 1, 4 do hover:Add(TW.Box(hover, "w-8 h-5 bg-violet-500")) end
+  for _ = 1, 4 do hover:Add(BZ.Box(hover, "w-8 h-5 bg-violet-500")) end
   cap(page, 12, 368, "flex-col gap-1 p-1 (fits its content)")
   cap(page, COL2, 368, "flex gap-1 hover:gap-4")
 end }
@@ -263,37 +263,37 @@ pages[4] = { name = "Text", build = function(page)
   head(page, 12, 8, "Sizes")
   local sizes = put(page, 12, 22, "flex gap-3 items-end")
   for _, s in ipairs({ "xs", "sm", "base", "lg", "xl", "2xl", "3xl" }) do
-    sizes:Add(TW.Text(sizes, "text-white text-" .. s, "Aa " .. s))
+    sizes:Add(BZ.Text(sizes, "text-white text-" .. s, "Aa " .. s))
   end
 
   head(page, 12, 62, "Colours")
   local colours = put(page, 12, 76, "flex gap-3")
   for _, c in ipairs({ "text-red-400", "text-amber-400", "text-green-400", "text-sky-400", "text-violet-400", "text-[#ff8800]" }) do
-    colours:Add(TW.Text(colours, "text-sm " .. c, (c:gsub("^text%-", ""))))
+    colours:Add(BZ.Text(colours, "text-sm " .. c, (c:gsub("^text%-", ""))))
   end
 
   head(page, 12, 100, "Horizontal: text-left, text-center, text-right")
   for i, m in ipairs({ "left", "center", "right" }) do
     local bar = put(page, 12 + (i - 1) * 184, 114, "w-[170px] h-[22px] bg-slate-800")
-    TW.Text(bar, "absolute inset-x-[4px] inset-y-0 align-middle text-xs text-white text-" .. m, "text-" .. m)
+    BZ.Text(bar, "absolute inset-x-[4px] inset-y-0 align-middle text-xs text-white text-" .. m, "text-" .. m)
   end
 
   head(page, 12, 144, "Vertical: align-top, align-middle, align-bottom")
   for i, m in ipairs({ "top", "middle", "bottom" }) do
     local box = put(page, 12 + (i - 1) * 184, 158, "w-[170px] h-[44px] bg-slate-800")
-    TW.Text(box, "absolute inset-1 text-xs text-white align-" .. m, "align-" .. m)
+    BZ.Text(box, "absolute inset-1 text-xs text-white align-" .. m, "align-" .. m)
   end
 
   head(page, 12, 210, "Case: uppercase, lowercase, capitalize")
   local case = put(page, 12, 224, "flex gap-4")
-  case:Add(TW.Text(case, "text-sm text-white uppercase", "Blåbærsyltetøy"))
-  case:Add(TW.Text(case, "text-sm text-white lowercase", "BLÅBÆRSYLTETØY"))
-  case:Add(TW.Text(case, "text-sm text-white capitalize", "blåbær og syltetøy"))
+  case:Add(BZ.Text(case, "text-sm text-white uppercase", "Blåbærsyltetøy"))
+  case:Add(BZ.Text(case, "text-sm text-white lowercase", "BLÅBÆRSYLTETØY"))
+  case:Add(BZ.Text(case, "text-sm text-white capitalize", "blåbær og syltetøy"))
 
   head(page, 12, 250, "Shadow: text-shadow-sm, md, lg, none")
   local bar = put(page, 12, 264, "flex gap-6 p-[7px] w-[538px] h-[30px] bg-slate-400")
   for _, s in ipairs({ "sm", "md", "lg", "none" }) do
-    bar:Add(TW.Text(bar, "text-white text-shadow-" .. s, "shadow-" .. s))
+    bar:Add(BZ.Text(bar, "text-white text-shadow-" .. s, "shadow-" .. s))
   end
 
   head(page, 12, 302, "Wrapping: leading-relaxed, line-clamp-2, truncate")
@@ -307,12 +307,12 @@ end }
 pages[5] = { name = "Position", build = function(page)
   head(page, 12, 8, "absolute, inset and m-auto")
   local stage = put(page, 12, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
-  TW.Box(stage, "absolute top-1 left-1 w-8 h-8 bg-red-500")
-  TW.Box(stage, "absolute top-1 right-1 w-8 h-8 bg-amber-500")
-  TW.Box(stage, "absolute bottom-1 left-1 w-8 h-8 bg-green-500")
-  TW.Box(stage, "absolute bottom-1 right-1 w-8 h-8 bg-blue-500")
-  TW.Box(stage, "absolute inset-x-[44px] top-1 h-3 bg-slate-500")
-  local mid = TW.Box(stage, "absolute inset-0 m-auto w-[80px] h-[28px] bg-violet-500")
+  BZ.Box(stage, "absolute top-1 left-1 w-8 h-8 bg-red-500")
+  BZ.Box(stage, "absolute top-1 right-1 w-8 h-8 bg-amber-500")
+  BZ.Box(stage, "absolute bottom-1 left-1 w-8 h-8 bg-green-500")
+  BZ.Box(stage, "absolute bottom-1 right-1 w-8 h-8 bg-blue-500")
+  BZ.Box(stage, "absolute inset-x-[44px] top-1 h-3 bg-slate-500")
+  local mid = BZ.Box(stage, "absolute inset-0 m-auto w-[80px] h-[28px] bg-violet-500")
   centred(mid, "text-xs text-white", "m-auto")
   cap(page, 12, 198, "top-1 left-1, right-1, bottom-1")
   cap(page, 12, 212, "inset-x-[44px], inset-0 m-auto")
@@ -320,25 +320,25 @@ pages[5] = { name = "Position", build = function(page)
   head(page, COL2, 8, "Layers: z-0, z-10, z-20")
   local layers = put(page, COL2, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
   -- created in the opposite order of their z, so only z decides what is on top
-  local top = TW.Box(layers, "absolute left-[68px] top-[68px] w-[110px] h-[70px] bg-green-600 border border-green-400 z-20")
+  local top = BZ.Box(layers, "absolute left-[68px] top-[68px] w-[110px] h-[70px] bg-green-600 border border-green-400 z-20")
   centred(top, "text-xs text-white", "z-20")
-  local middle = TW.Box(layers, "absolute left-[40px] top-[40px] w-[110px] h-[70px] bg-amber-600 border border-amber-400 z-10")
+  local middle = BZ.Box(layers, "absolute left-[40px] top-[40px] w-[110px] h-[70px] bg-amber-600 border border-amber-400 z-10")
   centred(middle, "text-xs text-white", "z-10")
-  local back = TW.Box(layers, "absolute left-[12px] top-[12px] w-[110px] h-[70px] bg-red-600 border border-red-400 z-0")
+  local back = BZ.Box(layers, "absolute left-[12px] top-[12px] w-[110px] h-[70px] bg-red-600 border border-red-400 z-0")
   centred(back, "text-xs text-white", "z-0")
   cap(page, COL2, 198, "z-20 is created first, z-0 last")
   cap(page, COL2, 212, "only the z class sets the order")
 
   head(page, 12, 236, "Negative offsets")
   local badgeHost = put(page, 12, 254, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
-  local badge = TW.Box(badgeHost, "absolute -top-[6px] -right-[6px] w-4 h-4 bg-red-500 border border-red-300")
+  local badge = BZ.Box(badgeHost, "absolute -top-[6px] -right-[6px] w-4 h-4 bg-red-500 border border-red-300")
   centred(badge, "text-xs text-white", "!")
   cap(page, 12, 318, "-top-[6px] -right-[6px]")
 
   head(page, COL2, 236, "overflow-hidden clips children")
   local clip = put(page, COL2, 254, "w-[260px] h-[60px] bg-slate-800 border border-slate-600 overflow-hidden")
-  TW.Box(clip, "absolute -top-[6px] -right-[6px] w-[40px] h-[40px] bg-red-500")
-  TW.Box(clip, "absolute left-[10px] top-[30px] w-[200px] h-[60px] bg-blue-500")
+  BZ.Box(clip, "absolute -top-[6px] -right-[6px] w-[40px] h-[40px] bg-red-500")
+  BZ.Box(clip, "absolute left-[10px] top-[30px] w-[200px] h-[60px] bg-blue-500")
   cap(page, COL2, 318, "the same overflow, cut at the edge")
 end }
 
@@ -357,7 +357,7 @@ pages[6] = { name = "Contrast", build = function(page)
     local y = 26 + (i - 1) * 46
     local box = put(page, 12, y, "w-[260px] h-[38px] " .. classes)
     centred(box, classes, "Sample text")
-    local verdict = TW.Contrast.Check(TW.Parser.Parse(classes).base)
+    local verdict = BZ.Contrast.Check(BZ.Parser.Parse(classes).base)
     cap(page, COL2, y + 4, classes)
     if verdict then
       say(page, COL2, y + 20, "text-xs " .. (verdict.ok and "text-green-400" or "text-red-400"),
@@ -388,17 +388,17 @@ function Demo.Select(index)
 end
 
 local function build()
-  local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = WIDTH, height = HEIGHT })
+  local win = BZ.Window({ name = "BlazonDemoFrame", title = "Blazon demo", width = WIDTH, height = HEIGHT })
   local body = win.content
 
-  local tabs = TW.Box(body, "flex gap-1 absolute left-[12px] top-[6px]")
+  local tabs = BZ.Box(body, "flex gap-1 absolute left-[12px] top-[6px]")
   local pageClasses = string.format("absolute inset-x-0 top-[%dpx] bottom-0", PAGE_TOP)
   for i, p in ipairs(pages) do
-    p.tab = TW.Button(tabs, TAB, { text = p.name })
+    p.tab = BZ.Button(tabs, TAB, { text = p.name })
     p.tab:SetScript("OnClick", function() Demo.Select(i) end)
     tabs:Add(p.tab)
     p.base = pageClasses
-    p.frame = TW.Box(body, pageClasses .. " hidden")
+    p.frame = BZ.Box(body, pageClasses .. " hidden")
     p.build(p.frame)
   end
   Demo.Select(1)
@@ -416,5 +416,5 @@ function Demo.Toggle(page)
   end
 end
 
-SLASH_TWDEMO1 = "/twdemo"
-SlashCmdList.TWDEMO = function(msg) Demo.Toggle(msg and msg:match("^%s*(%S+)")) end
+SLASH_BZDEMO1 = "/bzdemo"
+SlashCmdList.BZDEMO = function(msg) Demo.Toggle(msg and msg:match("^%s*(%S+)")) end

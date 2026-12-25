@@ -7,12 +7,12 @@
 -- fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
 -- Parsed but not rendered here: radius (WHITE8X8 has no rounded corners); padding and flex fields
 -- are used by Widgets (layout).
-TailwindLUA = TailwindLUA or {}
-local TW = TailwindLUA
-local T = TW.Tokens
+Blazon = Blazon or {}
+local BZ = Blazon
+local T = BZ.Tokens
 
-TW.Apply = TW.Apply or {}
-local A = TW.Apply
+BZ.Apply = BZ.Apply or {}
+local A = BZ.Apply
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local TRANSPARENT = { 0, 0, 0, 0 }
@@ -91,7 +91,7 @@ local TEXT_FIELDS = {
     end,
   },
   {
-    -- Only for standalone text (TW.Text): a button or box passes its own size, which is not the label's.
+    -- Only for standalone text (BZ.Text): a button or box passes its own size, which is not the label's.
     key = "width",
     standalone = true,
     has = function(fs) return fs.SetWidth ~= nil end,
@@ -179,7 +179,7 @@ local TEXT_FIELDS = {
 -- Anchors (position classes) and layers (z-*) for a frame or a font string. Anchors are only
 -- re-applied when they change; removing the classes later does not un-anchor the region.
 local function applyPlacement(region, style, st)
-  local anchors = TW.Position.Anchors(style)
+  local anchors = BZ.Position.Anchors(style)
   if anchors then
     local parent = (region.GetParent and region:GetParent()) or UIParent
     local parts = {}
@@ -266,7 +266,7 @@ end
 function A.SetText(fs, text)
   local st = textState(fs)
   st.raw = text or ""
-  display(fs, st, TW.Case.Transform(st.raw, st.transform))
+  display(fs, st, BZ.Case.Transform(st.raw, st.transform))
 end
 
 --- Route fs:SetText through A.SetText, so later SetText calls respect the case transform.
@@ -293,7 +293,7 @@ function A.Text(fs, style, standalone)
     st.transform = want
     if want then
       if st.raw == nil then st.raw = fs:GetText() or "" end
-      display(fs, st, TW.Case.Transform(st.raw, want))
+      display(fs, st, BZ.Case.Transform(st.raw, want))
     elseif st.raw ~= nil then
       display(fs, st, st.raw)
     end

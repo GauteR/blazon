@@ -1,9 +1,9 @@
 local here = arg and arg[0] or "tests/test_style.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua" })
-local parsed = TW.Parser.Parse("w-8 bg-slate-800 border hover:bg-slate-700 active:bg-slate-600 disabled:bg-slate-900 hover:border-2")
-local S = TW.Style
+local BZ = t.load({ "Config.lua", "Tokens.lua", "Values.lua", "Parser.lua", "Style.lua" })
+local parsed = BZ.Parser.Parse("w-8 bg-slate-800 border hover:bg-slate-700 active:bg-slate-600 disabled:bg-slate-900 hover:border-2")
+local S = BZ.Style
 
 local function bgOf(style) return style.bg end
 local function hex(c) return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
@@ -28,7 +28,7 @@ t.assert_eq(hex(bgOf(S.Resolve(parsed, { hover = true, active = true }))), "4755
 t.assert_eq(hex(bgOf(S.Resolve(parsed, { hover = true, active = true, disabled = true }))), "0f172a", "disabled beats active and hover")
 
 -- variants missing from the class string fall through to the lower state
-local plain = TW.Parser.Parse("bg-slate-800 hover:bg-slate-700")
+local plain = BZ.Parser.Parse("bg-slate-800 hover:bg-slate-700")
 t.assert_eq(hex(bgOf(S.Resolve(plain, { hover = true, disabled = true }))), "334155", "disabled without a disabled: class keeps hover look")
 
 -- resolve returns a copy: the cached parse result is never mutated

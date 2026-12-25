@@ -10,30 +10,30 @@ local function r(c) return math.floor(c * 255 + 0.5) end
 -- ENABLED = false: no widget API
 ---------------------------------------------------------------------------
 fakes.install()
-TailwindLUA = nil
-dofile(dir .. "/../tailwind-lua/Config.lua")
-TailwindLUA.Config.ENABLED = false
-for i = 2, #FILES do dofile(dir .. "/../tailwind-lua/" .. FILES[i]) end
-t.assert_eq(TailwindLUA.Box, nil, "ENABLED = false creates no Box")
-t.assert_eq(TailwindLUA.Button, nil, "ENABLED = false creates no Button")
-t.assert_eq(type(TailwindLUA.Parser.Parse), "function", "parser stays available when disabled")
+Blazon = nil
+dofile(dir .. "/../blazon/Config.lua")
+Blazon.Config.ENABLED = false
+for i = 2, #FILES do dofile(dir .. "/../blazon/" .. FILES[i]) end
+t.assert_eq(Blazon.Box, nil, "ENABLED = false creates no Box")
+t.assert_eq(Blazon.Button, nil, "ENABLED = false creates no Button")
+t.assert_eq(type(Blazon.Parser.Parse), "function", "parser stays available when disabled")
 
 ---------------------------------------------------------------------------
 -- Box
 ---------------------------------------------------------------------------
 local env = fakes.install()
-local TW = t.load(FILES)
+local BZ = t.load(FILES)
 
-local box = TW.Box(UIParent, "w-16 h-8 bg-slate-800 border border-slate-600")
+local box = BZ.Box(UIParent, "w-16 h-8 bg-slate-800 border border-slate-600")
 t.assert_eq(box.width .. "x" .. box.height, "64x32", "Box applies size")
 t.assert_eq(r(box.backdropColor[1]), 0x1e, "Box applies bg")
 t.assert_eq(box.mouse, nil, "Box without state variants does not capture the mouse")
 
-local named = TW.Box(UIParent, "p-1", { name = "TWTestBox" })
-t.assert_eq(named.name, "TWTestBox", "Box passes the frame name")
+local named = BZ.Box(UIParent, "p-1", { name = "BZTestBox" })
+t.assert_eq(named.name, "BZTestBox", "Box passes the frame name")
 
 -- hover variant
-local hbox = TW.Box(UIParent, "bg-slate-800 hover:bg-slate-700")
+local hbox = BZ.Box(UIParent, "bg-slate-800 hover:bg-slate-700")
 t.assert_eq(hbox.mouse, true, "Box with hover: enables the mouse")
 hbox:Fire("OnEnter")
 t.assert_eq(r(hbox.backdropColor[1]), 0x33, "hover colour on enter")
@@ -41,7 +41,7 @@ hbox:Fire("OnLeave")
 t.assert_eq(r(hbox.backdropColor[1]), 0x1e, "base colour on leave")
 
 -- SetClasses swaps styles, and hooks are not duplicated
-box = TW.Box(UIParent, "bg-slate-800")
+box = BZ.Box(UIParent, "bg-slate-800")
 box:SetClasses("bg-slate-700 hover:bg-slate-600")
 t.assert_eq(r(box.backdropColor[1]), 0x33, "SetClasses re-applies")
 box:SetClasses("bg-slate-700 hover:bg-slate-500")
@@ -53,7 +53,7 @@ t.assert_eq(r(box.backdropColor[1]), 0x64, "latest hover class wins after SetCla
 -- Text
 ---------------------------------------------------------------------------
 local parentFrame = CreateFrame("Frame")
-local fs = TW.Text(parentFrame, "text-lg text-amber-400", "Hello")
+local fs = BZ.Text(parentFrame, "text-lg text-amber-400", "Hello")
 t.assert_eq(fs:GetText(), "Hello", "Text sets the string")
 t.assert_eq(fs.font[2], 18, "Text applies size")
 t.assert_eq(r(fs.textColor[1]), 0xfb, "Text applies colour")
@@ -62,7 +62,7 @@ t.assert_eq(r(fs.textColor[1]), 0xfb, "Text applies colour")
 -- Button
 ---------------------------------------------------------------------------
 local clicks = 0
-local btn = TW.Button(UIParent, "w-24 h-6 bg-slate-800 text-white hover:bg-slate-700 active:bg-slate-600 disabled:bg-slate-900 disabled:text-slate-500", { text = "OK" })
+local btn = BZ.Button(UIParent, "w-24 h-6 bg-slate-800 text-white hover:bg-slate-700 active:bg-slate-600 disabled:bg-slate-900 disabled:text-slate-500", { text = "OK" })
 btn:SetScript("OnClick", function() clicks = clicks + 1 end)
 t.assert_eq(btn:GetText(), "OK", "Button shows its text")
 t.assert_eq(r(btn.backdropColor[1]), 0x1e, "Button base colour")
@@ -105,7 +105,7 @@ btn:SetText("Cancel")
 t.assert_eq(btn:GetText(), "Cancel", "SetText updates the label")
 
 -- unknown classes do not break widgets
-local ok = pcall(TW.Box, UIParent, "banana p-2")
+local ok = pcall(BZ.Box, UIParent, "banana p-2")
 t.assert_eq(ok, true, "unknown classes do not raise")
 
 
@@ -117,9 +117,9 @@ local function pt(frame)
   return p and (p[1] .. ":" .. tostring(p[4]) .. "," .. tostring(p[5])) or "none"
 end
 
-local row = TW.Box(UIParent, "flex gap-2 p-1")
-local c1 = TW.Box(row, "w-8 h-4")
-local c2 = TW.Box(row, "w-4 h-6")
+local row = BZ.Box(UIParent, "flex gap-2 p-1")
+local c1 = BZ.Box(row, "w-8 h-4")
+local c2 = BZ.Box(row, "w-4 h-6")
 row:Add(c1)
 row:Add(c2)
 t.assert_eq(pt(c1), "TOPLEFT:4,-4", "first child sits at the padding offset")
@@ -128,29 +128,29 @@ t.assert_eq(#c1.points, 1, "child is re-anchored, not anchored twice")
 t.assert_eq(row.width .. "x" .. row.height, "64x32", "container fits its content when it has no size classes")
 
 -- explicit size is kept
-local fixed = TW.Box(UIParent, "flex w-32 h-16 justify-end")
-local f1 = TW.Box(fixed, "w-8 h-4")
+local fixed = BZ.Box(UIParent, "flex w-32 h-16 justify-end")
+local f1 = BZ.Box(fixed, "w-8 h-4")
 fixed:Add(f1)
 t.assert_eq(fixed.width .. "x" .. fixed.height, "128x64", "explicit size is not overwritten")
 t.assert_eq(pt(f1), "TOPLEFT:96,0", "justify-end places the child at the right edge")
 
 -- stretch sizes the children on the cross axis
-local stretch = TW.Box(UIParent, "flex items-stretch h-10")
-local s1 = TW.Box(stretch, "w-8 h-4")
+local stretch = BZ.Box(UIParent, "flex items-stretch h-10")
+local s1 = BZ.Box(stretch, "w-8 h-4")
 stretch:Add(s1)
 t.assert_eq(s1.height, 40, "items-stretch sets the child height")
 t.assert_eq(s1.width, 32, "items-stretch keeps the child width")
 
 -- non-flex boxes do not position children
-local plain = TW.Box(UIParent, "w-32 h-16 p-2")
-local p1 = TW.Box(plain, "w-8 h-4")
+local plain = BZ.Box(UIParent, "w-32 h-16 p-2")
+local p1 = BZ.Box(plain, "w-8 h-4")
 plain:Add(p1)
 t.assert_eq(#p1.points, 0, "a box without flex does not anchor its children")
 
 -- relayout follows SetClasses and state variants
-local dyn = TW.Box(UIParent, "flex gap-1 hover:gap-4")
-local d1 = TW.Box(dyn, "w-8 h-4")
-local d2 = TW.Box(dyn, "w-8 h-4")
+local dyn = BZ.Box(UIParent, "flex gap-1 hover:gap-4")
+local d1 = BZ.Box(dyn, "w-8 h-4")
+local d2 = BZ.Box(dyn, "w-8 h-4")
 dyn:Add(d1)
 dyn:Add(d2)
 t.assert_eq(pt(d2), "TOPLEFT:36,0", "base gap-1")
@@ -162,10 +162,10 @@ dyn:SetClasses("flex flex-col gap-2")
 t.assert_eq(pt(d2), "TOPLEFT:0,-24", "SetClasses re-lays out (column, gap-2)")
 
 -- text children are measured through their string size
-local label = TW.Box(UIParent, "flex gap-2")
+local label = BZ.Box(UIParent, "flex gap-2")
 local fsA = label:CreateFontString()
 fsA.stringWidth, fsA.stringHeight = 30, 10
-local boxB = TW.Box(label, "w-4 h-4")
+local boxB = BZ.Box(label, "w-4 h-4")
 label:Add(fsA)
 label:Add(boxB)
 t.assert_eq(pt(boxB), "TOPLEFT:38,0", "a font string child is measured with GetStringWidth")
@@ -178,12 +178,12 @@ t.assert_eq(label.width, 138, "Relayout re-measures: 30 + 8 gap + 100")
 ---------------------------------------------------------------------------
 -- Case transform through Text and Button
 ---------------------------------------------------------------------------
-local up = TW.Text(CreateFrame("Frame"), "uppercase", "hello")
+local up = BZ.Text(CreateFrame("Frame"), "uppercase", "hello")
 t.assert_eq(up:GetText(), "HELLO", "Text applies uppercase to its initial string")
 up:SetText("abc")
 t.assert_eq(up:GetText(), "ABC", "Text applies uppercase to later strings")
 
-local cb = TW.Button(UIParent, "uppercase hover:lowercase", { text = "ok" })
+local cb = BZ.Button(UIParent, "uppercase hover:lowercase", { text = "ok" })
 t.assert_eq(cb:GetText(), "OK", "Button label is uppercased")
 cb:SetText("cancel")
 t.assert_eq(cb:GetText(), "CANCEL", "SetText is transformed")
@@ -193,7 +193,7 @@ cb:Fire("OnLeave")
 t.assert_eq(cb:GetText(), "CANCEL", "and back on leave")
 
 -- a hover text colour does not stick after the mouse leaves
-local hc = TW.Button(UIParent, "hover:text-amber-400", { text = "x" })
+local hc = BZ.Button(UIParent, "hover:text-amber-400", { text = "x" })
 local before = hc.label.textColor[1] .. "," .. hc.label.textColor[2]
 hc:Fire("OnEnter")
 t.assert_eq(r(hc.label.textColor[1]), 0xfb, "hover text colour applies")
@@ -201,7 +201,7 @@ hc:Fire("OnLeave")
 t.assert_eq(hc.label.textColor[1] .. "," .. hc.label.textColor[2], before, "text colour returns to the font object's colour on leave")
 
 -- Text can be sized and restyled with classes only
-local sized = TW.Text(CreateFrame("Frame"), "w-24 h-8 text-center align-middle text-sm", "x")
+local sized = BZ.Text(CreateFrame("Frame"), "w-24 h-8 text-center align-middle text-sm", "x")
 t.assert_eq(sized.width .. "x" .. sized.height, "96x32", "Text takes w-* and h-* classes")
 t.assert_eq(sized.justifyH .. "/" .. sized.justifyV, "CENTER/MIDDLE", "alignment classes apply to Text")
 sized:SetClasses("w-12 text-right")
@@ -209,13 +209,13 @@ t.assert_eq(sized.width .. "x" .. sized.height, "48x0", "SetClasses re-styles Te
 t.assert_eq(sized.justifyH, "RIGHT", "SetClasses changes alignment")
 
 -- a button's own size classes do not resize its label
-local sb = TW.Button(UIParent, "w-24 h-6", { text = "x" })
+local sb = BZ.Button(UIParent, "w-24 h-6", { text = "x" })
 t.assert_eq(sb.label.width, nil, "Button size classes are not copied to the label")
 
 -- absolute children are out of the flex flow
-local flow = TW.Box(UIParent, "flex gap-2")
-local inFlow = TW.Box(flow, "w-8 h-4")
-local floating = TW.Box(flow, "absolute top-1 left-1 w-20 h-20")
+local flow = BZ.Box(UIParent, "flex gap-2")
+local inFlow = BZ.Box(flow, "w-8 h-4")
+local floating = BZ.Box(flow, "absolute top-1 left-1 w-20 h-20")
 flow:Add(inFlow)
 flow:Add(floating)
 t.assert_eq(flow.width .. "x" .. flow.height, "32x16", "the container fits only the children that are in the flow")
@@ -223,9 +223,9 @@ t.assert_eq(floating.points[1][1] .. ":" .. floating.points[1][4] .. "," .. floa
 t.assert_eq(#floating.points, 1, "and is not re-anchored by the flex layout")
 
 -- hidden children are out of the flex flow (display: none)
-local hflow = TW.Box(UIParent, "flex gap-2")
-local shown = TW.Box(hflow, "w-8 h-4")
-local gone = TW.Box(hflow, "hidden w-8 h-4")
+local hflow = BZ.Box(UIParent, "flex gap-2")
+local shown = BZ.Box(hflow, "w-8 h-4")
+local gone = BZ.Box(hflow, "hidden w-8 h-4")
 hflow:Add(shown)
 hflow:Add(gone)
 t.assert_eq(hflow.width, 32, "a hidden child takes no space")
@@ -237,24 +237,24 @@ t.assert_eq(gone:IsShown(), false, "and is hidden")
 local cLines = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) cLines[#cLines + 1] = msg end }
 
-TW.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
+BZ.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
 t.assert_eq(#cLines, 0, "STRICT off: no contrast report")
-TW.Config.STRICT = true
-TW.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
+BZ.Config.STRICT = true
+BZ.Button(UIParent, "bg-white text-[#777777]", { text = "x" })
 t.assert_eq(#cLines, 1, "STRICT on: low contrast is reported")
 t.assert_eq(cLines[1]:find("contrast", 1, true) ~= nil and cLines[1]:find("bg-white text-[#777777]", 1, true) ~= nil, true, "the report names the ratio and the classes")
-TW.Button(UIParent, "bg-white text-[#777777]", { text = "y" })
+BZ.Button(UIParent, "bg-white text-[#777777]", { text = "y" })
 t.assert_eq(#cLines, 1, "the same classes are reported once")
-TW.Button(UIParent, "bg-white text-black", { text = "z" })
+BZ.Button(UIParent, "bg-white text-black", { text = "z" })
 t.assert_eq(#cLines, 1, "good contrast is not reported")
-local cb2 = TW.Button(UIParent, "bg-white text-black hover:bg-black", { text = "z" })
+local cb2 = BZ.Button(UIParent, "bg-white text-black hover:bg-black", { text = "z" })
 t.assert_eq(#cLines, 1, "the base state is fine")
 cb2:Fire("OnEnter")
 t.assert_eq(#cLines, 2, "a state that ends in low contrast is reported when it is reached")
 cb2:Fire("OnLeave")
 cb2:Fire("OnEnter")
 t.assert_eq(#cLines, 2, "and only once")
-TW.Config.STRICT = false
+BZ.Config.STRICT = false
 DEFAULT_CHAT_FRAME = nil
 
 t.finish()

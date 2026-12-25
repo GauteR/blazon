@@ -1,8 +1,8 @@
 local here = arg and arg[0] or "tests/test_values.lua"
 local t = dofile((here:match("^(.*)[/\\]") or ".") .. "/helper.lua").new(here)
 
-local TW = t.load({ "Config.lua", "Values.lua" })
-local V = TW.Values
+local BZ = t.load({ "Config.lua", "Values.lua" })
+local V = BZ.Values
 
 -- lengths: px and rem (1rem = 16px); bare 0 is allowed, other bare numbers are not (as in CSS)
 t.assert_eq(V.Length("13px"), 13, "13px")
