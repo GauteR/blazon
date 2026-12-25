@@ -13,7 +13,7 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 | [Flexbox](https://tailwindcss.com/docs/flex-direction), [gap](https://tailwindcss.com/docs/gap), [justify](https://tailwindcss.com/docs/justify-content), [items](https://tailwindcss.com/docs/align-items) | `flex`, `flex-row`, `flex-col`, `gap-N`, `justify-start/center/end/between`, `items-start/center/end/stretch` |
 | [Hover, focus and other states](https://tailwindcss.com/docs/hover-focus-and-other-states) | `hover:`, `disabled:`, `active:` (one prefix per class) |
 
-Colours: `white`, `black`, `transparent`, and a subset of the Tailwind v3 palette: `slate` (50-950), plus `red`, `amber`, `yellow`, `green`, `blue` (selected shades). The full default palette is planned; see [`TAILWIND.md`](TAILWIND.md).
+Colours: `white`, `black`, `transparent`, and the full Tailwind v3 default palette: `slate`, `gray`, `zinc`, `neutral`, `stone`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`, each in 50-950.
 
 ## Position and layers
 

@@ -14,10 +14,10 @@ local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
 
 local function build()
   -- Window preset: title bar, close button, drag, Escape. Content goes into win.content.
-  local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = 384, height = 256 })
+  local win = TW.Window({ name = "TailwindLUADemoFrame", title = "TailwindLUA demo", width = 384, height = 420 })
   local body = win.content
 
-  local hint = TW.Text(body, "absolute top-[10px] left-[12px] text-sm text-slate-400", "Hover, press, select and disable. Escape closes.")
+  local hint = TW.Text(body, "absolute top-[10px] left-[12px] text-sm text-slate-400", "Toggle enables or disables Target.")
 
   -- A flex row positions the four buttons (no manual offsets); the row itself is placed by classes.
   local buttons = TW.Box(body, "flex gap-2 absolute top-[34px] left-[12px]")
@@ -41,14 +41,22 @@ local function build()
   local hover = TW.Box(body, "absolute top-[82px] left-[12px] w-48 h-12 bg-slate-800 border border-slate-600 hover:bg-slate-700 hover:border-amber-400")
   TW.Text(hover, "absolute inset-0 m-auto text-sm text-white", "Hover this box")
 
+  -- Palette: one row per family, shades 50 to 950.
   local shades = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }
-  local swatches = TW.Box(body, "flex gap-1 absolute top-[146px] left-[12px]")
-  for _, shade in ipairs(shades) do
-    swatches:Add(TW.Box(swatches, "w-7 h-7 bg-slate-" .. shade .. " border border-slate-600"))
+  local families = { "slate", "red", "amber", "green", "blue", "violet" }
+  for row, family in ipairs(families) do
+    local top = 146 + (row - 1) * 32
+    local swatches = TW.Box(body, "flex gap-1 absolute left-[12px] top-[" .. top .. "px]")
+    for _, shade in ipairs(shades) do
+      swatches:Add(TW.Box(swatches, "w-7 h-7 border border-slate-600 bg-" .. family .. "-" .. shade))
+    end
   end
-  TW.Text(body, "absolute top-[182px] left-[12px] text-xs text-slate-400", "slate 50 to 950")
+  TW.Text(body, "absolute top-[340px] left-[12px] text-xs text-slate-400", "slate, red, amber, green, blue, violet: 50 to 950")
 
-  TW.Text(body, "absolute top-[200px] left-[12px] w-48 h-6 text-center align-middle uppercase text-amber-400 text-shadow-md", "centered, shadowed")
+  -- Text styles on a mid-grey bar the width of the window: text-center centres the text in the bar,
+  -- text-shadow-lg draws a black shadow (visible on a light background, hardly at all on a dark one).
+  local bar = TW.Box(body, "absolute left-[12px] right-[12px] top-[360px] h-8 bg-slate-400")
+  TW.Text(bar, "absolute inset-0 text-center align-middle uppercase text-white text-shadow-lg", "centered, shadowed")
 
   return win
 end

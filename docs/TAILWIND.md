@@ -8,7 +8,7 @@ TailwindLUA follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defau
 | --- | --- |
 | Utility classes in a `class` attribute | A class string passed to `Box`, `Text`, `Button`, `Panel` or `Window`, or to `Parser.Parse` |
 | `rem`-based spacing scale (1 unit = 0.25rem) | 1 unit = 4px, so `p-4` = 16px, `w-64` = 256px |
-| Default colour palette (`slate-800`, `amber-400`) | The same names and hex values, for the shades listed in [`CLASSES.md`](CLASSES.md) |
+| Default colour palette (`slate-800`, `amber-400`) | The same names and hex values, all 22 families in 50-950 |
 | `bg-black/50` colour opacity | `bg-black/50` (opacity percentage 0-100) |
 | `hover:`, `disabled:`, `active:` | Same names. Driven by frame events (`OnEnter`/`OnLeave`, `OnMouseDown`/`OnMouseUp`, `Enable`/`Disable`); priority `disabled:` over `active:` over `hover:` |
 | Flexbox (`flex`, `flex-col`, `gap-*`, `justify-*`, `items-*`) | A layout pass over the children you give a box with `box:Add(child)`; see [`CLASSES.md`](CLASSES.md) |
@@ -37,7 +37,6 @@ Padding, width, height, size, background colour with opacity, border width and c
 TailwindLUA ships no external assets: no fonts, no images, no textures. Everything is drawn with the client's own fonts and plain colour textures.
 
 
-- The full default colour palette (all families and shades).
 - Margin, `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
 - Fractions and `full` sizes (`w-1/2`, `w-full`), `min-*`/`max-*`.
 - Stacked variants (`hover:disabled:`), `focus:`, `first:`/`last:`, `group-hover:`.

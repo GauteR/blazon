@@ -20,6 +20,18 @@ t.assert_color(T.Color("black"), { 0, 0, 0, 1 }, "black")
 t.assert_color(T.Color("transparent"), { 0, 0, 0, 0 }, "transparent")
 t.assert_color(T.Color("slate-800"), { 0x1e / 255, 0x29 / 255, 0x3b / 255, 1 }, "slate-800")
 t.assert_color(T.Color("slate-800", 50), { 0x1e / 255, 0x29 / 255, 0x3b / 255, 0.5 }, "slate-800 at 50% opacity")
+local FAMILIES = { "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber", "yellow", "lime", "green",
+  "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose" }
+for _, f in ipairs(FAMILIES) do
+  for _, shade in ipairs({ "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }) do
+    t.assert_eq(type(T.Color(f .. "-" .. shade)), "table", f .. "-" .. shade .. " exists")
+  end
+end
+local function hex(c) return string.format("%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)) end
+t.assert_eq(hex(T.Color("rose-500")), "f43f5e", "rose-500 matches Tailwind")
+t.assert_eq(hex(T.Color("indigo-950")), "1e1b4b", "indigo-950 matches Tailwind")
+t.assert_eq(hex(T.Color("amber-400")), "fbbf24", "amber-400 is unchanged")
+t.assert_eq(hex(T.Color("blue-600")), "2563eb", "blue-600 is unchanged")
 t.assert_eq(T.Color("slate-123"), nil, "unknown shade is nil")
 t.assert_eq(T.Color("nope-500"), nil, "unknown colour family is nil")
 
