@@ -11,4 +11,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Class-string parser with `hover:`, `disabled:` and `active:` variants and unknown-class reporting.
 - `Style.Resolve`: merge parsed classes with hover, active and disabled state (disabled over active over hover).
 - `Apply`: applies width, height, background, border and text style to frames (BackdropTemplate with texture fallback); defers protected frames in combat.
+- `Layout.Compute`: pure flex maths (direction, gap, justify, items incl. stretch, padding, auto size). `box:Add(child)` / `box:Relayout()` apply it to frames.
 - `Box`, `Text` and `Button` widgets (not created when `Config.ENABLED` is false).

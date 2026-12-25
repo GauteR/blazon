@@ -21,6 +21,7 @@ Forever (`Interface: 16001`) only.
 | `TailwindLUA.Tokens` | Design token lookups. Pure Lua |
 | `TailwindLUA.Parser` | Class string to style table, cached per string. Pure Lua |
 | `TailwindLUA.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
+| `TailwindLUA.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
 | `TailwindLUA.Apply` | WoW adapter: applies a style table to frames and font strings, defers protected frames in combat |
 | `TailwindLUA.Widgets` | `Box`, `Text`, `Button`. Not created when `ENABLED` is false |
 
