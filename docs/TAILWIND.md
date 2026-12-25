@@ -50,7 +50,7 @@ TailwindLUA ships no external assets: no fonts, no images, no textures. Everythi
 
 ### Typography and accessibility
 
-Which of these can work depends on what the WoW client exposes for text; the findings are collected in [`research/text-api.md`](research/text-api.md).
+Which of these can work depends on what the WoW client exposes for text; the findings are collected in [the research notes](https://github.com/GauteR/tailwind-lua/blob/main/docs/research/text-api.md).
 
 - Done: `text-left/center/right`, `align-top/middle/bottom`, `leading-*`, `truncate`, `whitespace-nowrap`, `line-clamp-N`, `text-shadow-*`, `uppercase`/`lowercase`/`capitalize`, and the "valid Tailwind, not supported on WoW" reporting.
 - Not planned: a text outline class (Tailwind has no text-stroke utility).
