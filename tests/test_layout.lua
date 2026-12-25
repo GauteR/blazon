@@ -142,4 +142,8 @@ t.assert_eq(pos(compute("flex items-stretch h-25", { AUTO_Y })), "0,40,10,20", "
 -- column main axis
 t.assert_eq(pos(compute("flex flex-col h-25", { AUTO_T })), "0,80,10,20", "column: mt-auto pushes down")
 
+-- a width without a height fits the height to the content (and the other way round)
+t.assert_eq(size(compute("flex w-32", { A })), "128x20", "row with only a width: height fits the content")
+t.assert_eq(size(compute("flex flex-col h-32", { A })), "10x128", "column with only a height: width fits the content")
+
 t.finish()

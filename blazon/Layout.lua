@@ -55,8 +55,9 @@ function L.Compute(style, sizes)
   local padMainStart = row and pad.left or pad.top
   local padCrossStart = row and pad.top or pad.left
 
-  local explicitMain = row and style.width or style.height
-  local explicitCross = row and style.height or style.width
+  -- not `row and style.height or style.width`: a nil height would fall through to the width
+  local explicitMain, explicitCross = style.height, style.width
+  if row then explicitMain, explicitCross = style.width, style.height end
   local containerMain = explicitMain or (mainTotal + padMain)
   local containerCross = explicitCross or (crossMax + padCross)
   local innerMain = containerMain - padMain
