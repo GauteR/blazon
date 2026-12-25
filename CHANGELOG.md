@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
 ### Changed
 - **Renamed to Blazon** (was TailwindLUA) to avoid the Tailwind trademark. The addon folder and TOC are now `blazon` (was `tailwind-lua`), the Lua global is `Blazon` (was `TailwindLUA`), the short alias is `BZ` (was `TW`), the per-frame table is `frame.bz` (was `frame.tw`) and the demo command is `/bzdemo` (was `/twdemo`).
 
