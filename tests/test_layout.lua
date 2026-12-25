@@ -77,4 +77,69 @@ local input = { A }
 compute("flex items-stretch h-25", input)
 t.assert_eq(input[1][2], 20, "input sizes are not mutated")
 
+
+-- margins: a size entry carries an optional margin (and auto flags), taken from the child's classes
+local function withMargin(size, classes)
+  local st = BZ.Parser.Parse(classes).base
+  return { size[1], size[2], margin = st.margin, auto = st.marginAuto }
+end
+local MA = withMargin(A, "ml-2 mr-4") -- 10x20, 8 left, 16 right
+local MB = withMargin(B, "mt-1 mb-3") -- 30x40, 4 top, 12 bottom
+
+-- margin grows the outer size on the main axis
+r = compute("flex", { MA, B })
+t.assert_eq(pos(r), "8,0,10,20 34,0,30,40", "row: margins offset the item and the next one")
+t.assert_eq(size(r), "64x40", "row: auto size includes margins (8+10+16+30)")
+-- gap and margin add up
+t.assert_eq(pos(compute("flex gap-2", { MA, B })), "8,0,10,20 42,0,30,40", "gap adds to margins")
+-- cross-axis margin grows the cross size and offsets the item
+r = compute("flex", { MB, A })
+t.assert_eq(pos(r), "0,4,30,40 30,0,10,20", "row: top margin offsets the item")
+t.assert_eq(size(r), "40x56", "row: auto height = tallest outer box (4+40+12)")
+-- column
+r = compute("flex flex-col", { MB, A })
+t.assert_eq(pos(r), "0,4,30,40 0,56,10,20", "column: vertical margins on the main axis")
+t.assert_eq(size(r), "30x76", "column: auto size")
+r = compute("flex flex-col", { MA, B })
+t.assert_eq(pos(r), "8,0,10,20 0,20,30,40", "column: left margin offsets on the cross axis")
+t.assert_eq(size(r), "34x60", "column: auto width = widest outer box (8+10+16)")
+-- padding plus margin
+t.assert_eq(pos(compute("flex p-2", { MA })), "16,8,10,20", "padding and margin add up")
+-- negative margin overlaps and shrinks the outer size
+local NEG = withMargin(A, "-ml-2")
+r = compute("flex", { A, NEG })
+t.assert_eq(pos(r), "0,0,10,20 2,0,10,20", "negative margin pulls the item back")
+t.assert_eq(size(r), "12x20", "negative margin shrinks the auto size")
+-- justify uses outer sizes: container 100 wide, MA outer 34, B 30, free 36
+t.assert_eq(pos(compute("flex justify-end w-25", { MA, B })), "44,0,10,20 70,0,30,40", "justify-end with margins")
+t.assert_eq(pos(compute("flex justify-center w-25", { MA, B })), "26,0,10,20 52,0,30,40", "justify-center with margins")
+t.assert_eq(pos(compute("flex justify-between w-25", { MA, B })), "8,0,10,20 70,0,30,40", "justify-between with margins")
+-- items on the cross axis use the outer box: container 100 high, MB outer 56
+t.assert_eq(pos(compute("flex items-center h-25", { MB })), "0,26,30,40", "items-center centres the outer box (4 + (100-56)/2)")
+t.assert_eq(pos(compute("flex items-end h-25", { MB })), "0,48,30,40", "items-end puts the outer box at the end")
+t.assert_eq(pos(compute("flex items-stretch h-25", { MB })), "0,4,30,84", "items-stretch fills what the margins leave")
+
+-- auto margins
+local AUTO_L = withMargin(A, "ml-auto")
+local AUTO_LR = withMargin(A, "mx-auto")
+-- container 100 wide: A is 10, so 90 is free
+t.assert_eq(pos(compute("flex w-25", { AUTO_L })), "90,0,10,20", "ml-auto pushes the item to the end")
+t.assert_eq(pos(compute("flex w-25", { AUTO_LR })), "45,0,10,20", "mx-auto centres the item")
+t.assert_eq(pos(compute("flex w-25", { A, AUTO_L })), "0,0,10,20 90,0,10,20", "ml-auto on the last item pushes only it")
+t.assert_eq(pos(compute("flex w-25", { AUTO_L, AUTO_L })), "40,0,10,20 90,0,10,20", "two auto margins share the free space")
+t.assert_eq(pos(compute("flex justify-center w-25", { AUTO_L })), "90,0,10,20", "auto margins win over justify")
+t.assert_eq(pos(compute("flex w-2", { AUTO_L })), "0,0,10,20", "auto margins are 0 without free space")
+t.assert_eq(size(compute("flex", { AUTO_L })), "10x20", "auto margins add nothing to the auto size")
+-- fixed margins are taken out before the free space is shared
+local AUTO_LM = withMargin(A, "ml-auto mr-2")
+t.assert_eq(pos(compute("flex w-25", { AUTO_LM })), "82,0,10,20", "ml-auto with mr-2")
+-- cross axis: container 100 high
+local AUTO_T = withMargin(A, "mt-auto")
+local AUTO_Y = withMargin(A, "my-auto")
+t.assert_eq(pos(compute("flex h-25", { AUTO_T })), "0,80,10,20", "mt-auto pushes the item down")
+t.assert_eq(pos(compute("flex h-25", { AUTO_Y })), "0,40,10,20", "my-auto centres vertically")
+t.assert_eq(pos(compute("flex items-stretch h-25", { AUTO_Y })), "0,40,10,20", "auto margins prevent stretch")
+-- column main axis
+t.assert_eq(pos(compute("flex flex-col h-25", { AUTO_T })), "0,80,10,20", "column: mt-auto pushes down")
+
 t.finish()

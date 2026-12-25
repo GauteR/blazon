@@ -212,6 +212,26 @@ t.assert_eq(sized.justifyH, "RIGHT", "SetClasses changes alignment")
 local sb = BZ.Button(UIParent, "w-24 h-6", { text = "x" })
 t.assert_eq(sb.label.width, nil, "Button size classes are not copied to the label")
 
+
+-- margins on children of a flex container
+local mrow = BZ.Box(UIParent, "flex")
+local m1 = BZ.Box(mrow, "w-8 h-4 mr-2")
+local m2 = BZ.Box(mrow, "w-4 h-6 ml-1 mt-2")
+mrow:Add(m1)
+mrow:Add(m2)
+t.assert_eq(pt(m1), "TOPLEFT:0,0", "first child without a left margin stays at the edge")
+t.assert_eq(pt(m2), "TOPLEFT:44,-8", "second child follows width, right margin, left margin and its top margin")
+t.assert_eq(mrow.width .. "x" .. mrow.height, "60x32", "the container fits the outer sizes")
+local arow = BZ.Box(UIParent, "flex w-32")
+local a1 = BZ.Box(arow, "w-8 h-4 ml-auto")
+arow:Add(a1)
+t.assert_eq(a1.points[#a1.points][4] == 96, true, "ml-auto pushes the child to the end of the container") -- numeric: 96 may be a float
+-- margins on text
+local mtext = BZ.Box(UIParent, "flex")
+local mt1 = BZ.Text(mtext, "w-8 h-4 ml-2", "x")
+mtext:Add(mt1)
+t.assert_eq(pt(mt1), "TOPLEFT:8,0", "text children respect margins too")
+
 -- absolute children are out of the flex flow
 local flow = BZ.Box(UIParent, "flex gap-2")
 local inFlow = BZ.Box(flow, "w-8 h-4")
