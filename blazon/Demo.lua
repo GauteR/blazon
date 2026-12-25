@@ -29,7 +29,7 @@ local function say(parent, x, y, classes, text)
   return BZ.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
--- A heading, with a thin line under it. The lines are drawn once the page is built (addRules),
+-- A heading, with a thin line above it (it groups the heading with the samples below it). The lines are drawn once the page is built (addRules),
 -- because their width depends on whether another heading shares the row.
 local heads = {}
 local function head(page, x, y, text)
@@ -47,7 +47,7 @@ local function addRules(page)
   end
   for _, h in ipairs(list) do
     local right = (h.x >= COL2) and (WIDTH - 12) or (rightAt[h.y] and (COL2 - 12) or (WIDTH - 12))
-    put(page, h.x, h.y + 13, string.format("w-[%dpx] h-px bg-slate-700", right - h.x))
+    put(page, h.x, h.y - 4, string.format("w-[%dpx] h-px bg-slate-700", right - h.x))
   end
 end
 local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
