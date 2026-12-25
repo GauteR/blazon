@@ -29,7 +29,7 @@ local function say(parent, x, y, classes, text)
   return TW.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
-local function head(page, x, y, text) return say(page, x, y, "text-xs uppercase text-amber-400", text) end
+local function head(page, x, y, text) return say(page, x, y, "text-xs text-amber-400", text) end
 local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
 
 -- Text that fills its parent and centres itself in it.
@@ -52,32 +52,78 @@ end
 ---------------------------------------------------------------------------
 local pages = {}
 
--- Every family of the palette, 50 to 950, plus opacity.
+-- Every family of the palette, 50 to 950. Click a swatch for its details on the right.
 pages[1] = { name = "Colours", build = function(page)
   local families = { "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber", "yellow", "lime", "green",
     "emerald", "teal", "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose" }
   local shades = { "50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950" }
+
+  -- details on the right
+  local title = say(page, COL2, 8, "text-sm text-amber-400", "")
+  local strip, labels = {}, {}
+  for i = 1, 5 do
+    strip[i] = put(page, COL2 + (i - 1) * 50, 28, "w-[46px] h-[46px]")
+    labels[i] = say(page, COL2 + (i - 1) * 50, 78, "w-[46px] h-[12px] text-xs text-slate-400 text-center", "")
+  end
+  local classesLine = cap(page, COL2, 96, "")
+  head(page, COL2, 120, "Opacity of the selected colour")
+  put(page, COL2, 136, "w-[250px] h-[40px] bg-white")
+  local alphas, alphaBoxes = { 100, 75, 50, 25 }, {}
+  for i = 1, #alphas do
+    alphaBoxes[i] = put(page, COL2 + 5 + (i - 1) * 61, 141, "w-[54px] h-[30px]")
+  end
+  head(page, COL2, 192, "Arbitrary colours")
+  put(page, COL2, 208, "w-[120px] h-[28px] bg-[#1e3a8a] border border-[#fbbf24]")
+  put(page, COL2 + 130, 208, "w-[120px] h-[28px] bg-[rgba(220,38,38,0.5)] border border-red-400")
+  cap(page, COL2, 240, "bg-[#1e3a8a]")
+  cap(page, COL2 + 130, 240, "bg-[rgba(220,38,38,0.5)]")
+  cap(page, COL2, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
+
+  local buttons = {}
+  local current
+  local function hex(name)
+    local c = TW.Tokens.Color(name)
+    return string.format("#%02x%02x%02x", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
+  end
+  local function select(family, index)
+    if current then current:UnlockHighlight() end
+    current = buttons[family .. index]
+    current:LockHighlight()
+    local name = family .. "-" .. shades[index]
+    title:SetText(name .. "   " .. hex(name))
+    -- two shades before and two after the selected one; nothing past the ends of the scale
+    for i = 1, 5 do
+      local at = index + i - 3
+      local pos = string.format("absolute left-[%dpx] top-[28px] w-[46px] h-[46px] ", COL2 + (i - 1) * 50)
+      if shades[at] then
+        strip[i]:SetClasses(pos .. "bg-" .. family .. "-" .. shades[at] .. (i == 3 and " border-2 border-white" or ""))
+        labels[i]:SetText(shades[at])
+      else
+        strip[i]:SetClasses(pos .. "bg-transparent")
+        labels[i]:SetText("")
+      end
+    end
+    classesLine:SetText("bg-" .. name .. "   text-" .. name .. "   border-" .. name)
+    for i, a in ipairs(alphas) do
+      alphaBoxes[i]:SetClasses(string.format("absolute left-[%dpx] top-[141px] w-[54px] h-[30px] bg-%s/%d",
+        COL2 + 5 + (i - 1) * 61, name, a))
+    end
+  end
+
   local column = put(page, 12, 8, "flex flex-col gap-px")
   for _, family in ipairs(families) do
     local row = TW.Box(column, "flex gap-px items-center")
     row:Add(TW.Text(row, "w-[64px] h-[14px] text-xs text-slate-400 align-middle", family))
-    for _, shade in ipairs(shades) do
-      row:Add(TW.Box(row, "w-[14px] h-[14px] bg-" .. family .. "-" .. shade))
+    for index, shade in ipairs(shades) do
+      local swatch = TW.Button(row, "w-[14px] h-[14px] border border-transparent hover:border-slate-400 active:border-white bg-"
+        .. family .. "-" .. shade, { text = "" })
+      swatch:SetScript("OnClick", function() select(family, index) end)
+      buttons[family .. index] = swatch
+      row:Add(swatch)
     end
     column:Add(row)
   end
-
-  head(page, 290, 8, "Opacity: bg-blue-500/100 /75 /50 /25")
-  local strip = put(page, 290, 24, "w-[250px] h-[40px] bg-white")
-  for i, a in ipairs({ 100, 75, 50, 25 }) do
-    TW.Box(strip, string.format("absolute left-[%dpx] top-[5px] w-[54px] h-[30px] bg-blue-500/%d", 5 + (i - 1) * 61, a))
-  end
-
-  head(page, 290, 80, "Arbitrary colours")
-  put(page, 290, 96, "w-[120px] h-[28px] bg-[#1e3a8a] border border-[#fbbf24]")
-  put(page, 420, 96, "w-[120px] h-[28px] bg-[rgba(220,38,38,0.5)] border border-red-400")
-  cap(page, 290, 128, "bg-[#1e3a8a]     bg-[rgba(220,38,38,0.5)]")
-  cap(page, 290, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
+  select("blue", 6)
 end }
 
 pages[2] = { name = "Buttons", build = function(page)
@@ -161,7 +207,7 @@ pages[3] = { name = "Layout", build = function(page)
   for _, w in ipairs({ 40, 80, 120 }) do col:Add(TW.Box(col, string.format("w-[%dpx] h-4 bg-green-500", w))) end
   local hover = put(page, COL2, 298, "flex gap-1 hover:gap-4 p-1 bg-slate-800 border border-slate-600")
   for _ = 1, 4 do hover:Add(TW.Box(hover, "w-8 h-5 bg-violet-500")) end
-  cap(page, 12, 368, "flex-col gap-1 p-1: no width or height, it fits its content")
+  cap(page, 12, 368, "flex-col gap-1 p-1 (fits its content)")
   cap(page, COL2, 368, "flex gap-1 hover:gap-4")
 end }
 
@@ -190,7 +236,7 @@ pages[4] = { name = "Text", build = function(page)
     TW.Text(box, "absolute inset-1 text-xs text-white align-" .. m, "align-" .. m)
   end
 
-  head(page, 12, 210, "Case: uppercase, lowercase, capitalize (handles the Norwegian letters)")
+  head(page, 12, 210, "Case: uppercase, lowercase, capitalize")
   local case = put(page, 12, 224, "flex gap-4")
   case:Add(TW.Text(case, "text-sm text-white uppercase", "Blåbærsyltetøy"))
   case:Add(TW.Text(case, "text-sm text-white lowercase", "BLÅBÆRSYLTETØY"))
@@ -208,7 +254,6 @@ pages[4] = { name = "Text", build = function(page)
   say(page, 196, 316, "w-[170px] h-[32px] text-xs text-slate-200 line-clamp-2", long)
   say(page, 380, 316, "w-[170px] h-[16px] text-xs text-slate-200 truncate", long)
 
-  say(page, 12, 392, "text-xs text-slate-500", "Not available in WoW (no font to switch to): bold, italic, underline, letter-spacing.")
 end }
 
 pages[5] = { name = "Position", build = function(page)
@@ -221,7 +266,8 @@ pages[5] = { name = "Position", build = function(page)
   TW.Box(stage, "absolute inset-x-[44px] top-1 h-3 bg-slate-500")
   local mid = TW.Box(stage, "absolute inset-0 m-auto w-[80px] h-[28px] bg-violet-500")
   centred(mid, "text-xs text-white", "m-auto")
-  cap(page, 12, 198, "top-1 left-1 / right-1 / bottom-1, inset-x-[44px], inset-0 m-auto")
+  cap(page, 12, 198, "top-1 left-1, right-1, bottom-1")
+  cap(page, 12, 212, "inset-x-[44px], inset-0 m-auto")
 
   head(page, COL2, 8, "Layers: z-0, z-10, z-20")
   local layers = put(page, COL2, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
@@ -232,23 +278,24 @@ pages[5] = { name = "Position", build = function(page)
   centred(middle, "text-xs text-white", "z-10")
   local back = TW.Box(layers, "absolute left-[12px] top-[12px] w-[110px] h-[70px] bg-red-600 border border-red-400 z-0")
   centred(back, "text-xs text-white", "z-0")
-  cap(page, COL2, 198, "created last, drawn first: the z class decides")
+  cap(page, COL2, 198, "z-20 is created first, z-0 last")
+  cap(page, COL2, 212, "only the z class sets the order")
 
-  head(page, 12, 222, "Negative offsets")
-  local badgeHost = put(page, 12, 240, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
+  head(page, 12, 236, "Negative offsets")
+  local badgeHost = put(page, 12, 254, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
   local badge = TW.Box(badgeHost, "absolute -top-[6px] -right-[6px] w-4 h-4 bg-red-500 border border-red-300")
   centred(badge, "text-xs text-white", "!")
-  cap(page, 12, 304, "-top-[6px] -right-[6px]")
+  cap(page, 12, 318, "-top-[6px] -right-[6px]")
 
-  head(page, COL2, 222, "overflow-hidden clips children")
-  local clip = put(page, COL2, 240, "w-[260px] h-[60px] bg-slate-800 border border-slate-600 overflow-hidden")
+  head(page, COL2, 236, "overflow-hidden clips children")
+  local clip = put(page, COL2, 254, "w-[260px] h-[60px] bg-slate-800 border border-slate-600 overflow-hidden")
   TW.Box(clip, "absolute -top-[6px] -right-[6px] w-[40px] h-[40px] bg-red-500")
   TW.Box(clip, "absolute left-[10px] top-[30px] w-[200px] h-[60px] bg-blue-500")
-  cap(page, COL2, 304, "overflow-hidden: the same overflow, cut at the edge")
+  cap(page, COL2, 318, "the same overflow, cut at the edge")
 end }
 
 pages[6] = { name = "Contrast", build = function(page)
-  head(page, 12, 8, "WCAG AA: 4.5:1 for text, 3:1 from 24px. Config.STRICT = true warns in chat.")
+  head(page, 12, 8, "WCAG AA: 4.5:1, or 3:1 from 24px (STRICT mode warns in chat)")
   local samples = {
     "bg-white text-black",
     "bg-slate-900 text-slate-400",
