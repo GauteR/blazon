@@ -280,6 +280,16 @@ local function applyUtility(style, cls)
     return true
   end
 
+  -- space-x-2, -space-y-[3px]: space before every flow child but the first (see Layout)
+  local sneg, axis, stoken = cls:match("^(%-?)space%-([xy])%-(.+)$")
+  if stoken then
+    local v = spacingValue(stoken)
+    if v == nil then return false end
+    if sneg == "-" and v ~= 0 then v = -v end
+    style[axis == "x" and "spaceX" or "spaceY"] = v
+    return true
+  end
+
   rest = cls:match("^gap%-(.+)$")
   if rest then
     local v = spacingValue(rest)

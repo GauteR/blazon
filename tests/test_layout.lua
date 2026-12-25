@@ -146,4 +146,30 @@ t.assert_eq(pos(compute("flex flex-col h-25", { AUTO_T })), "0,80,10,20", "colum
 t.assert_eq(size(compute("flex w-32", { A })), "128x20", "row with only a width: height fits the content")
 t.assert_eq(size(compute("flex flex-col h-32", { A })), "10x128", "column with only a height: width fits the content")
 
+-- space-x / space-y: added before every child but the first, on that axis
+t.assert_eq(pos(compute("flex space-x-2", { A, B })), "0,0,10,20 18,0,30,40", "row with space-x-2")
+t.assert_eq(size(compute("flex space-x-2", { A, B })), "48x40", "space-x grows the auto size")
+t.assert_eq(pos(compute("flex flex-col space-y-1", { A, B })), "0,0,10,20 0,24,30,40", "column with space-y-1")
+t.assert_eq(size(compute("flex flex-col space-y-1", { A, B })), "30x64", "space-y grows the auto size")
+t.assert_eq(pos(compute("flex space-x-2", { A })), "0,0,10,20", "a single child gets no space")
+t.assert_eq(pos(compute("flex space-x-2", { A, B, C })), "0,0,10,20 18,0,30,40 56,0,50,10", "the space is added before each child after the first")
+-- the other axis: space-y in a row offsets every child but the first downwards
+r = compute("flex space-y-2", { A, B })
+t.assert_eq(pos(r), "0,0,10,20 10,8,30,40", "space-y in a row")
+t.assert_eq(size(r), "40x48", "space-y in a row grows the height")
+r = compute("flex flex-col space-x-2", { A, B })
+t.assert_eq(pos(r), "0,0,10,20 8,20,30,40", "space-x in a column")
+t.assert_eq(size(r), "38x60", "space-x in a column grows the width")
+-- negative
+t.assert_eq(pos(compute("flex -space-x-2", { A, B })), "0,0,10,20 2,0,30,40", "negative space overlaps")
+-- adds to gap and margins
+t.assert_eq(pos(compute("flex gap-2 space-x-2", { A, B })), "0,0,10,20 26,0,30,40", "space-x adds to gap")
+t.assert_eq(pos(compute("flex space-x-2", { MA, B })), "8,0,10,20 42,0,30,40", "space-x adds to margins")
+-- padding and justify
+t.assert_eq(pos(compute("flex p-2 space-x-2", { A, B })), "8,8,10,20 26,8,30,40", "padding and space-x")
+t.assert_eq(pos(compute("flex justify-end w-25 space-x-2", { A, B })), "52,0,10,20 70,0,30,40", "justify-end counts the space")
+t.assert_eq(pos(compute("flex justify-between space-x-1 w-25", { A, B, C })), "0,0,10,20 15,0,30,40 50,0,50,10", "justify-between spreads what space-x leaves")
+-- an explicit margin on the same axis is kept
+t.assert_eq(pos(compute("flex space-x-2", { withMargin(A, "ml-1"), withMargin(B, "ml-1") })), "4,0,10,20 26,0,30,40", "space-x and ml-1 add up")
+
 t.finish()

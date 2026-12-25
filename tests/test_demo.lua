@@ -53,6 +53,7 @@ SlashCmdList.BZDEMO("")
 -- Every sample on every page stays inside the page. Pages clip their children (overflow-hidden),
 -- so a sample that is too big or too low would be cut off in the client without any error.
 local D = Blazon.Demo
+local BOTTOM_ROOM = 12 -- samples keep some air above the bottom edge
 SlashCmdList.BZDEMO("") -- builds the window
 t.assert_eq(D.PAGE_HEIGHT > 0, true, "the page has a height")
 for i, page in ipairs(D.pages) do
@@ -61,7 +62,7 @@ for i, page in ipairs(D.pages) do
     local pt = child.points[1]
     if not (pt and pt[1] == "TOPLEFT") then return end
     local right, bottom = pt[4] + w, -pt[5] + h
-    if bottom > D.PAGE_HEIGHT or (w > 0 and right > D.PAGE_WIDTH) then
+    if bottom > D.PAGE_HEIGHT - BOTTOM_ROOM or (w > 0 and right > D.PAGE_WIDTH) then
       t.assert_eq(false, true, string.format("%s page: a sample ends at %gx%g, outside the %gx%g page", page.name, right, bottom, D.PAGE_WIDTH, D.PAGE_HEIGHT))
     end
   end

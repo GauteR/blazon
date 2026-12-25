@@ -14,7 +14,7 @@ if not (cfg and cfg.ENABLED and cfg.DEMO and BZ.Window) then return end
 local Demo = {}
 BZ.Demo = Demo
 
-local WIDTH, HEIGHT = 680, 540
+local WIDTH, HEIGHT = 680, 620
 local PAGE_TOP = 34
 local COL2 = 330
 
@@ -29,7 +29,27 @@ local function say(parent, x, y, classes, text)
   return BZ.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
-local function head(page, x, y, text) return say(page, x, y, "text-xs text-amber-400", text) end
+-- A heading, with a thin line above it (it groups the heading with the samples below it). The lines are drawn once the page is built (addRules),
+-- because their width depends on whether another heading shares the row.
+local heads = {}
+local function head(page, x, y, text)
+  heads[page] = heads[page] or {}
+  table.insert(heads[page], { x = x, y = y })
+  return say(page, x, y, "text-xs text-amber-400", text)
+end
+
+-- Full width, but one column wide when a heading sits beside it in the other column.
+local function addRules(page)
+  local list = heads[page] or {}
+  local rightAt = {}
+  for _, h in ipairs(list) do
+    if h.x >= COL2 then rightAt[h.y] = true end
+  end
+  for _, h in ipairs(list) do
+    local right = (h.x >= COL2) and (WIDTH - 12) or (rightAt[h.y] and (COL2 - 12) or (WIDTH - 12))
+    put(page, h.x, h.y - 4, string.format("w-[%dpx] h-px bg-slate-700", right - h.x))
+  end
+end
 local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
 
 -- Text that fills its parent and centres itself in it.
@@ -267,6 +287,14 @@ pages[3] = { name = "Layout", build = function(page)
   pushed:Add(BZ.Box(pushed, "w-8 h-5 ml-auto bg-violet-500"))
   cap(page, 12, 440, "mx-2, then -ml-2 pulls the second one back")
   cap(page, COL2, 440, "the second box has ml-auto")
+
+  head(page, 12, 460, "space-x-3 and space-y-2")
+  local spaceX = put(page, 12, 476, "flex space-x-3 p-1 bg-slate-800 border border-slate-600")
+  for _ = 1, 3 do spaceX:Add(BZ.Box(spaceX, "w-8 h-5 bg-green-500")) end
+  local spaceY = put(page, COL2, 476, "flex flex-col space-y-2 p-1 bg-slate-800 border border-slate-600")
+  for _ = 1, 3 do spaceY:Add(BZ.Box(spaceY, "w-8 h-2 bg-green-500")) end
+  cap(page, 12, 532, "flex space-x-3 p-1 (no gap class)")
+  cap(page, COL2, 532, "flex flex-col space-y-2 p-1")
 end }
 
 pages[4] = { name = "Text", build = function(page)
@@ -424,6 +452,7 @@ local function build()
     p.base = pageClasses
     p.frame = BZ.Box(body, pageClasses .. " hidden")
     p.build(p.frame)
+    addRules(p.frame)
   end
   Demo.Select(1)
   return win
