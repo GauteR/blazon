@@ -28,6 +28,9 @@ Padding, width, height, size, background colour with opacity, border width and c
 
 ## Planned (Tailwind features not covered yet)
 
+TailwindLUA ships no external assets: no fonts, no images, no textures. Everything is drawn with the client's own fonts and plain colour textures.
+
+
 - The full default colour palette (all families and shades).
 - Margin, `space-x-*`/`space-y-*`, `flex-1`/`grow`/`shrink`, `flex-wrap`.
 - Fractions and `full` sizes (`w-1/2`, `w-full`), `min-*`/`max-*`.
@@ -36,3 +39,12 @@ Padding, width, height, size, background colour with opacity, border width and c
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
 - Rendering `rounded-*`.
 - `hidden`, `opacity-*`.
+
+### Typography and accessibility (planned, API support still being verified)
+
+Which of these can work depends on what the WoW client exposes for text; the findings are collected in [`research/text-api.md`](research/text-api.md). Provisional plan:
+
+- Planned natively: `text-left/center/right`, `align-top/middle/bottom`, `leading-*`, `truncate`, `whitespace-nowrap`, `line-clamp-N`, text shadow, outline, `uppercase`/`lowercase`.
+- Planned with a workaround: `underline`/`line-through` (a line drawn with a plain colour texture, no image assets), `font-sans/serif/mono` (a theme map to fonts the client already provides).
+- Expected not to be possible: `font-bold`/`italic` (WoW has no synthetic styles; they would need bold and italic font files, and TailwindLUA does not bundle fonts), `tracking-*` (letter spacing), vertical writing modes, screen-reader support. These will be reported as "valid Tailwind, not supported on WoW" instead of "unknown class".
+- Accessibility helpers: a contrast checker (WCAG ratio, warning in `Config.STRICT`), a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`), `focus:` styles so state is never shown by colour alone.
