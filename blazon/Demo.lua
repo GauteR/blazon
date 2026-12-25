@@ -29,11 +29,26 @@ local function say(parent, x, y, classes, text)
   return BZ.Text(parent, string.format("absolute left-[%dpx] top-[%dpx] %s", x, y, classes), text)
 end
 
--- A heading with a thin line under it, as wide as a column.
-local RULE_WIDTH = COL2 - 24
+-- A heading, with a thin line under it. The lines are drawn once the page is built (addRules),
+-- because their width depends on whether another heading shares the row.
+local heads = {}
 local function head(page, x, y, text)
-  put(page, x, y + 13, string.format("w-[%dpx] h-px bg-slate-700", RULE_WIDTH))
+  heads[page] = heads[page] or {}
+  table.insert(heads[page], { x = x, y = y })
   return say(page, x, y, "text-xs text-amber-400", text)
+end
+
+-- Full width, but one column wide when a heading sits beside it in the other column.
+local function addRules(page)
+  local list = heads[page] or {}
+  local rightAt = {}
+  for _, h in ipairs(list) do
+    if h.x >= COL2 then rightAt[h.y] = true end
+  end
+  for _, h in ipairs(list) do
+    local right = (h.x >= COL2) and (WIDTH - 12) or (rightAt[h.y] and (COL2 - 12) or (WIDTH - 12))
+    put(page, h.x, h.y + 13, string.format("w-[%dpx] h-px bg-slate-700", right - h.x))
+  end
 end
 local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
 
@@ -437,6 +452,7 @@ local function build()
     p.base = pageClasses
     p.frame = BZ.Box(body, pageClasses .. " hidden")
     p.build(p.frame)
+    addRules(p.frame)
   end
   Demo.Select(1)
   return win
