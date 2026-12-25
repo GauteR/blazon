@@ -350,6 +350,19 @@ pages[5] = { name = "Position", build = function(page)
   BZ.Box(clip, "absolute -top-[6px] -right-[6px] w-[40px] h-[40px] bg-red-500")
   BZ.Box(clip, "absolute left-[10px] top-[30px] w-[200px] h-[60px] bg-blue-500")
   cap(page, COL2, 318, "the same overflow, cut at the edge")
+
+  head(page, 12, 340, "Margins add to the inset")
+  local shifted = put(page, 12, 358, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
+  BZ.Box(shifted, "absolute top-1 left-1 w-8 h-8 bg-slate-500")
+  local moved = BZ.Box(shifted, "absolute top-1 left-[60px] ml-4 mt-2 w-8 h-8 bg-green-500")
+  centred(moved, "text-xs text-white", "ml-4")
+  BZ.Box(shifted, "absolute top-1 left-[140px] -ml-2 w-8 h-8 bg-amber-500")
+  cap(page, 12, 422, "top-1 left-1 | left-[60px] ml-4 mt-2 | -ml-2")
+
+  head(page, COL2, 340, "inset-0 m-2 pulls a stretched box in")
+  local inset = put(page, COL2, 358, "w-[260px] h-[60px] bg-slate-800 border border-slate-600")
+  BZ.Box(inset, "absolute inset-0 m-2 bg-violet-500")
+  cap(page, COL2, 422, "absolute inset-0 m-2")
 end }
 
 pages[6] = { name = "Contrast", build = function(page)
