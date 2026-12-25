@@ -3,7 +3,7 @@ Blazon = Blazon or {}
 Blazon.Config = {
   ENABLED = true, -- feature flag: false = the public API is not created (addons using it must check for it)
   ADDON_NAME = "Blazon",
-  VERSION = "0.1.0",
+  VERSION = "0.2.0",
   DEMO = false, -- true = register /bzdemo, a window showing the library (development aid)
   STRICT = false, -- true = report unknown class names in chat (development aid)
 }
