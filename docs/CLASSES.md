@@ -10,6 +10,7 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 | Group | Classes |
 | --- | --- |
 | [Padding](https://tailwindcss.com/docs/padding) | `p-N`, `px-N`, `py-N`, `pt-N`, `pr-N`, `pb-N`, `pl-N` |
+| [Margin](https://tailwindcss.com/docs/margin) | `m-N`, `mx-N`, `my-N`, `mt-N`, `mr-N`, `mb-N`, `ml-N`, negative (`-mt-2`), arbitrary (`m-[13px]`) and `auto` (`ml-auto`, `mx-auto`) |
 | [Width](https://tailwindcss.com/docs/width), [height](https://tailwindcss.com/docs/height), [size](https://tailwindcss.com/docs/size) | `w-N`, `h-N`, `size-N` |
 | [Background colour](https://tailwindcss.com/docs/background-color) | `bg-<colour>`, `bg-<colour>/<opacity>` |
 | [Border width](https://tailwindcss.com/docs/border-width), [colour](https://tailwindcss.com/docs/border-color) | `border` (1px), `border-0/2/4/8`, `border-<colour>` |
@@ -42,7 +43,7 @@ BZ.Box(parent, "absolute inset-x-0 top-[26px] h-6 bg-slate-700")
 - `absolute` children of a flex container are not part of its flow.
 - `z-N` sets the frame level to the parent's level + 1 + N (`z-0` is the default stacking, `z-10` above its siblings at `z-0`). `-z-N` goes below, never under level 0. `z-auto` does nothing.
 - `z-[background|low|medium|high|dialog|fullscreen|fullscreen_dialog|tooltip]` sets the frame strata. This is a WoW extension: Tailwind's z-index is only a number.
-- Not supported yet: fractions and `full` (`left-1/2`, `inset-full`), `translate-*`, other margins.
+- Not supported yet: fractions and `full` (`left-1/2`, `inset-full`), `translate-*`.
 
 ## Visibility and behaviour
 
@@ -98,7 +99,10 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 - `justify-*` spaces children along the main axis: `start` (default), `center`, `end`, `between`. With overflow, `center` goes negative like CSS and `between` falls back to `gap`.
 - `items-*` aligns on the cross axis: `start` (default), `center`, `end`, `stretch` (resizes the children to fill it).
 - The layout runs again on `Add`, `SetClasses`, state changes (so `hover:gap-4` works) and `box:Relayout()`. Call `Relayout()` yourself after a child changes size or text.
-- Not supported: wrapping, `grow`/`shrink`, margins, percentage sizes, removing a child.
+- Margins (`m-*`, `mx-*`, `mt-*` and so on, also negative) count towards a child's outer size: they grow an auto-sized box, take part in `justify-*` and `items-*`, and a negative margin pulls a child back over its neighbour. Margins do not collapse.
+- Auto margins (`ml-auto`, `mr-auto`, `mt-auto`, `mb-auto`, `mx-auto`, `my-auto`) take the free space and win over `justify-*` and `items-*`: `ml-auto` pushes a child to the end, `mx-auto` centres it. With no free space they are 0.
+- Margins have no effect on a child of a box that is not `flex`.
+- Not supported: wrapping, `grow`/`shrink`, percentage sizes, removing a child.
 
 ## Presets
 
@@ -109,7 +113,7 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 `hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.
 
-Not supported yet: arbitrary values (`w-[13px]`), percentage or `full` sizes, margins, stacked variants, responsive prefixes.
+Not supported yet: arbitrary values (`w-[13px]`), percentage or `full` sizes, stacked variants, responsive prefixes.
 
 ## Contrast check
 

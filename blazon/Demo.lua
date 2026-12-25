@@ -257,6 +257,16 @@ pages[3] = { name = "Layout", build = function(page)
   for _ = 1, 4 do hover:Add(BZ.Box(hover, "w-8 h-5 bg-violet-500")) end
   cap(page, 12, 368, "flex-col gap-1 p-1 (fits its content)")
   cap(page, COL2, 368, "flex gap-1 hover:gap-4")
+
+  head(page, 12, 392, "margins: mx-2 / -ml-2 (overlap) and ml-auto")
+  local margins = put(page, 12, 408, "flex p-1 bg-slate-800 border border-slate-600")
+  margins:Add(BZ.Box(margins, "w-8 h-5 mx-2 bg-green-500"))
+  margins:Add(BZ.Box(margins, "w-8 h-5 -ml-2 bg-amber-500"))
+  local pushed = put(page, COL2, 408, "flex w-[260px] p-1 bg-slate-800 border border-slate-600")
+  pushed:Add(BZ.Box(pushed, "w-8 h-5 bg-violet-500"))
+  pushed:Add(BZ.Box(pushed, "w-8 h-5 ml-auto bg-violet-500"))
+  cap(page, 12, 440, "mx-2, then -ml-2 pulls the second one back")
+  cap(page, COL2, 440, "the second box has ml-auto")
 end }
 
 pages[4] = { name = "Text", build = function(page)
