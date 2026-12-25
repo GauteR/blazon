@@ -16,7 +16,7 @@ row:Add(TW.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 The class names, the spacing scale (4px per unit), the colour palette and the `hover:`/`disabled:` variants follow Tailwind, so what you know from the web carries over. It has no user interface of its own: it is a library other addons depend on.
 
-Status: early work in progress. See [`docs/TAILWIND.md`](docs/TAILWIND.md) for what is covered compared with Tailwind, and [`docs/CLASSES.md`](docs/CLASSES.md) for the supported classes.
+Status: early work in progress, checked in the Forever client with the demo window. See [`docs/TAILWIND.md`](docs/TAILWIND.md) for what is covered compared with Tailwind, and [`docs/CLASSES.md`](docs/CLASSES.md) for the supported classes.
 
 ## Using it from your addon
 
@@ -36,6 +36,23 @@ end
 The library's global is `TailwindLUA`. It also sets the short global `TW` as an alias, but only when no other addon has already defined `TW`, and it never overwrites one. `TW` is a common name, so in your own code prefer `local TW = TailwindLUA`: it is short, works whether or not the global alias exists, and cannot collide.
 
 The pure parts work without the client, so you can unit-test your own class strings: `TW.Parser.Parse("p-4 hover:bg-slate-700")` returns `{ base, variants, unknown }`.
+
+## Demo
+
+Set `DEMO = true` in `Config.lua` and use `/twdemo` in game: a kitchen-sink window with six pages (colours, buttons and states, layout, text, position and layers, contrast). Each sample shows the classes it is built from. `/twdemo text` opens a page directly. The demo is off by default and is not registered otherwise.
+
+## Contrast warnings
+
+With `Config.STRICT = true`, unknown class names and text/background pairs below WCAG AA (4.5:1, or 3:1 from 24px) are reported once in chat. Translucent colours are not judged.
+
+## What differs from Tailwind
+
+- No cascade, inheritance or stylesheet: a class string resolves to a plain style table per widget.
+- Text uses the fonts the client provides and TailwindLUA ships no assets, so `font-bold`, `italic` and `tracking-*` cannot work. They are reported as "valid Tailwind, not supported on WoW" rather than as unknown classes.
+- `rounded-*` is parsed but not drawn yet; margins, `flex-1` and fractional sizes are not implemented.
+- WoW additions: `z-[high]` (frame strata), `align-top/middle/bottom`, `font-[file]` for client fonts.
+
+The full coverage list is in [`docs/TAILWIND.md`](docs/TAILWIND.md).
 
 ## Design
 
@@ -64,6 +81,7 @@ lua tests/test_layout.lua
 lua tests/test_widgets.lua
 lua tests/test_presets.lua
 lua tests/test_toc.lua        # loads the addon as the TOC lists it
+# ...and the other tests/test_*.lua files (values, position, case, contrast, demo)
 ./scripts/publish-local.sh      # runs the tests, copies the addon into Forever's AddOns folder
 ```
 

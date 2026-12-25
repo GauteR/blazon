@@ -9,7 +9,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The `/twdemo` window (with `Config.DEMO = true`) is now a kitchen sink with six pages: colours, buttons and states, layout, text, position and layers, contrast. `/twdemo <page>` opens a page.
 - The full Tailwind v3 colour palette (22 families, 50-950). The demo shows six of them and a text sample with a visible shadow.
 - `Contrast` module (WCAG ratio) and a `Config.STRICT` chat warning for text/background pairs below AA (4.5:1, or 3:1 from 24px), reported once per classes and colours; translucent colours are not judged.
-
 - Design tokens: Tailwind v3 palette subset, 4px spacing scale, radii, font sizes.
 - Class-string parser with `hover:`, `disabled:` and `active:` variants and unknown-class reporting.
 - `Style.Resolve`: merge parsed classes with hover, active and disabled state (disabled over active over hover).
