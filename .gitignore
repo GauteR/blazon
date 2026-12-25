@@ -1,3 +1,10 @@
 .worktree/
 reports/
 scripts/forever-addons.path
+
+# BigWigs packager working directory (keep release.sh tracked)
+.release/*
+!.release/release.sh
+
+# Local zip artifacts
+*.zip
