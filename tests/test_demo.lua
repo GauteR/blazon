@@ -14,9 +14,9 @@ t.assert_eq(SlashCmdList.TWDEMO, nil, "no slash command when DEMO is off")
 -- DEMO = true: slash command toggles a window that Escape can close
 fakes.install()
 TailwindLUA = nil
-dofile(dir .. "/../tailwindlua/Config.lua")
+dofile(dir .. "/../tailwind-lua/Config.lua")
 TailwindLUA.Config.DEMO = true
-for i = 2, #FILES do dofile(dir .. "/../tailwindlua/" .. FILES[i]) end
+for i = 2, #FILES do dofile(dir .. "/../tailwind-lua/" .. FILES[i]) end
 t.assert_eq(type(SlashCmdList.TWDEMO), "function", "slash handler registered when DEMO is on")
 t.assert_eq(SLASH_TWDEMO1, "/twdemo", "slash command is /twdemo")
 
@@ -61,10 +61,10 @@ t.assert_eq(hex(Demo.Complement(Demo.Complement({ 59 / 255, 130 / 255, 246 / 255
 -- ENABLED = false wins over DEMO
 fakes.install()
 TailwindLUA = nil
-dofile(dir .. "/../tailwindlua/Config.lua")
+dofile(dir .. "/../tailwind-lua/Config.lua")
 TailwindLUA.Config.DEMO = true
 TailwindLUA.Config.ENABLED = false
-for i = 2, #FILES do dofile(dir .. "/../tailwindlua/" .. FILES[i]) end
+for i = 2, #FILES do dofile(dir .. "/../tailwind-lua/" .. FILES[i]) end
 t.assert_eq(SlashCmdList.TWDEMO, nil, "ENABLED = false disables the demo too")
 
 t.finish()

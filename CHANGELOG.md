@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- The addon folder and TOC are now `tailwind-lua` (was `tailwindlua`), matching the repository name. Use `## Dependencies: tailwind-lua`. The Lua global stays `TailwindLUA`.
+
 ### Added
 - The `/twdemo` window (with `Config.DEMO = true`) is now a kitchen sink with six pages: colours, buttons and states, layout, text, position and layers, contrast. `/twdemo <page>` opens a page.
 - The full Tailwind v3 colour palette (22 families, 50-950). The demo shows six of them and a text sample with a visible shadow.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the tailwindlua addon into a local Forever AddOns folder for in-game testing.
+# Copy the tailwind-lua addon into a local Forever AddOns folder for in-game testing.
 #
 # Usage:
 #   ./scripts/publish-local.sh
@@ -33,7 +33,7 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-SOURCE="$REPO_ROOT/tailwindlua"
+SOURCE="$REPO_ROOT/tailwind-lua"
 
 # Read Config.VERSION for local TOC substitution (packager uses @project-version@ at release).
 get_config_version() {
@@ -69,7 +69,7 @@ set_published_toc_version() {
 
 normalize_addons_dir() {
   local p="${1%/}"
-  if [[ "$(basename "$p")" == "tailwindlua" ]]; then
+  if [[ "$(basename "$p")" == "tailwind-lua" ]]; then
     dirname "$p"
   else
     printf '%s\n' "$p"
@@ -83,8 +83,8 @@ resolve_forever_addons_dir() {
     return 0
   fi
 
-  if [[ -n "${TAILWINDLUA_FOREVER_ADDONS:-}" ]]; then
-    normalize_addons_dir "$TAILWINDLUA_FOREVER_ADDONS"
+  if [[ -n "${TAILWIND_LUA_FOREVER_ADDONS:-}" ]]; then
+    normalize_addons_dir "$TAILWIND_LUA_FOREVER_ADDONS"
     return 0
   fi
 
@@ -123,8 +123,8 @@ resolve_forever_addons_dir() {
   return 1
 }
 
-if [[ ! -f "$SOURCE/tailwindlua.toc" ]]; then
-  echo "Missing addon source at $SOURCE (expected tailwindlua.toc)." >&2
+if [[ ! -f "$SOURCE/tailwind-lua.toc" ]]; then
+  echo "Missing addon source at $SOURCE (expected tailwind-lua.toc)." >&2
   exit 1
 fi
 
@@ -145,7 +145,7 @@ fi
 if ! ADDONS_DIR="$(resolve_forever_addons_dir "$DESTINATION")"; then
   cat >&2 <<'EOF'
 Could not find Forever AddOns folder.
-Pass --destination, set TAILWINDLUA_FOREVER_ADDONS, or create scripts/forever-addons.path
+Pass --destination, set TAILWIND_LUA_FOREVER_ADDONS, or create scripts/forever-addons.path
 with one line, e.g.:
   D:\World of Warcraft\_forever_\Interface\AddOns
 EOF
@@ -157,7 +157,7 @@ if [[ ! -d "$ADDONS_DIR" ]]; then
   exit 1
 fi
 
-TARGET="$ADDONS_DIR/tailwindlua"
+TARGET="$ADDONS_DIR/tailwind-lua"
 echo "==> Publishing $SOURCE"
 echo "    -> $TARGET"
 
@@ -173,14 +173,14 @@ fi
 
 rm -rf "$TARGET"
 mkdir -p "$TARGET"
-# Copy contents (not the tailwindlua directory itself as an extra nesting level).
+# Copy contents (not the tailwind-lua directory itself as an extra nesting level).
 cp -a "$SOURCE"/. "$TARGET"/
 
-if [[ ! -f "$TARGET/tailwindlua.toc" ]]; then
-  echo "Publish failed: missing $TARGET/tailwindlua.toc" >&2
+if [[ ! -f "$TARGET/tailwind-lua.toc" ]]; then
+  echo "Publish failed: missing $TARGET/tailwind-lua.toc" >&2
   exit 1
 fi
 
-set_published_toc_version "$TARGET/tailwindlua.toc" "$VERSION"
+set_published_toc_version "$TARGET/tailwind-lua.toc" "$VERSION"
 
 echo "==> Done. Reload the Forever client (/reload) or restart to load changes."

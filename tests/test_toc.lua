@@ -5,9 +5,9 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local base = dir .. "/../tailwindlua/"
+local base = dir .. "/../tailwind-lua/"
 local files = {}
-for line in io.lines(base .. "tailwindlua.toc") do
+for line in io.lines(base .. "tailwind-lua.toc") do
   line = line:gsub("\r", "")
   if line ~= "" and not line:match("^##") and not line:match("^#") then
     files[#files + 1] = line
