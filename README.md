@@ -72,6 +72,7 @@ The full coverage list is in [`docs/TAILWIND.md`](docs/TAILWIND.md).
 | [`docs/TAILWIND.md`](docs/TAILWIND.md) | Coverage compared with Tailwind CSS, differences, planned features |
 | [`docs/CLASSES.md`](docs/CLASSES.md) | Supported utility classes and variants |
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Terms |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | How to release (dry-run, tag, GitHub Release, CurseForge webhook) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changes |
 
 The `docs/` folder is also a Jekyll site (just-the-docs theme) for GitHub Pages. Preview it locally with `cd docs && bundle install && bundle exec jekyll serve`.

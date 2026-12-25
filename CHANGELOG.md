@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Renamed to Blazon** (was TailwindLUA) to avoid the Tailwind trademark. The addon folder and TOC are now `blazon` (was `tailwind-lua`), the Lua global is `Blazon` (was `TailwindLUA`), the short alias is `BZ` (was `TW`), the per-frame table is `frame.bz` (was `frame.tw`) and the demo command is `/bzdemo` (was `/twdemo`).
 
 ### Added
+- `docs/RELEASE.md` and `docs/CURSEFORGE.md` (CurseForge project page text), and the CurseForge project ID in the TOC.
 - Release scripts: `scripts/release.sh` and `release.ps1` (tests, changelog from `[Unreleased]`, annotated tag, GitHub Release; CurseForge packages from the tag via webhook) with the vendored BigWigs packager. `--dry-run` builds the zip only.
 - Documentation site: the `docs/` folder is a Jekyll site (just-the-docs theme, MIT) with a home page, getting started, classes, Tailwind coverage, glossary and research pages.
 - The `/bzdemo` window (with `Config.DEMO = true`) is now a kitchen sink with six pages: colours, buttons and states, layout, text, position and layers, contrast. `/bzdemo <page>` opens a page.
