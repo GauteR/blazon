@@ -245,11 +245,11 @@ pages[2] = { name = "Buttons", build = function(page)
   end)
 
   head(page, 12, 340, "Rounded corners")
-  for i, r in ipairs({ "rounded", "rounded-lg", "rounded-xl", "rounded-full" }) do
+  for i, r in ipairs({ "rounded", "rounded-lg" }) do
     put(page, 12 + (i - 1) * 100, 356, "w-[90px] h-[44px] bg-blue-600 " .. r)
     put(page, 12 + (i - 1) * 100, 408, "w-[90px] h-[44px] bg-slate-800 border-2 border-amber-400 hover:bg-slate-700 " .. r)
   end
-  cap(page, 12, 458, "rounded   rounded-lg   rounded-xl   rounded-full (12px at most)")
+  cap(page, 12, 458, "rounded (4px)   rounded-lg (8px, the largest; xl and full also draw 8px)")
 end }
 
 pages[3] = { name = "Layout", build = function(page)

@@ -21,7 +21,9 @@ end
 -- radius clamp: cap 12, at most half the short side, never negative
 t.assert_eq(R.Radius(4, 100, 50), 4, "small radius is kept")
 t.assert_eq(R.Radius(8, 100, 50), 8, "rounded-lg is kept")
-t.assert_eq(R.Radius(9999, 200, 100), 12, "rounded-full is capped at 12")
+t.assert_eq(R.Radius(9999, 200, 100), 8, "rounded-full is capped at 8")
+t.assert_eq(R.Radius(12, 200, 100), 8, "rounded-xl is capped at 8")
+t.assert_eq(R.Radius(6, 200, 100), 6, "rounded-md is below the cap")
 t.assert_eq(R.Radius(9999, 20, 10), 5, "rounded-full on a 20x10 frame is half the short side")
 t.assert_eq(R.Radius(8, 6, 40), 3, "radius is limited by the short side")
 t.assert_eq(R.Radius(0, 100, 50), 0, "no radius")

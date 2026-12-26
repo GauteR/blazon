@@ -8,7 +8,7 @@ local BZ = Blazon
 BZ.Round = BZ.Round or {}
 local R = BZ.Round
 
-R.MAX_RADIUS = 12
+R.MAX_RADIUS = 8 -- rounded-lg; larger steps look too coarse without anti-aliasing
 
 --- Effective radius in whole pixels: capped at MAX_RADIUS and at half the short side of the frame.
 function R.Radius(radius, w, h)
