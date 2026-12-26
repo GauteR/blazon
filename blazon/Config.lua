@@ -2,7 +2,7 @@ Blazon = Blazon or {}
 
 Blazon.Config = {
   ADDON_NAME = "Blazon",
-  VERSION = "0.2.0",
+  VERSION = "0.3.0",
   DEMO = false, -- true = register /bzdemo, a window showing the library (development aid)
   STRICT = false, -- true = report unknown class names in chat (development aid)
 }
