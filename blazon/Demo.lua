@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, text, position, contrast)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -304,7 +304,7 @@ pages[3] = { name = "Layout", build = function(page)
   cap(page, COL2, 532, "flex flex-col space-y-2 p-1")
 end }
 
-pages[4] = { name = "Text", build = function(page)
+pages[5] = { name = "Text", build = function(page)
   head(page, 12, 8, "Sizes")
   local sizes = put(page, 12, 22, "flex gap-3 items-end")
   for _, s in ipairs({ "xs", "sm", "base", "lg", "xl", "2xl", "3xl" }) do
@@ -349,7 +349,7 @@ pages[4] = { name = "Text", build = function(page)
 
 end }
 
-pages[5] = { name = "Position", build = function(page)
+pages[6] = { name = "Position", build = function(page)
   head(page, 12, 8, "absolute, inset and m-auto")
   local stage = put(page, 12, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
   BZ.Box(stage, "absolute top-1 left-1 w-8 h-8 bg-red-500")
@@ -400,7 +400,7 @@ pages[5] = { name = "Position", build = function(page)
   cap(page, COL2, 422, "absolute inset-0 m-2")
 end }
 
-pages[6] = { name = "Contrast", build = function(page)
+pages[7] = { name = "Contrast", build = function(page)
   head(page, 12, 8, "WCAG AA: 4.5:1, or 3:1 from 24px (STRICT mode warns in chat)")
   local samples = {
     "bg-white text-black",
@@ -444,6 +444,35 @@ function Demo.Select(index)
   Demo.current = index
   return true
 end
+
+pages[4] = { name = "Flex", build = function(page)
+  head(page, 12, 8, "flex-1: fills what the others leave")
+  local fill = put(page, 12, 24, "flex gap-2 w-[420px] p-1 bg-slate-800 border border-slate-600")
+  fill:Add(BZ.Box(fill, "w-8 h-5 bg-violet-500"))
+  fill:Add(BZ.Box(fill, "flex-1 h-5 bg-green-500"))
+  fill:Add(BZ.Box(fill, "w-8 h-5 bg-violet-500"))
+  cap(page, 12, 58, "flex gap-2 w-[420px] p-1: w-8, flex-1, w-8")
+
+  head(page, 12, 80, "grow: shares the free space by factor")
+  local factors = put(page, 12, 96, "flex gap-2 w-[420px] p-1 bg-slate-800 border border-slate-600")
+  factors:Add(BZ.Box(factors, "w-8 h-5 grow bg-green-500"))
+  factors:Add(BZ.Box(factors, "w-8 h-5 grow-2 bg-amber-500"))
+  factors:Add(BZ.Box(factors, "w-8 h-5 bg-violet-500"))
+  cap(page, 12, 130, "grow (1), grow-2 (twice the share), none")
+
+  head(page, 12, 152, "shrink: gives up space when there is too little")
+  local squeeze = put(page, 12, 168, "flex gap-2 w-[200px] p-1 bg-slate-800 border border-slate-600")
+  squeeze:Add(BZ.Box(squeeze, "w-16 h-5 shrink bg-green-500"))
+  squeeze:Add(BZ.Box(squeeze, "w-16 h-5 shrink bg-amber-500"))
+  squeeze:Add(BZ.Box(squeeze, "w-16 h-5 shrink-0 bg-violet-500"))
+  cap(page, 12, 202, "three w-16 boxes in w-[200px]: the last one has shrink-0")
+
+  head(page, 12, 224, "flex-1 text keeps its natural width as a minimum")
+  local text = put(page, 12, 240, "flex gap-2 w-[420px] p-1 bg-slate-800 border border-slate-600 items-center")
+  text:Add(BZ.Text(text, "flex-1 text-white", "Fills the row"))
+  text:Add(BZ.Button(text, "w-16 h-6 bg-slate-700 text-white", { text = "OK" }))
+  cap(page, 12, 274, "text-white flex-1 next to a w-16 button")
+end }
 
 local function build()
   local win = BZ.Window({ name = "BlazonDemoFrame", title = "Blazon demo", width = WIDTH, height = HEIGHT })

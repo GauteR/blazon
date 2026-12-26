@@ -249,6 +249,53 @@ hflow:Add(gone)
 t.assert_eq(hflow.width, 32, "a hidden child takes no space")
 t.assert_eq(gone:IsShown(), false, "and is hidden")
 
+-- flex-1 / grow / shrink on children of a flex container
+local grow = BZ.Box(UIParent, "flex w-32 gap-2")
+local gText = grow:CreateFontString()
+gText.stringWidth, gText.stringHeight = 30, 10
+local gFill = BZ.Box(grow, "flex-1 h-4")
+grow:Add(gText)
+grow:Add(gFill)
+t.assert_eq(gFill.width, 90, "flex-1 takes what the fixed child and the gap leave (128 - 30 - 8)")
+t.assert_eq(pt(gFill), "TOPLEFT:38,0", "and sits after the text and the gap")
+grow:SetClasses("flex w-16 gap-2")
+t.assert_eq(gFill.width, 26, "a smaller container shrinks it again: the size it was given is not read back as its content")
+grow:SetClasses("flex w-32 gap-2")
+t.assert_eq(gFill.width, 90, "and a larger one grows it again")
+
+-- a child with no width class is never squeezed below its content
+local floorRow = BZ.Box(UIParent, "flex w-8")
+local fText = BZ.Text(floorRow, "flex-1", "abcdef")
+fText.stringWidth, fText.stringHeight = 50, 10
+floorRow:Add(fText)
+t.assert_eq(fText.width, nil, "flex-1 text keeps its string width when the container is too small")
+
+-- a child with a width class may shrink
+local shrinkRow = BZ.Box(UIParent, "flex w-5")
+local sk1 = BZ.Box(shrinkRow, "w-8 h-4 shrink")
+local sk2 = BZ.Box(shrinkRow, "w-8 h-4 shrink")
+shrinkRow:Add(sk1)
+shrinkRow:Add(sk2)
+t.assert_eq(string.format("%g,%g", sk1.width, sk2.width), "10,10", "two w-8 children with shrink share a w-5 container")
+
+-- the client keeps sizes as single-precision floats: GetWidth is not exactly what SetWidth got
+local fl = BZ.Box(UIParent, "flex w-[420px] gap-2")
+local fl1 = BZ.Box(fl, "w-8 h-5")
+local fl2 = BZ.Box(fl, "flex-1 h-5")
+local fl3 = BZ.Box(fl, "w-8 h-5")
+for _, c in ipairs({ fl1, fl2, fl3 }) do
+  local setWidth = c.SetWidth
+  c.SetWidth = function(self, w) setWidth(self, w + 0.00003) end -- stored slightly off
+end
+fl:Add(fl1)
+fl:Add(fl2)
+fl:Add(fl3)
+t.assert_eq(math.floor(fl2.width + 0.5), 340, "flex-1 leaves room for the siblings added after it (420 - 64 - 16)")
+fl:Relayout()
+t.assert_eq(math.floor(fl2.width + 0.5), 340, "and again after a relayout")
+fl:SetClasses("flex w-[220px] gap-2")
+t.assert_eq(math.floor(fl2.width + 0.5), 140, "a smaller container shrinks it: the stored size is not its content size")
+
 ---------------------------------------------------------------------------
 -- Contrast warnings (Config.STRICT only)
 ---------------------------------------------------------------------------
