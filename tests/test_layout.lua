@@ -277,4 +277,16 @@ t.assert_eq(pos(compute("flex flex-wrap w-25", { A })), "0,0,10,20", "one item")
 t.assert_eq(pos(compute("flex flex-wrap w-[60px]", { G(A, nil, { 10, 0 }), B, C })), "0,0,30,20 30,0,30,40 0,40,50,10", "flex-1 fills the rest of its own line")
 t.assert_eq(pos(compute("flex flex-wrap w-[60px]", { G(A, nil, { 10, 0 }), G(B, "flex-1", { 30, 0 }), G(C, "flex-1", { 50, 0 }) })), "0,0,30,20 30,0,30,40 0,40,60,10", "floors decide where lines break (10 + 30, then 50), and each line then fills its width")
 
+-- min/max sizes on the container clamp its fitted or explicit size
+r = compute("flex min-w-[100px]", { A, B })
+t.assert_eq(size(r), "100x40", "min-w grows a fitted container")
+r = compute("flex max-w-[30px] gap-2", { A, B })
+t.assert_eq(size(r), "30x40", "max-w shrinks a fitted container")
+r = compute("flex w-[50px] min-w-[80px] max-h-[10px]", { A, B })
+t.assert_eq(size(r), "80x10", "min/max also clamp an explicit size")
+r = compute("flex flex-col min-h-[200px]", { A, B })
+t.assert_eq(r.height, 200, "min-h on a column")
+r = compute("flex w-[50px] min-w-[80px] max-w-[60px]", { A })
+t.assert_eq(r.width, 80, "min wins over max in the layout too")
+
 t.finish()
