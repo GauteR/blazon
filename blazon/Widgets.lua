@@ -19,8 +19,9 @@ local function measure(child)
   local w, h = child:GetWidth(), child:GetHeight()
   local given = assigned[child]
   if given then
-    if given.w and w == given.w then w = given.natW end
-    if given.h and h == given.h then h = given.natH end
+    -- the client stores single-precision floats, so GetWidth is not exactly what SetWidth got
+    if given.w and w and math.abs(w - given.w) < 0.01 then w = given.natW end
+    if given.h and h and math.abs(h - given.h) < 0.01 then h = given.natH end
   end
   if (not w or w == 0) and child.GetStringWidth then w = child:GetStringWidth() end
   if (not h or h == 0) and child.GetStringHeight then h = child:GetStringHeight() end

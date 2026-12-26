@@ -278,6 +278,24 @@ shrinkRow:Add(sk1)
 shrinkRow:Add(sk2)
 t.assert_eq(string.format("%g,%g", sk1.width, sk2.width), "10,10", "two w-8 children with shrink share a w-5 container")
 
+-- the client keeps sizes as single-precision floats: GetWidth is not exactly what SetWidth got
+local fl = BZ.Box(UIParent, "flex w-[420px] gap-2")
+local fl1 = BZ.Box(fl, "w-8 h-5")
+local fl2 = BZ.Box(fl, "flex-1 h-5")
+local fl3 = BZ.Box(fl, "w-8 h-5")
+for _, c in ipairs({ fl1, fl2, fl3 }) do
+  local setWidth = c.SetWidth
+  c.SetWidth = function(self, w) setWidth(self, w + 0.00003) end -- stored slightly off
+end
+fl:Add(fl1)
+fl:Add(fl2)
+fl:Add(fl3)
+t.assert_eq(math.floor(fl2.width + 0.5), 356, "flex-1 leaves room for the siblings added after it (420 - 64 - 16)")
+fl:Relayout()
+t.assert_eq(math.floor(fl2.width + 0.5), 356, "and again after a relayout")
+fl:SetClasses("flex w-[220px] gap-2")
+t.assert_eq(math.floor(fl2.width + 0.5), 156, "a smaller container shrinks it: the stored size is not its content size")
+
 ---------------------------------------------------------------------------
 -- Contrast warnings (Config.STRICT only)
 ---------------------------------------------------------------------------
