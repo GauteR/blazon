@@ -290,11 +290,11 @@ end
 fl:Add(fl1)
 fl:Add(fl2)
 fl:Add(fl3)
-t.assert_eq(math.floor(fl2.width + 0.5), 356, "flex-1 leaves room for the siblings added after it (420 - 64 - 16)")
+t.assert_eq(math.floor(fl2.width + 0.5), 340, "flex-1 leaves room for the siblings added after it (420 - 64 - 16)")
 fl:Relayout()
-t.assert_eq(math.floor(fl2.width + 0.5), 356, "and again after a relayout")
+t.assert_eq(math.floor(fl2.width + 0.5), 340, "and again after a relayout")
 fl:SetClasses("flex w-[220px] gap-2")
-t.assert_eq(math.floor(fl2.width + 0.5), 156, "a smaller container shrinks it: the stored size is not its content size")
+t.assert_eq(math.floor(fl2.width + 0.5), 140, "a smaller container shrinks it: the stored size is not its content size")
 
 ---------------------------------------------------------------------------
 -- Contrast warnings (Config.STRICT only)
