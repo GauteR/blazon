@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, text, position, contrast, flex)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -304,7 +304,7 @@ pages[3] = { name = "Layout", build = function(page)
   cap(page, COL2, 532, "flex flex-col space-y-2 p-1")
 end }
 
-pages[4] = { name = "Text", build = function(page)
+pages[5] = { name = "Text", build = function(page)
   head(page, 12, 8, "Sizes")
   local sizes = put(page, 12, 22, "flex gap-3 items-end")
   for _, s in ipairs({ "xs", "sm", "base", "lg", "xl", "2xl", "3xl" }) do
@@ -349,7 +349,7 @@ pages[4] = { name = "Text", build = function(page)
 
 end }
 
-pages[5] = { name = "Position", build = function(page)
+pages[6] = { name = "Position", build = function(page)
   head(page, 12, 8, "absolute, inset and m-auto")
   local stage = put(page, 12, 24, "w-[260px] h-[170px] bg-slate-800 border border-slate-600")
   BZ.Box(stage, "absolute top-1 left-1 w-8 h-8 bg-red-500")
@@ -400,7 +400,7 @@ pages[5] = { name = "Position", build = function(page)
   cap(page, COL2, 422, "absolute inset-0 m-2")
 end }
 
-pages[6] = { name = "Contrast", build = function(page)
+pages[7] = { name = "Contrast", build = function(page)
   head(page, 12, 8, "WCAG AA: 4.5:1, or 3:1 from 24px (STRICT mode warns in chat)")
   local samples = {
     "bg-white text-black",
@@ -445,7 +445,7 @@ function Demo.Select(index)
   return true
 end
 
-pages[7] = { name = "Flex", build = function(page)
+pages[4] = { name = "Flex", build = function(page)
   head(page, 12, 8, "flex-1: fills what the others leave")
   local fill = put(page, 12, 24, "flex gap-2 w-[420px] p-1 bg-slate-800 border border-slate-600")
   fill:Add(BZ.Box(fill, "w-8 h-5 bg-violet-500"))
