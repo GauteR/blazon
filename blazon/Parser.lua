@@ -473,7 +473,9 @@ local function applyUtility(style, cls)
   -- grow, grow-0, grow-2 / shrink, shrink-0: a plain non-negative number
   local gs, gn = cls:match("^(%a+)%-?(%d*%.?%d*)$")
   if (gs == "grow" or gs == "shrink") and (cls == gs or gn ~= "") then
-    style[gs] = cls == gs and 1 or tonumber(gn)
+    local factor = cls == gs and 1 or tonumber(gn)
+    if factor == nil then return false end
+    style[gs] = factor
     return true
   end
 
