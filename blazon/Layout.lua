@@ -9,7 +9,8 @@
 --   grow / shrink / basis (from flex-1, grow, shrink ...) share free space or take overflow on the main axis, but only
 --   when the container has an explicit main size. minW / minH are the smallest size such a child may get.
 -- Positions are offsets from the container's top-left corner, y growing downwards.
--- Without an explicit width or height the container fits its content plus padding.
+-- Without an explicit width or height the container fits its content plus padding. minWidth, maxWidth,
+-- minHeight and maxHeight (pixels) clamp the container either way; min wins over max.
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -46,6 +47,18 @@ local function withSpace(style, sizes)
     }
   end
   return out
+end
+
+local function clamp(value, lo, hi)
+  if hi and value > hi then value = hi end
+  if lo and value < lo then value = lo end
+  return value
+end
+
+-- minWidth / maxWidth / minHeight / maxHeight as main-axis and cross-axis limits.
+local function axisLimits(style, row)
+  if row then return style.minWidth, style.maxWidth, style.minHeight, style.maxHeight end
+  return style.minHeight, style.maxHeight, style.minWidth, style.maxWidth
 end
 
 -- gap-x is the space between items in a row (columns in a column), gap-y the other one; both fall
@@ -122,8 +135,10 @@ local function computeWrapped(style, sizes, row)
   local gapMain, gapCross = mainGap(style, row), crossGap(style, row)
   local padMain = row and (pad.left + pad.right) or (pad.top + pad.bottom)
   local padCross = row and (pad.top + pad.bottom) or (pad.left + pad.right)
+  local minMain, maxMain, minCross, maxCross = axisLimits(style, row)
   local containerMain = style.height
   if row then containerMain = style.width end
+  containerMain = clamp(containerMain, minMain, maxMain)
   local innerMain = containerMain - padMain
 
   -- a child counts with its basis, but not less than its floor, when deciding where a line ends
@@ -166,7 +181,7 @@ local function computeWrapped(style, sizes, row)
   -- not `row and style.height or style.width`: a nil height would fall through to the width
   local explicitCross = style.width
   if row then explicitCross = style.height end
-  local containerCross = explicitCross or (cursor + padCross)
+  local containerCross = clamp(explicitCross or (cursor + padCross), minCross, maxCross)
   if row then return { items = items, width = containerMain, height = containerCross } end
   return { items = items, width = containerCross, height = containerMain }
 end
@@ -213,6 +228,9 @@ function L.Compute(style, sizes)
   if row then explicitMain, explicitCross = style.width, style.height end
   local containerMain = explicitMain or (mainTotal + padMain)
   local containerCross = explicitCross or (crossMax + padCross)
+  local minMain, maxMain, minCross, maxCross = axisLimits(style, row)
+  containerMain = clamp(containerMain, minMain, maxMain)
+  containerCross = clamp(containerCross, minCross, maxCross)
   local innerMain = containerMain - padMain
   local innerCross = containerCross - padCross
 

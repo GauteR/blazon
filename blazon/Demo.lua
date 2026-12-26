@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -59,7 +59,7 @@ end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
-local TAB = "w-[80px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+local TAB = "w-[76px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
   .. "hover:bg-slate-700 active:bg-slate-500"
 local CHIP = "w-8 h-5 bg-blue-500"
 
@@ -489,6 +489,46 @@ pages[4] = { name = "Flex", build = function(page)
     nowrap:Add(tag(nowrap, name))
   end
   cap(page, COL2, 346, "gap-x-2 without wrap (hover: gap-x-4)")
+end }
+
+pages[8] = { name = "Sizes", build = function(page)
+  local W_MIN, W_MAX, W_STEP = 100, 640, 60
+  local H_MIN, H_MAX, H_STEP = 40, 200, 40
+  local w, h = 300, 80
+  local box = "absolute left-[12px] top-[%dpx] w-[%dpx] h-[%dpx] bg-slate-800 border border-slate-600"
+
+  head(page, 12, 8, "Percentage sizes follow the parent: resize the boxes")
+  local row = put(page, 12, 24, "flex gap-2")
+  local stage = BZ.Box(page, string.format(box, 64, w, h))
+  BZ.Box(stage, "absolute left-0 top-0 w-1/2 h-full bg-green-500")
+  BZ.Box(stage, "absolute right-0 bottom-0 w-1/4 h-1/2 bg-amber-500")
+  local stageCap = cap(page, 12, 272, "")
+
+  head(page, 12, 300, "min-w and max-w clamp a percentage (same width as above)")
+  local clamp = BZ.Box(page, string.format(box, 316, w, 44))
+  BZ.Box(clamp, "absolute left-0 top-0 w-full h-3 max-w-[100px] bg-violet-500")
+  BZ.Box(clamp, "absolute left-0 bottom-0 w-1/4 min-w-[150px] h-3 bg-blue-500")
+  cap(page, 12, 368, "violet: w-full max-w-[100px]   blue: w-1/4 min-w-[150px]")
+
+  local function apply()
+    stage:SetClasses(string.format(box, 64, w, h))
+    clamp:SetClasses(string.format(box, 316, w, 44))
+    stageCap:SetText(string.format("w-[%dpx] h-[%dpx]   green: w-1/2 h-full   amber: w-1/4 h-1/2", w, h))
+  end
+  local function resizer(text, change)
+    local b = button(row, text)
+    b:SetScript("OnClick", function()
+      change()
+      apply()
+    end)
+    row:Add(b)
+  end
+  resizer("Narrower", function() w = math.max(W_MIN, w - W_STEP) end)
+  resizer("Wider", function() w = math.min(W_MAX, w + W_STEP) end)
+  resizer("Shorter", function() h = math.max(H_MIN, h - H_STEP) end)
+  resizer("Taller", function() h = math.min(H_MAX, h + H_STEP) end)
+  apply()
+  Demo.sizes = { stage = stage, clamp = clamp, row = row } -- for tests
 end }
 
 local function build()
