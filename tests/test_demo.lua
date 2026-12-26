@@ -39,7 +39,7 @@ for i = 1, 20 do
   local ok = Demo.Select(i)
   if ok then pagesCount = pagesCount + 1 end
 end
-t.assert_eq(pagesCount, 7, "seven pages")
+t.assert_eq(pagesCount, 8, "eight pages")
 t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
 t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
 t.assert_eq(Demo.current, 5, "text is page 5")
@@ -49,6 +49,33 @@ t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
 SlashCmdList.BZDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.BZDEMO("")
+
+-- Sizes page: the buttons resize the boxes, and the percentage children follow the parent
+t.assert_eq(Demo.Select("sizes"), true, "the Sizes page can be selected by name")
+local sz = Demo.sizes
+local function widthOf(f) return f.width end
+t.assert_eq(widthOf(sz.stage), 300, "the stage starts at 300 wide")
+local function clickButton(text)
+  for _, b in ipairs(env.frames) do
+    if b.parent == sz.row and b.GetText and b:GetText() == text then b:Fire("OnClick") return end
+  end
+  error("no button " .. text)
+end
+clickButton("Wider")
+t.assert_eq(widthOf(sz.stage), 360, "Wider adds 60")
+t.assert_eq(widthOf(sz.clamp), 360, "the clamp sample is as wide as the stage")
+clickButton("Narrower")
+clickButton("Narrower")
+clickButton("Narrower")
+clickButton("Narrower")
+clickButton("Narrower")
+t.assert_eq(widthOf(sz.stage), 100, "Narrower stops at 100")
+local half
+for _, f in ipairs(env.frames) do
+  if f.parent == sz.stage and f.bz and f.bz.classes and f.bz.classes:find("w%-1/2", 1) then half = f end
+end
+sz.stage:Fire("OnSizeChanged", 100, 80)
+t.assert_eq(half and half.width, 50, "w-1/2 child is half of the resized stage")
 
 -- Every sample on every page stays inside the page. Pages clip their children (overflow-hidden),
 -- so a sample that is too big or too low would be cut off in the client without any error.
