@@ -472,6 +472,23 @@ pages[4] = { name = "Flex", build = function(page)
   text:Add(BZ.Text(text, "flex-1 text-white", "Fills the row"))
   text:Add(BZ.Button(text, "w-16 h-6 bg-slate-700 text-white", { text = "OK" }))
   cap(page, 12, 274, "text-white flex-1 next to a w-16 button")
+  -- a small box that fits its text (Text itself has no background)
+  local function tag(parent, name)
+    local box = BZ.Box(parent, "flex px-2 py-1 bg-slate-600")
+    box:Add(BZ.Text(box, "text-xs text-white", name))
+    return box
+  end
+  head(page, 12, 296, "flex-wrap with gap-x-2 gap-y-1 (w-[300px])")
+  local tags = put(page, 12, 312, "flex flex-wrap gap-x-2 gap-y-1 w-[300px] p-1 bg-slate-800 border border-slate-600")
+  for _, name in ipairs({ "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta" }) do
+    tags:Add(tag(tags, name))
+  end
+  cap(page, 12, 380, "the tags wrap onto a new line when the row is full")
+  local nowrap = put(page, COL2, 312, "flex gap-x-2 w-[300px] p-1 bg-slate-800 border border-slate-600 hover:gap-x-4")
+  for _, name in ipairs({ "alpha", "beta", "gamma" }) do
+    nowrap:Add(tag(nowrap, name))
+  end
+  cap(page, COL2, 346, "gap-x-2 without wrap (hover: gap-x-4)")
 end }
 
 local function build()

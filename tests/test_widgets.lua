@@ -296,6 +296,19 @@ t.assert_eq(math.floor(fl2.width + 0.5), 340, "and again after a relayout")
 fl:SetClasses("flex w-[220px] gap-2")
 t.assert_eq(math.floor(fl2.width + 0.5), 140, "a smaller container shrinks it: the stored size is not its content size")
 
+-- flex-wrap on a Box: lines break at the container width, and SetClasses re-wraps
+local wrap = BZ.Box(UIParent, "flex flex-wrap w-10 gap-1")
+local w1, w2, w3 = BZ.Box(wrap, "w-4 h-4"), BZ.Box(wrap, "w-4 h-4"), BZ.Box(wrap, "w-4 h-4")
+wrap:Add(w1)
+wrap:Add(w2)
+wrap:Add(w3)
+t.assert_eq(pt(w2), "TOPLEFT:20,0", "the second child fits next to the first (16 + 4 + 16 of 40)")
+t.assert_eq(pt(w3), "TOPLEFT:0,-20", "the third wraps onto a new line, 4px gap-y below")
+t.assert_eq(wrap.width .. "x" .. wrap.height, "40x36", "the box keeps its width and fits the two lines")
+wrap:SetClasses("flex flex-wrap w-20 gap-1")
+t.assert_eq(pt(w3), "TOPLEFT:40,0", "a wider box (80) puts all three on one line")
+t.assert_eq(wrap.width .. "x" .. wrap.height, "80x16", "and the height follows")
+
 ---------------------------------------------------------------------------
 -- Contrast warnings (Config.STRICT only)
 ---------------------------------------------------------------------------
