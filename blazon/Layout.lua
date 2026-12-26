@@ -48,11 +48,6 @@ local function withSpace(style, sizes)
   return out
 end
 
--- Flex grow / shrink on the main axis (like CSS flex-grow, flex-shrink and flex-basis).
--- base: starting main sizes, floor: the smallest size each may get, grow / shrink: factors.
--- avail: the main space for the sizes alone (margins and gaps are already taken out).
--- Free space is shared by grow; overflow is taken by shrink x base. A child that would end up
--- below its floor is fixed at the floor and the rest share what is left.
 -- gap-x is the space between items in a row (columns in a column), gap-y the other one; both fall
 -- back to gap.
 local function mainGap(style, row)
@@ -66,6 +61,11 @@ local function crossGap(style, row)
   return g or style.gap or 0
 end
 
+-- Flex grow / shrink on the main axis (like CSS flex-grow, flex-shrink and flex-basis).
+-- base: starting main sizes, floor: the smallest size each may get, grow / shrink: factors.
+-- avail: the main space for the sizes alone (margins and gaps are already taken out).
+-- Free space is shared by grow; overflow is taken by shrink x base. A child that would end up
+-- below its floor is fixed at the floor and the rest share what is left.
 local function flexSizes(base, floor, grow, shrink, avail)
   local n = #base
   local sizes, used = {}, 0
