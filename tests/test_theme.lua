@@ -70,4 +70,55 @@ do
   t.assert_color(T.Color("brand"), { 0, 0, 1, 1 }, "the last Extend wins")
 end
 
+-- nested colours flatten like Tailwind: DEFAULT, named and numbered shades
+do
+  local _, Theme, T, P = fresh()
+  Theme.Extend({ colors = {
+    brand = { DEFAULT = "#ff0000", light = "#00ff00", ["500"] = "#0000ff", deep = { dark = "#010203" } },
+    slate = { ["800"] = "#123456" },
+  } })
+  t.assert_color(T.Color("brand"), { 1, 0, 0, 1 }, "DEFAULT gives the bare name")
+  t.assert_color(T.Color("brand-light"), { 0, 1, 0, 1 }, "named shade")
+  t.assert_color(T.Color("brand-500"), { 0, 0, 1, 1 }, "numbered shade")
+  t.assert_color(T.Color("brand-deep-dark"), { 1 / 255, 2 / 255, 3 / 255, 1 }, "deeper nesting joins with dashes")
+  t.assert_color(T.Color("slate-800"), { 0x12 / 255, 0x34 / 255, 0x56 / 255, 1 }, "a partial family override changes one shade")
+  t.assert_color(T.Color("slate-700"), { 0x33 / 255, 0x41 / 255, 0x55 / 255, 1 }, "and keeps the others")
+  t.assert_eq(#P.Parse("bg-brand-light/50").unknown, 0, "nested names work in classes")
+end
+
+-- invalid input raises an error naming the key, and applies nothing
+do
+  local _, Theme, T = fresh()
+  local bad, msg = fails(function()
+    Theme.Extend({ colors = { good = "#ff0000", broken = "#12" } })
+  end)
+  t.assert_eq(bad, true, "an invalid colour value raises an error")
+  t.assert_eq(msg:find("broken", 1, true) ~= nil, true, "the error names the key")
+  t.assert_eq(T.Color("good"), nil, "nothing is applied when one entry is invalid")
+
+  for _, name in ipairs({ "", "a/b", "a[b", "a]b", "a:b", "a b", "-a", "a_b" }) do
+    t.assert_eq((fails(function() Theme.Extend({ colors = { [name] = "#ffffff" } }) end)), true,
+      "invalid colour name '" .. name .. "' raises")
+  end
+  t.assert_eq((fails(function() Theme.Extend({ colors = { brand = 5 } }) end)), true, "a non-string colour raises")
+  t.assert_eq((fails(function() Theme.Extend("nope") end)), true, "a non-table spec raises")
+  t.assert_eq((fails(function() Theme.Extend({ colors = "red" }) end)), true, "a non-table colors raises")
+  t.assert_eq((fails(function() Theme.Extend({ colour = {} }) end)), true, "an unknown spec key raises (typo guard)")
+  t.assert_eq((fails(function() Theme.Extend({}) end)), false, "an empty spec is fine")
+end
+
+-- Config.STRICT reports a name that an earlier Extend already defined
+do
+  local BZ, Theme = fresh()
+  local messages = {}
+  DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) messages[#messages + 1] = m end }
+  BZ.Config.STRICT = true
+  Theme.Extend({ colors = { brand = "#ff0000" } })
+  t.assert_eq(#messages, 0, "a first definition is not reported")
+  Theme.Extend({ colors = { brand = "#0000ff" } })
+  t.assert_eq(#messages, 1, "a second definition is reported under STRICT")
+  t.assert_eq(messages[1]:find("brand", 1, true) ~= nil, true, "the report names the colour")
+  DEFAULT_CHAT_FRAME = nil
+end
+
 t.finish()
