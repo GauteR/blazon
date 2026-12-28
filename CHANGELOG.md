@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- WoW colour palette: `class-*`, `item-*`, `power-*` and `coin-*` colours for every colour class, e.g. `bg-class-warrior`, `text-item-epic`
+
+## [0.3.0] - 2026-12-26
+
+### Added
+
 - rounded corners for `rounded-*`: stepped strips of colour textures, no bundled assets, radius capped at 8px (#3)
 
 ## [0.2.0] - 2026-12-25

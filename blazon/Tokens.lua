@@ -53,6 +53,20 @@ local SINGLE = {
   black = "000000",
 }
 
+-- WoW palette: the client's own colours, under Tailwind-style names (bg-class-warrior, text-item-epic).
+-- Class colours are the Classic RAID_CLASS_COLORS; item colours are the ITEM_QUALITY_COLORS.
+local WOW = {
+  ["class-druid"] = "ff7d0a", ["class-hunter"] = "abd473", ["class-mage"] = "69ccf0",
+  ["class-paladin"] = "f58cb1", ["class-priest"] = "ffffff", ["class-rogue"] = "fff569",
+  ["class-shaman"] = "0070de", ["class-warlock"] = "9482c9", ["class-warrior"] = "c79c6e",
+  ["item-poor"] = "9d9d9d", ["item-common"] = "ffffff", ["item-uncommon"] = "1eff00",
+  ["item-rare"] = "0070dd", ["item-epic"] = "a335ee", ["item-legendary"] = "ff8000",
+  ["item-artifact"] = "e6cc80", ["item-heirloom"] = "00ccff",
+  ["power-mana"] = "0000ff", ["power-rage"] = "ff0000", ["power-focus"] = "ff8040",
+  ["power-energy"] = "ffff00",
+  ["coin-gold"] = "ffd100", ["coin-silver"] = "c0c0c0", ["coin-copper"] = "b87333",
+}
+
 local RADIUS = { [""] = 4, none = 0, sm = 2, md = 6, lg = 8, xl = 12, ["2xl"] = 16, full = 9999 }
 
 local FONT_SIZE = {
@@ -80,7 +94,7 @@ function T.Spacing(token)
   return n * 4
 end
 
--- Colour name ("slate-800", "white", "transparent") -> {r, g, b, a} in 0..1, or nil.
+-- Colour name ("slate-800", "class-mage", "item-epic", "white", "transparent") -> {r, g, b, a} in 0..1, or nil.
 -- opacity is a percentage 0..100 (the "/50" suffix in "bg-black/50").
 function T.Color(name, opacity)
   if type(name) ~= "string" then return nil end
@@ -88,6 +102,7 @@ function T.Color(name, opacity)
   if opacity then alpha = opacity / 100 end
   if name == "transparent" then return { 0, 0, 0, 0 } end
   if SINGLE[name] then return fromHex(SINGLE[name], alpha) end
+  if WOW[name] then return fromHex(WOW[name], alpha) end
   local family, shade = name:match("^(%a+)%-(%d+)$")
   local hex = family and PALETTE[family] and PALETTE[family][shade]
   if not hex then return nil end

@@ -35,6 +35,15 @@ t.assert_eq(hex(T.Color("blue-600")), "2563eb", "blue-600 is unchanged")
 t.assert_eq(T.Color("slate-123"), nil, "unknown shade is nil")
 t.assert_eq(T.Color("nope-500"), nil, "unknown colour family is nil")
 
+-- WoW palette
+t.assert_eq(hex(T.Color("class-warrior")), "c79c6e", "class-warrior")
+t.assert_eq(hex(T.Color("class-priest")), "ffffff", "class-priest")
+t.assert_eq(hex(T.Color("item-epic")), "a335ee", "item-epic")
+t.assert_eq(hex(T.Color("item-poor")), "9d9d9d", "item-poor")
+t.assert_color(T.Color("item-rare", 50), { 0, 0x70 / 255, 0xdd / 255, 0.5 }, "item-rare at 50% opacity")
+t.assert_eq(T.Color("class-death-knight"), nil, "no death knight in Forever")
+t.assert_eq(T.Color("item-mythic"), nil, "unknown item quality is nil")
+
 -- radius
 t.assert_eq(T.Radius(""), 4, "rounded default = 4px")
 t.assert_eq(T.Radius("none"), 0, "rounded-none")
