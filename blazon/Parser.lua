@@ -14,7 +14,15 @@ local V = BZ.Values
 BZ.Parser = BZ.Parser or {}
 local P = BZ.Parser
 
-local VARIANTS = { hover = true, disabled = true, active = true }
+-- State variants, lowest priority first. Stacked prefixes ("hover:disabled:") are stored under the
+-- states joined with ":" in this order. Style.Resolve reads the same list.
+P.STATE_ORDER = { "hover", "active", "disabled" }
+local VARIANTS = {}
+local STATE_RANK = {}
+for rank, name in ipairs(P.STATE_ORDER) do
+  VARIANTS[name] = true
+  STATE_RANK[name] = rank
+end
 local JUSTIFY = { start = true, center = true, ["end"] = true, between = true }
 local FLEX_SHORTHAND = {
   ["flex-1"] = { 1, 1, 0 }, ["flex-auto"] = { 1, 1, "auto" },
@@ -63,10 +71,15 @@ function P.SetUnknownHandler(fn)
 end
 
 --- Why a class that is valid Tailwind cannot work on WoW, or nil when it is supported or unknown.
---- A variant prefix ("hover:italic") is ignored.
+--- Variant prefixes ("hover:italic", "hover:disabled:italic") are ignored.
 function P.UnsupportedReason(cls)
   if type(cls) ~= "string" then return nil end
-  local utility = cls:match("^%a+:(.+)$") or cls
+  local utility = cls
+  while true do
+    local rest = utility:match("^%a+:(.+)$")
+    if not rest then break end
+    utility = rest
+  end
   if utility == "italic" then return REASON_ITALIC end
   if utility == "font-mono" then return REASON_MONO end
   if utility:match("^tracking%-") then return REASON_TRACKING end
@@ -553,16 +566,33 @@ local function parse(input)
   if type(input) ~= "string" then return result end
 
   for cls in input:gmatch("%S+") do
-    local variant, utility = cls:match("^(%a+):(.+)$")
+    -- leading "name:" segments are states (hover:disabled:bg-x); the rest is the utility
+    local states, utility, valid = {}, cls, true
+    while true do
+      local prefix, rest = utility:match("^(%a+):(.+)$")
+      if not prefix then break end
+      if VARIANTS[prefix] then
+        states[prefix] = true
+      else
+        valid = false
+      end
+      utility = rest
+    end
     local ok
-    if variant then
-      if VARIANTS[variant] then
-        local target = result.variants[variant]
+    if next(states) ~= nil or not valid or utility ~= cls then
+      if valid then
+        local names = {}
+        for _, name in ipairs(P.STATE_ORDER) do
+          if states[name] then names[#names + 1] = name end
+        end
+        local key = table.concat(names, ":")
+        local target = result.variants[key]
         if not target then
           target = {}
-          result.variants[variant] = target
+          result.variants[key] = target
         end
         ok = applyUtility(target, utility)
+        if not ok and next(target) == nil then result.variants[key] = nil end
       else
         ok = false
       end
@@ -571,7 +601,7 @@ local function parse(input)
     end
 
     if not ok then
-      local reason = (not variant or VARIANTS[variant]) and P.UnsupportedReason(cls) or nil
+      local reason = valid and P.UnsupportedReason(cls) or nil
       if reason then
         result.unsupported[#result.unsupported + 1] = cls
       else

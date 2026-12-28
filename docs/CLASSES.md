@@ -156,7 +156,9 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 `hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.
 
-Not supported yet: stacked variants, responsive prefixes.
+Variants stack: `hover:disabled:bg-slate-500` applies only while the widget is hovered and disabled at once. A stacked class beats the single-state classes it is made of (and any entry with fewer states), whatever order you write the prefixes in.
+
+Not supported yet: responsive prefixes.
 
 ## Contrast check
 

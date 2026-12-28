@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Stacked variants such as `hover:disabled:bg-slate-500`: they apply when every named state is active and beat single-state classes
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
