@@ -32,17 +32,43 @@ local repaint -- defined below; relayout repaints children whose first/last stat
 
 -- Position the children of a flex container, and fit the container to its content when it has no
 -- width/height class.
-local function relayout(frame)
-  local bz = frame.bz
-  local style = bz.style
-  if not style or style.display ~= "flex" then return end
-
-  -- absolute children position themselves and hidden ones take no space: neither is in the flow
+-- Children that take part in the flow: absolute ones position themselves and hidden ones take no
+-- space.
+local function flowChildren(bz)
   local flow = {}
   for _, child in ipairs(bz.children) do
     local cs = child.bz and child.bz.style
     if not (cs and (cs.position == "absolute" or cs.hidden == true)) then flow[#flow + 1] = child end
   end
+  return flow
+end
+
+-- first: / last: follow the position among all the children given to Add, as :first-child and
+-- :last-child do in CSS: a hidden or absolute child still counts, so first:hidden cannot undo
+-- itself. Nobody is first or last when the container is not flex. Only a child that has a
+-- first:/last: class is repainted.
+local function updatePositions(bz, isFlex)
+  local n = #bz.children
+  for i, child in ipairs(bz.children) do
+    local cb = child.bz
+    if cb and cb.state then
+      local isFirst, isLast = isFlex and i == 1, isFlex and i == n
+      if (cb.state.first or false) ~= isFirst or (cb.state.last or false) ~= isLast then
+        cb.state.first, cb.state.last = isFirst, isLast
+        if cb.parsed.structural then repaint(child) end
+      end
+    end
+  end
+end
+
+local function relayout(frame)
+  local bz = frame.bz
+  local style = bz.style
+  local isFlex = style ~= nil and style.display == "flex"
+  updatePositions(bz, isFlex)
+  if not isFlex then return end
+
+  local flow = flowChildren(bz)
 
   -- percentage and min/max sizes in pixels: the container's own against its parent, the children's
   -- against the container's inner size
@@ -54,22 +80,6 @@ local function relayout(frame)
     eff[key] = px[key]
   end
   local innerW, innerH = A.ContentSize(frame)
-
-  -- first: / last: follow the position among the flow children. A child that changes look is
-  -- repainted now, before it is measured.
-  local position = {}
-  for i, child in ipairs(flow) do position[child] = { i == 1, i == #flow } end
-  for _, child in ipairs(bz.children) do
-    local cb = child.bz
-    if cb and cb.state then
-      local p = position[child] or { false, false } -- hidden and absolute children are neither
-      local isFirst, isLast = p[1], p[2]
-      if (cb.state.first or false) ~= isFirst or (cb.state.last or false) ~= isLast then
-        cb.state.first, cb.state.last = isFirst, isLast
-        if next(cb.parsed.variants) ~= nil then repaint(child) end
-      end
-    end
-  end
 
   local sizes, measured = {}, {}
   for i, child in ipairs(flow) do

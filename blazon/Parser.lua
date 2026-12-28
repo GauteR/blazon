@@ -15,8 +15,9 @@ local V = BZ.Values
 BZ.Parser = BZ.Parser or {}
 local P = BZ.Parser
 
--- State variants, lowest priority first. first and last are structural (set by the flex parent). Stacked prefixes ("hover:disabled:") are stored under the
--- states joined with ":" in this order. Style.Resolve reads the same list.
+-- State variants, lowest priority first. first and last are structural: the flex parent sets
+-- them. Stacked prefixes ("hover:disabled:") are stored under the states joined with ":" in this
+-- order. Style.Resolve reads the same list.
 P.STATE_ORDER = { "first", "last", "hover", "focus", "active", "disabled" }
 local VARIANTS = {}
 local STATE_RANK = {}
@@ -587,6 +588,7 @@ local function parse(input)
           if states[name] then names[#names + 1] = name end
         end
         local key = table.concat(names, ":")
+        if states.first or states.last then result.structural = true end
         local target = result.variants[key]
         if not target then
           target = {}
