@@ -28,6 +28,15 @@ local function measure(child)
   return { w or 0, h or 0 }
 end
 
+-- What a group shows its members: its own hover, focus and pressed (or locked) state.
+local function groupStates(s)
+  return {
+    ["group-hover"] = s.hover == true,
+    ["group-focus"] = s.focus == true,
+    ["group-active"] = (s.pressed or s.locked) == true,
+  }
+end
+
 local repaint -- defined below; relayout repaints children whose first/last state changed
 
 -- Position the children of a flex container, and fit the container to its content when it has no
@@ -148,6 +157,8 @@ function repaint(frame)
     last = s.last,
     hover = s.hover,
     ["group-hover"] = s["group-hover"],
+    ["group-focus"] = s["group-focus"],
+    ["group-active"] = s["group-active"],
     focus = s.focus,
     active = s.pressed or s.locked,
     disabled = s.disabled,
@@ -155,18 +166,26 @@ function repaint(frame)
   if A.Frame(frame, bz.style) then relayout(frame) end
   checkContrast(frame)
   if bz.members then
+    local mirrored = groupStates(s)
     for member in pairs(bz.members) do
       local ms = member.bz.state
-      if (ms["group-hover"] or false) ~= (s.hover or false) then
-        ms["group-hover"] = s.hover or false
-        repaint(member)
+      local changed = false
+      for name, value in pairs(mirrored) do
+        if (ms[name] or false) ~= value then
+          ms[name] = value
+          changed = true
+        end
       end
+      if changed then repaint(member) end
     end
   end
 end
 
 -- States that are not driven by this frame's own mouse events.
-local NO_MOUSE = { focus = true, first = true, last = true, ["group-hover"] = true }
+local NO_MOUSE = {
+  focus = true, first = true, last = true,
+  ["group-hover"] = true, ["group-focus"] = true, ["group-active"] = true,
+}
 
 local function hasStateVariants(parsed)
   -- single states and stacks alike, and a group (its hover drives its members)
@@ -249,7 +268,7 @@ local function joinGroup(frame)
   -- leave the previous group first: the classes (or the ancestor) may have changed
   if bz.group and bz.group.bz.members then bz.group.bz.members[frame] = nil end
   bz.group = nil
-  bz.state["group-hover"] = nil
+  for name in pairs(groupStates({})) do bz.state[name] = nil end
   if not bz.parsed.usesGroup then return end
   local p = frame.GetParent and frame:GetParent()
   while p do
@@ -257,7 +276,7 @@ local function joinGroup(frame)
       p.bz.members = p.bz.members or setmetatable({}, { __mode = "k" })
       p.bz.members[frame] = true
       bz.group = p
-      bz.state["group-hover"] = p.bz.state.hover or false
+      for name, value in pairs(groupStates(p.bz.state)) do bz.state[name] = value end
       return
     end
     p = p.GetParent and p:GetParent()

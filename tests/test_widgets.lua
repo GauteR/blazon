@@ -96,6 +96,32 @@ gpar.mouseOver = false
 for _, f in ipairs(env.frames) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 1) end end
 t.assert_eq(r(gkid.backdropColor[1]), 0x1e, "and the group is left once the mouse is outside it")
 
+-- group-focus: and group-active: mirror the group's focus and pressed state
+local gg = BZ.Box(UIParent, "group w-32 h-8")
+local gc = BZ.Box(gg, "w-4 h-4 bg-slate-800 group-focus:bg-slate-700 group-active:bg-slate-600")
+t.assert_eq(gc.mouse, nil, "group-focus/group-active children do not capture the mouse")
+gg:SetFocused(true)
+t.assert_eq(r(gc.backdropColor[1]), 0x33, "child follows the group's focus")
+gg:SetFocused(false)
+t.assert_eq(r(gc.backdropColor[1]), 0x1e, "and its loss")
+gg:Fire("OnEnter")
+gg:Fire("OnMouseDown")
+t.assert_eq(r(gc.backdropColor[1]), 0x47, "child follows the group being pressed")
+gg:Fire("OnMouseUp")
+t.assert_eq(r(gc.backdropColor[1]), 0x1e, "and released")
+gg:Fire("OnLeave")
+local gb = BZ.Button(gg, "w-8 h-4 bg-slate-800", { text = "b" })
+local ga = BZ.Box(gb, "w-4 h-4 bg-slate-800 group-active:bg-slate-600")
+t.assert_eq(ga.mouse, nil, "a group-active child of a button does not capture the mouse")
+-- a stack of group states needs all of them
+local gst = BZ.Box(gg, "w-4 h-4 bg-slate-800 group-hover:group-focus:bg-slate-500")
+gg:SetFocused(true)
+t.assert_eq(r(gst.backdropColor[1]), 0x1e, "a group stack needs every state")
+gg:Fire("OnEnter")
+t.assert_eq(r(gst.backdropColor[1]), 0x64, "and applies once all hold")
+gg:Fire("OnLeave")
+gg:SetFocused(false)
+
 -- dropping group-hover: leaves the group, and a hidden group is not hovered when shown again
 local stale = BZ.Box(grp, "w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
 grp:Fire("OnEnter")

@@ -464,6 +464,9 @@ t.assert_eq(r.variants["group-hover:hover"].padding.top, 8, "group-hover stacks 
 t.assert_eq(r.usesGroup, true, "the parse result says it uses a group")
 t.assert_eq(#r.unknown, 0, "group classes are known")
 t.assert_eq(P.Parse("bg-slate-800").usesGroup, nil, "no group use by default")
-t.assert_eq(P.Parse("group-focus:p-1").unknown[1], "group-focus:p-1", "group-focus is not a state yet")
+t.assert_eq(P.Parse("group-focus:p-1").unknown[1], nil, "group-focus is a state")
+t.assert_eq(P.Parse("group-active:p-1").usesGroup, true, "group-active uses a group")
+t.assert_eq(P.Parse("group-hover:group-focus:p-1").variants["group-hover:group-focus"].padding.top, 4, "group states stack")
+t.assert_eq(P.Parse("group-peek:p-1").unknown[1], "group-peek:p-1", "an unknown group state is unknown")
 
 t.finish()
