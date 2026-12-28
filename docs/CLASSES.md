@@ -154,11 +154,13 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 ## State variants
 
-`hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`, `focus:` while `box:SetFocused(true)` is in effect. Priority: `disabled:` over `active:` over `focus:` over `hover:` over `last:` over `first:`; a variant only overrides the fields it sets.
+`hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`, `focus:` while `box:SetFocused(true)` is in effect. Priority: `disabled:` over `active:` over `focus:` over `hover:` over `group-hover:` over `last:` over `first:`; a variant only overrides the fields it sets.
 
 `focus:` gives a look that is not colour alone (for example `focus:border-2`). Blazon makes plain frames and buttons, which never get keyboard focus themselves, so the code that owns the focus (an edit box, a list row) calls `SetFocused(true/false)`; `IsFocused()` reads it. Pair every `SetFocused(true)` with a `SetFocused(false)`: the state is kept until you clear it. An automatic edit box is tracked in #82.
 
 `first:` and `last:` style the first and the last child of a flex container (the children you gave it with `Add`; as with `:first-child` in CSS a hidden or absolute child still counts, and a lone child is both). They are decided when the container lays out, so adding a child or calling `Relayout()` updates them. They have the lowest priority, below `hover:`. Outside a flex container they never apply.
+
+`group` marks a box, and `group-hover:` on a descendant applies while that box is hovered (the nearest `group` ancestor counts; there are no named groups). The ancestor must already have the `group` class when the child is created or gets its `group-hover:` class. A `group` box enables the mouse; a child that only has `group-hover:` does not. The group stays hovered while the pointer is over a mouse-enabled child such as a button. `group-hover:` ranks just below `hover:`.
 
 Variants stack: `hover:disabled:bg-slate-500` applies only while the widget is hovered and disabled at once. A stacked class beats the single-state classes it is made of, whatever order you write the prefixes in. A stack never beats a single state above its highest one: `hover:active:bg-x` loses to `disabled:bg-y`, and `first:hover:bg-x` loses to `active:bg-y`.
 

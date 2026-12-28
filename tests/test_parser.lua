@@ -456,4 +456,14 @@ r = P.Parse("focus:border-2 active:focus:border-4")
 t.assert_eq(r.variants.focus.borderWidth, 2, "focus:border-2")
 t.assert_eq(r.variants["focus:active"].borderWidth, 4, "active:focus: is keyed focus:active")
 
+-- group / group-hover: the group class marks a box; group-hover: is a state like the others
+r = P.Parse("group bg-slate-800 group-hover:bg-slate-700 group-hover:hover:p-2")
+t.assert_eq(r.base.group, true, "group marks the box")
+t.assert_color(r.variants["group-hover"].bg, { 0x33 / 255, 0x41 / 255, 0x55 / 255, 1 }, "group-hover:bg-slate-700")
+t.assert_eq(r.variants["group-hover:hover"].padding.top, 8, "group-hover stacks with hover")
+t.assert_eq(r.usesGroup, true, "the parse result says it uses a group")
+t.assert_eq(#r.unknown, 0, "group classes are known")
+t.assert_eq(P.Parse("bg-slate-800").usesGroup, nil, "no group use by default")
+t.assert_eq(P.Parse("group-focus:p-1").unknown[1], "group-focus:p-1", "group-focus is not a state yet")
+
 t.finish()

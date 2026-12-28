@@ -147,22 +147,55 @@ function repaint(frame)
     first = s.first,
     last = s.last,
     hover = s.hover,
+    ["group-hover"] = s["group-hover"],
     focus = s.focus,
     active = s.pressed or s.locked,
     disabled = s.disabled,
   })
   if A.Frame(frame, bz.style) then relayout(frame) end
   checkContrast(frame)
-end
-
-local function hasStateVariants(parsed)
-  -- single states and stacks alike; focus is set by SetFocused and needs no mouse hooks
-  for key in pairs(parsed.variants) do
-    for name in key:gmatch("[^:]+") do
-      if name ~= "focus" and name ~= "first" and name ~= "last" then return true end
+  if bz.members then
+    for member in pairs(bz.members) do
+      local ms = member.bz.state
+      if (ms["group-hover"] or false) ~= (s.hover or false) then
+        ms["group-hover"] = s.hover or false
+        repaint(member)
+      end
     end
   end
-  return false
+end
+
+-- States that are not driven by this frame's own mouse events.
+local NO_MOUSE = { focus = true, first = true, last = true, ["group-hover"] = true }
+
+local function hasStateVariants(parsed)
+  -- single states and stacks alike, and a group (its hover drives its members)
+  for key in pairs(parsed.variants) do
+    for name in key:gmatch("[^:]+") do
+      if not NO_MOUSE[name] then return true end
+    end
+  end
+  return parsed.base.group == true
+end
+
+-- A mouse-enabled child takes the mouse from its group frame, which then gets OnLeave although the
+-- pointer is still inside it. While that is the case, poll until the pointer really is outside.
+local function watchGroupHover(frame)
+  local bz = frame.bz
+  if bz.poll or not CreateFrame then return end
+  local poll = CreateFrame("Frame")
+  bz.poll = poll
+  local elapsed = 0
+  poll:SetScript("OnUpdate", function(self, dt)
+    elapsed = elapsed + (dt or 0)
+    if elapsed < 0.1 then return end
+    elapsed = 0
+    if frame:IsMouseOver() then return end
+    bz.state.hover = false
+    self:SetScript("OnUpdate", nil)
+    bz.poll = nil
+    repaint(frame)
+  end)
 end
 
 -- HookScript keeps these handlers when callers later SetScript their own OnEnter/OnLeave.
@@ -176,8 +209,12 @@ local function ensureHooks(frame)
     repaint(frame)
   end)
   frame:HookScript("OnLeave", function()
-    bz.state.hover = false
     bz.state.pressed = false
+    if bz.parsed.base.group and frame.IsMouseOver and frame:IsMouseOver() then
+      watchGroupHover(frame) -- the pointer moved onto a child: still inside the group
+    else
+      bz.state.hover = false
+    end
     repaint(frame)
   end)
   frame:HookScript("OnMouseDown", function()
@@ -190,6 +227,23 @@ local function ensureHooks(frame)
     bz.state.pressed = false
     repaint(frame)
   end)
+end
+
+-- Join the nearest ancestor that has the group class, so its hover reaches this frame. The
+-- ancestor must already carry the class when the frame is created or gets its group-hover: class.
+local function joinGroup(frame)
+  local bz = frame.bz
+  if not bz.parsed.usesGroup then return end
+  local p = frame.GetParent and frame:GetParent()
+  while p do
+    if p.bz and p.bz.parsed.base.group then
+      p.bz.members = p.bz.members or setmetatable({}, { __mode = "k" })
+      p.bz.members[frame] = true
+      bz.state["group-hover"] = p.bz.state.hover or false
+      return
+    end
+    p = p.GetParent and p:GetParent()
+  end
 end
 
 local function attach(frame, classes, alwaysHook)
@@ -213,9 +267,11 @@ local function attach(frame, classes, alwaysHook)
     self.bz.parsed = P.Parse(newClasses)
     self.bz.classes = newClasses
     if alwaysHook or hasStateVariants(self.bz.parsed) then ensureHooks(self) end
+    joinGroup(self)
     repaint(self)
   end
   if alwaysHook or hasStateVariants(frame.bz.parsed) then ensureHooks(frame) end
+  joinGroup(frame)
   repaint(frame)
 end
 
