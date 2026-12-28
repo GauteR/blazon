@@ -4,8 +4,9 @@
 --
 -- Variant priority, lowest to highest: hover, active, disabled. A variant only overrides the
 -- fields it sets. A stacked variant ("hover:disabled:") applies only when all its states are
--- active, and beats any entry with fewer states. The result is a fresh table (the cached parse result is never mutated); nested
--- tables such as padding and colours are shared and must be treated as read-only.
+-- active, and beats any entry with fewer states. The result is a fresh table (the cached parse
+-- result is never mutated); nested tables such as padding and colours are shared and must be
+-- treated as read-only.
 Blazon = Blazon or {}
 local BZ = Blazon
 

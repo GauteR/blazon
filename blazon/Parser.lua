@@ -2,7 +2,8 @@
 --
 --   local r = Blazon.Parser.Parse("p-4 bg-slate-800 hover:bg-slate-700")
 --   r.base      style applied always
---   r.variants  { hover = style, disabled = style, active = style }
+--   r.variants  { hover = style, ["hover:disabled"] = style, ... }: keyed by the states a class
+--               needs, joined with ":" in priority order (see P.STATE_ORDER)
 --   r.unknown   class names that were not recognised, in order
 --
 -- Results are cached per class string and shared: do not mutate them.

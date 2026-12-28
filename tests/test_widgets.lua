@@ -28,6 +28,18 @@ t.assert_eq(r(hbox.backdropColor[1]), 0x33, "hover colour on enter")
 hbox:Fire("OnLeave")
 t.assert_eq(r(hbox.backdropColor[1]), 0x1e, "base colour on leave")
 
+-- a class string with only a stacked variant still hooks the mouse
+local sbox = BZ.Box(UIParent, "bg-slate-800 hover:active:bg-slate-500")
+t.assert_eq(sbox.mouse, true, "Box with only a stacked variant enables the mouse")
+sbox:Fire("OnEnter")
+sbox:Fire("OnMouseDown")
+t.assert_eq(r(sbox.backdropColor[1]), 0x64, "stacked variant applies when hovered and pressed")
+sbox:Fire("OnMouseUp")
+t.assert_eq(r(sbox.backdropColor[1]), 0x1e, "stacked variant off once released")
+local lbox = BZ.Box(UIParent, "bg-slate-800")
+lbox:SetClasses("bg-slate-800 hover:active:bg-slate-500")
+t.assert_eq(lbox.mouse, true, "SetClasses with only a stacked variant enables the mouse")
+
 -- SetClasses swaps styles, and hooks are not duplicated
 box = BZ.Box(UIParent, "bg-slate-800")
 box:SetClasses("bg-slate-700 hover:bg-slate-600")
