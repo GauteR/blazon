@@ -122,6 +122,21 @@ t.assert_eq(r(gst.backdropColor[1]), 0x64, "and applies once all hold")
 gg:Fire("OnLeave")
 gg:SetFocused(false)
 
+-- pressing a group and moving onto a child keeps it pressed; removing the group class frees members
+local pg = BZ.Box(UIParent, "group w-32 h-8")
+local pk = BZ.Box(pg, "w-4 h-4 bg-slate-800 group-active:bg-slate-600")
+pg:Show()
+pg:Fire("OnEnter")
+pg:Fire("OnMouseDown")
+pg.mouseOver = true
+pg:Fire("OnLeave")
+t.assert_eq(r(pk.backdropColor[1]), 0x47, "moving onto a child keeps group-active")
+pg.mouseOver = false
+pg:SetClasses("w-32 h-8")
+t.assert_eq(r(pk.backdropColor[1]), 0x1e, "a member goes plain when its group loses the group class")
+pg:Fire("OnEnter")
+t.assert_eq(r(pk.backdropColor[1]), 0x1e, "and is no longer driven by it")
+
 -- dropping group-hover: leaves the group, and a hidden group is not hovered when shown again
 local stale = BZ.Box(grp, "w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
 grp:Fire("OnEnter")

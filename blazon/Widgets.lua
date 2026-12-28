@@ -216,9 +216,10 @@ local function watchGroupHover(frame)
     elapsed = 0
     if frame:IsMouseOver() and frame:IsShown() then return end
     bz.state.hover = false
+    bz.state.pressed = false
     self:SetScript("OnUpdate", nil)
     bz.polling = false
-    repaint(frame)
+    if frame:IsShown() then repaint(frame) end
   end)
 end
 
@@ -233,11 +234,11 @@ local function ensureHooks(frame)
     repaint(frame)
   end)
   frame:HookScript("OnLeave", function()
-    bz.state.pressed = false
     if bz.parsed.base.group and not bz.state.disabled and frame.IsMouseOver and frame:IsMouseOver() then
-      watchGroupHover(frame) -- the pointer moved onto a child: still inside the group
+      watchGroupHover(frame) -- the pointer moved onto a child: still inside the group, still pressed
     else
       bz.state.hover = false
+      bz.state.pressed = false
     end
     repaint(frame)
   end)
@@ -283,6 +284,17 @@ local function joinGroup(frame)
   end
 end
 
+-- A frame stops being a group: its members forget the group states and are repainted.
+local function dropGroup(frame)
+  local members = frame.bz.members
+  frame.bz.members = nil
+  for member in pairs(members or {}) do
+    member.bz.group = nil
+    for name in pairs(groupStates({})) do member.bz.state[name] = nil end
+    repaint(member)
+  end
+end
+
 local function attach(frame, classes, alwaysHook)
   frame.bz = { parsed = P.Parse(classes), classes = classes, state = {}, children = {} }
   -- Flex containers position the children added with Add (they must already be children of this
@@ -301,7 +313,9 @@ local function attach(frame, classes, alwaysHook)
   end
   function frame:IsFocused() return self.bz.state.focus == true end
   function frame:SetClasses(newClasses)
+    local wasGroup = self.bz.parsed.base.group
     self.bz.parsed = P.Parse(newClasses)
+    if wasGroup and not self.bz.parsed.base.group then dropGroup(self) end
     self.bz.classes = newClasses
     if alwaysHook or hasStateVariants(self.bz.parsed) then ensureHooks(self) end
     joinGroup(self)

@@ -20,11 +20,7 @@ local P = BZ.Parser
 -- order. Style.Resolve reads the same list.
 P.STATE_ORDER = { "first", "last", "group-hover", "group-focus", "group-active", "hover", "focus", "active", "disabled" }
 local VARIANTS = {}
-local STATE_RANK = {}
-for rank, name in ipairs(P.STATE_ORDER) do
-  VARIANTS[name] = true
-  STATE_RANK[name] = rank
-end
+for _, name in ipairs(P.STATE_ORDER) do VARIANTS[name] = true end
 local JUSTIFY = { start = true, center = true, ["end"] = true, between = true }
 local FLEX_SHORTHAND = {
   ["flex-1"] = { 1, 1, 0 }, ["flex-auto"] = { 1, 1, "auto" },
@@ -592,10 +588,6 @@ local function parse(input)
           if states[name] then names[#names + 1] = name end
         end
         local key = table.concat(names, ":")
-        if states.first or states.last then result.structural = true end
-        if states["group-hover"] or states["group-focus"] or states["group-active"] then
-          result.usesGroup = true
-        end
         local target = result.variants[key]
         if not target then
           target = {}
@@ -603,6 +595,12 @@ local function parse(input)
         end
         ok = applyUtility(target, utility)
         if not ok and next(target) == nil then result.variants[key] = nil end
+        if ok then
+          if states.first or states.last then result.structural = true end
+          if states["group-hover"] or states["group-focus"] or states["group-active"] then
+            result.usesGroup = true
+          end
+        end
       else
         ok = false
       end

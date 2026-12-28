@@ -469,4 +469,7 @@ t.assert_eq(P.Parse("group-active:p-1").usesGroup, true, "group-active uses a gr
 t.assert_eq(P.Parse("group-hover:group-focus:p-1").variants["group-hover:group-focus"].padding.top, 4, "group states stack")
 t.assert_eq(P.Parse("group-peek:p-1").unknown[1], "group-peek:p-1", "an unknown group state is unknown")
 
+t.assert_eq(P.Parse("group-hover:italic").usesGroup, nil, "a rejected class does not mark group use")
+t.assert_eq(P.Parse("first:italic").structural, nil, "or structural use")
+
 t.finish()
