@@ -130,7 +130,7 @@ pages[1] = { name = "Colours", build = function(page)
   local compOpposite = put(page, COL2 + 130, 280, "w-[120px] h-[28px]")
   local compSelectedCap = cap(page, COL2, 312, "")
   local compOppositeCap = cap(page, COL2 + 130, 312, "")
-  cap(page, COL2, 380, "Tailwind v3 palette: 22 families, 50 to 950.")
+  cap(page, COL2, 380, "Tailwind v3 palette: 22 families, 50 to 950, plus the WoW colours below the grid.")
 
   local buttons = {}
   local current
@@ -192,6 +192,30 @@ pages[1] = { name = "Colours", build = function(page)
     column:Add(row)
   end
   select("blue", 6)
+
+  -- WoW colours below the grid: click a swatch to see the class name and its value.
+  head(page, 12, 352, "WoW colours")
+  local wowLine = cap(page, 12, 372, "Click a swatch.")
+  local groups = {
+    { "class", { "druid", "hunter", "mage", "paladin", "priest", "rogue", "shaman", "warlock", "warrior" } },
+    { "item", { "poor", "common", "uncommon", "rare", "epic", "legendary", "artifact", "heirloom" } },
+    { "power", { "mana", "rage", "focus", "energy" } },
+    { "coin", { "gold", "silver", "copper" } },
+  }
+  local rowsOf = { { 1 }, { 2 }, { 3, 4 } }
+  for r, list in ipairs(rowsOf) do
+    local row = put(page, 12, 388 + (r - 1) * 34, "flex gap-1")
+    for _, gi in ipairs(list) do
+      local group, names = groups[gi][1], groups[gi][2]
+      for _, n in ipairs(names) do
+        local name = group .. "-" .. n
+        local sw = BZ.Button(row, "w-[28px] h-[28px] border border-slate-700 hover:border-slate-400 active:border-white bg-" .. name,
+          { text = "" })
+        sw:SetScript("OnClick", function() wowLine:SetText("bg-" .. name .. "   " .. hex(name)) end)
+        row:Add(sw)
+      end
+    end
+  end
 end }
 
 pages[2] = { name = "Buttons", build = function(page)
