@@ -60,6 +60,12 @@ t.assert_eq(r.base.items, "center", "items-center")
 t.assert_eq(P.Parse("flex").base.direction, "row", "flex defaults to row")
 
 -- variants
+r = P.Parse("bg-class-mage text-item-epic/50 border-power-rage")
+t.assert_color(r.base.bg, { 0x69 / 255, 0xcc / 255, 0xf0 / 255, 1 }, "bg-class-mage")
+t.assert_color(r.base.textColor, { 0xa3 / 255, 0x35 / 255, 0xee / 255, 0.5 }, "text-item-epic/50")
+t.assert_color(r.base.borderColor, { 1, 0, 0, 1 }, "border-power-rage")
+t.assert_eq(#r.unknown, 0, "WoW palette classes are known")
+
 r = P.Parse("bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900")
 t.assert_color(r.base.bg, { 0x1e / 255, 0x29 / 255, 0x3b / 255, 1 }, "base bg unaffected by variants")
 t.assert_color(r.variants.hover.bg, { 0x33 / 255, 0x41 / 255, 0x55 / 255, 1 }, "hover:bg-slate-700")

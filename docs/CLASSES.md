@@ -23,6 +23,17 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 
 Colours: `white`, `black`, `transparent`, and the full Tailwind v3 default palette: `slate`, `gray`, `zinc`, `neutral`, `stone`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`, each in 50-950.
 
+WoW colours, usable anywhere a colour is (`bg-class-mage`, `text-item-epic`, `border-power-rage/50`):
+
+| Group | Names |
+| --- | --- |
+| Class (`class-*`) | `druid`, `hunter`, `mage`, `paladin`, `priest`, `rogue`, `shaman`, `warlock`, `warrior` |
+| Item quality (`item-*`) | `poor`, `common`, `uncommon`, `rare`, `epic`, `legendary`, `artifact`, `heirloom` |
+| Power (`power-*`) | `mana`, `rage`, `focus`, `energy` |
+| Coin (`coin-*`) | `gold`, `silver`, `copper` |
+
+Class colours are the Classic `RAID_CLASS_COLORS` values; item colours match `ITEM_QUALITY_COLORS`.
+
 ## Sizes
 
 `w-*`, `h-*` and `size-*` take a spacing step (`w-4`), an arbitrary length (`w-[13px]`) or a share of the parent: `full`, a fraction (`w-1/2`, `h-2/3`, any `n/d` up to `d/d`) or a percentage (`w-[50%]`, over 100% is allowed). `min-w-*`, `max-w-*`, `min-h-*` and `max-h-*` take the same values (`min-w-0`, `max-h-[200px]`, `max-w-1/2`).
