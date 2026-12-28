@@ -51,9 +51,9 @@ Blazon ships no external assets: no fonts, no images, no textures. Everything is
 
 Which of these can work depends on what the WoW client exposes for text; the findings are collected in [the research notes](https://github.com/GauteR/blazon/blob/main/docs/research/text-api.md).
 
-- Done: `text-left/center/right`, `align-top/middle/bottom`, `leading-*`, `truncate`, `whitespace-nowrap`, `line-clamp-N`, `text-shadow-*`, `uppercase`/`lowercase`/`capitalize`, and the "valid Tailwind, not supported on WoW" reporting.
+- Done: `text-left/center/right`, `align-top/middle/bottom`, `leading-*`, `truncate`, `whitespace-nowrap`, `line-clamp-N`, `text-shadow-*`, `font-sans/serif/mono` (client fonts; mono is the closest available face, not truly monospace), `uppercase`/`lowercase`/`capitalize`, and the "valid Tailwind, not supported on WoW" reporting.
 - Not planned: a text outline class (Tailwind has no text-stroke utility).
-- Planned with a workaround: `underline`/`line-through` (a line drawn with a plain colour texture, no image assets), `font-sans/serif/mono` (a theme map to fonts the client already provides).
+- Planned with a workaround: `underline`/`line-through` (a line drawn with a plain colour texture, no image assets).
 - Expected not to be possible: `font-bold`/`italic` (WoW has no synthetic styles; they would need bold and italic font files, and Blazon does not bundle fonts), `tracking-*` (letter spacing), vertical writing modes, screen-reader support. These will be reported as "valid Tailwind, not supported on WoW" instead of "unknown class".
 - Done: a contrast checker (WCAG ratio, warning in `Config.STRICT`).
 - Planned accessibility helpers: a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`).

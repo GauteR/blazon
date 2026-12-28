@@ -217,6 +217,22 @@ t.assert_eq(fs.spacing, 12, "without a size class the current font size (12) is 
 A.Text(fs, resolved(BZ, ""))
 t.assert_eq(fs.spacing .. "/" .. fs.font[2], "0/12", "spacing and size return to the defaults")
 
+-- font families: the family replaces the face and keeps size and flags
+fs = newFs()
+fs.font = { "Fonts\\FRIZQT__.TTF", 14, "OUTLINE" }
+A.Text(fs, resolved(BZ, "font-serif"))
+t.assert_eq(table.concat({ fs.font[1], fs.font[2], fs.font[3] }, "|"), "Fonts\\MORPHEUS.TTF|14|OUTLINE", "font-serif keeps size and flags")
+A.Text(fs, resolved(BZ, "font-mono text-sm"))
+t.assert_eq(fs.font[1] .. "|" .. fs.font[2], "Fonts\\ARIALN.TTF|14", "font-mono with a size class")
+A.Text(fs, resolved(BZ, "font-serif font-[Fonts/SKURRI.TTF]"))
+t.assert_eq(fs.font[1], "Fonts\\SKURRI.TTF", "an explicit font file wins over the family")
+A.Text(fs, resolved(BZ, ""))
+t.assert_eq(fs.font[1], "Fonts\\FRIZQT__.TTF", "the face returns to the default when the class goes away")
+fs.failFont = true
+A.Text(fs, resolved(BZ, "font-serif"))
+t.assert_eq(fs.font[1], "Fonts\\FRIZQT__.TTF", "a font the client rejects keeps the old face")
+fs.failFont = nil
+
 -- shadow
 A.Text(fs, resolved(BZ, "text-shadow-md"))
 t.assert_eq(fs.shadowOffset[1] .. "," .. fs.shadowOffset[2] .. " " .. rgba(fs.shadowColor), "2,-2 0,0,0,0.75", "text-shadow-md: offset and default black shadow")

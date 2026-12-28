@@ -5,7 +5,7 @@
 --
 -- Supported style fields today: width, height (pixels, or a percentage of the parent: w-1/2, w-full,
 -- re-applied when the parent resizes), min/max width and height, bg, borderWidth, borderColor, and for text: textColor,
--- fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
+-- fontFile, fontFamily, fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
 -- radius: WHITE8X8 has no rounded corners, so a frame with radius > 0 is drawn from stepped strips of
 -- colour textures (geometry in Round.lua) instead of a backdrop; the radius is capped (see Round).
 -- Padding and flex fields are used by Widgets (layout).
@@ -155,7 +155,8 @@ local TEXT_FIELDS = {
     -- A font path the client rejects raises in SetFont; the pcall keeps the old font instead.
     key = "fontFile",
     has = function(fs) return fs.SetFont ~= nil and fs.GetFont ~= nil end,
-    value = function(style) return style.fontFile end,
+    -- An explicit font file (font-[...]) wins over a family (font-serif).
+    value = function(style) return style.fontFile or T.FontFamily(style.fontFamily) end,
     read = function(fs) return (fs:GetFont()) end,
     write = function(fs, v)
       local _, size, flags = fs:GetFont()

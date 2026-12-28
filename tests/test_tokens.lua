@@ -56,4 +56,13 @@ t.assert_eq(T.FontSize("sm"), 14, "text-sm = 14")
 t.assert_eq(T.FontSize("base"), 16, "text-base = 16")
 t.assert_eq(T.FontSize("slate-800"), nil, "colour is not a font size")
 
+-- font families: client fonts only
+t.assert_eq(T.FontFamily("sans"), "Fonts\\FRIZQT__.TTF", "font-sans falls back to FRIZQT__")
+STANDARD_TEXT_FONT = "Fonts\\FRIZQT___CYR.TTF"
+t.assert_eq(T.FontFamily("sans"), "Fonts\\FRIZQT___CYR.TTF", "font-sans follows the locale's STANDARD_TEXT_FONT")
+STANDARD_TEXT_FONT = nil
+t.assert_eq(T.FontFamily("serif"), "Fonts\\MORPHEUS.TTF", "font-serif = MORPHEUS")
+t.assert_eq(T.FontFamily("mono"), "Fonts\\ARIALN.TTF", "font-mono = ARIALN (closest available)")
+t.assert_eq(T.FontFamily("slab"), nil, "unknown family is nil")
+
 t.finish()
