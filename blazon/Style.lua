@@ -13,6 +13,7 @@ local BZ = Blazon
 BZ.Style = BZ.Style or {}
 local S = BZ.Style
 
+assert(BZ.Parser, "Blazon: Parser.lua must load before Style.lua")
 local ORDER = BZ.Parser.STATE_ORDER
 local RANK = {}
 for rank, name in ipairs(ORDER) do RANK[name] = rank end

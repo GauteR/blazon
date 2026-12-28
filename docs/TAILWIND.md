@@ -57,4 +57,5 @@ Which of these can work depends on what the WoW client exposes for text; the fin
 - Planned with a workaround: `underline`/`line-through` (a line drawn with a plain colour texture, no image assets), `font-sans/serif/mono` (a theme map to fonts the client already provides).
 - Expected not to be possible: `font-bold`/`italic` (WoW has no synthetic styles; they would need bold and italic font files, and Blazon does not bundle fonts), `tracking-*` (letter spacing), vertical writing modes, screen-reader support. These will be reported as "valid Tailwind, not supported on WoW" instead of "unknown class".
 - Done: a contrast checker (WCAG ratio, warning in `Config.STRICT`).
-- Planned accessibility helpers: a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`), (`focus:` itself is done: set it with `SetFocused`).
+- Planned accessibility helpers: a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`).
+- Done: `focus:` styles, so state is not shown by colour alone (set the state with `SetFocused`).

@@ -128,8 +128,8 @@ end
 local function hasStateVariants(parsed)
   -- single states and stacks alike; focus is set by SetFocused and needs no mouse hooks
   for key in pairs(parsed.variants) do
-    if key:find("hover", 1, true) or key:find("active", 1, true) or key:find("disabled", 1, true) then
-      return true
+    for name in key:gmatch("[^:]+") do
+      if name ~= "focus" then return true end
     end
   end
   return false
