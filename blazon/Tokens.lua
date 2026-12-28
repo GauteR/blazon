@@ -139,7 +139,7 @@ end
 
 -- Radius suffix ("", "lg", "full") -> pixels, or nil.
 function T.Radius(suffix)
-  return RADIUS[suffix]
+  return custom.radius[suffix] or RADIUS[suffix]
 end
 
 -- Family name ("sans", "serif", "mono") -> font file path, or nil.

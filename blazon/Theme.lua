@@ -18,7 +18,7 @@ local BZ = Blazon
 BZ.Theme = BZ.Theme or {}
 local Theme = BZ.Theme
 
-local SPEC_KEYS = { colors = true, spacing = true }
+local SPEC_KEYS = { colors = true, spacing = true, borderRadius = true }
 
 -- Names already defined by an earlier Extend, to report overrides under Config.STRICT.
 local defined = {}
@@ -112,6 +112,14 @@ function Theme.Extend(spec)
 
   local spacing = spec.spacing ~= nil and flattenScale(spec.spacing, "spacing", RESERVED_SPACING) or {}
 
+  local radius = {}
+  if spec.borderRadius ~= nil then
+    -- DEFAULT is the plain "rounded" class, which T.Radius reads as the empty suffix.
+    for name, px in pairs(flattenScale(spec.borderRadius, "borderRadius", {})) do
+      radius[name == "DEFAULT" and "" or name] = px
+    end
+  end
+
   -- Everything is valid: apply.
   for name in pairs(colors) do
     if defined[name] and BZ.Config and BZ.Config.STRICT and DEFAULT_CHAT_FRAME then
@@ -121,5 +129,6 @@ function Theme.Extend(spec)
   end
   BZ.Tokens.SetCustomColors(colors)
   BZ.Tokens.SetCustomScale("spacing", spacing)
+  BZ.Tokens.SetCustomScale("radius", radius)
   BZ.Parser.ClearCache()
 end

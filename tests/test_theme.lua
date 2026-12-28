@@ -178,4 +178,21 @@ do
   t.assert_eq(T.Color("brand"), nil, "rejects the whole spec")
 end
 
+-- border radius: named steps, DEFAULT for plain "rounded", overrides
+do
+  local _, Theme, T, P = fresh()
+  t.assert_eq(T.Radius("card"), nil, "card is unknown before Extend")
+  Theme.Extend({ borderRadius = { card = "6px", pill = "1rem", DEFAULT = 3, lg = "10px" } })
+  t.assert_eq(T.Radius("card"), 6, "px string")
+  t.assert_eq(T.Radius("pill"), 16, "rem string")
+  t.assert_eq(T.Radius(""), 3, "DEFAULT is the plain rounded class")
+  t.assert_eq(T.Radius("lg"), 10, "a built-in step can be overridden")
+  t.assert_eq(T.Radius("sm"), 2, "other built-in steps are untouched")
+  t.assert_eq(P.Parse("rounded-card").base.radius, 6, "rounded-card")
+  t.assert_eq(P.Parse("rounded").base.radius, 3, "rounded uses DEFAULT")
+  t.assert_eq(#P.Parse("rounded-nope").unknown, 1, "unknown names stay unknown")
+  t.assert_eq((fails(function() Theme.Extend({ borderRadius = { x = "abc" } }) end)), true, "an invalid radius raises")
+  t.assert_eq((fails(function() Theme.Extend({ borderRadius = { ["a/b"] = 2 } }) end)), true, "an invalid radius name raises")
+end
+
 t.finish()
