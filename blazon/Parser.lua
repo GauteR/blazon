@@ -463,6 +463,20 @@ local function applyUtility(style, cls)
     return true
   end
 
+  -- underline and line-through can combine, like in CSS; no-underline clears both.
+  if cls == "underline" then
+    style.underline = true
+    return true
+  end
+  if cls == "line-through" then
+    style.lineThrough = true
+    return true
+  end
+  if cls == "no-underline" then
+    style.underline, style.lineThrough = false, false
+    return true
+  end
+
   if cls == "truncate" or cls == "whitespace-nowrap" then
     style.wrap = false
     return true

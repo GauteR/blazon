@@ -24,7 +24,7 @@ end)
 t.assert_eq(ok, true, "all TOC files load in order" .. (ok and "" or (": " .. tostring(err))))
 
 local BZ = Blazon
-for _, name in ipairs({ "Tokens", "Parser", "Style", "Layout", "Apply" }) do
+for _, name in ipairs({ "Tokens", "Parser", "Style", "Layout", "Decoration", "Apply" }) do
   t.assert_eq(type(BZ[name]), "table", "module " .. name .. " is loaded")
 end
 for _, name in ipairs({ "Box", "Text", "Button", "Panel" }) do

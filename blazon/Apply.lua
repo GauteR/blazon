@@ -5,7 +5,8 @@
 --
 -- Supported style fields today: width, height (pixels, or a percentage of the parent: w-1/2, w-full,
 -- re-applied when the parent resizes), min/max width and height, bg, borderWidth, borderColor, and for text: textColor,
--- fontFile, fontFamily, fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
+-- fontFile, fontFamily, underline, lineThrough (1px colour textures, single-line text only; see
+-- Decoration.lua), fontSize, textAlign, verticalAlign, wrap, maxLines, leading, shadow, transform.
 -- radius: WHITE8X8 has no rounded corners, so a frame with radius > 0 is drawn from stepped strips of
 -- colour textures (geometry in Round.lua) instead of a backdrop; the radius is capped (see Round).
 -- Padding and flex fields are used by Widgets (layout).
@@ -349,8 +350,55 @@ local function runFields(obj, style, st, fields, standalone)
   end
 end
 
+-- Underline and line-through: one 1px colour texture per line kind, created on the FontString's
+-- parent (a FontString cannot own textures) and anchored to it. Single-line text only. Redrawn
+-- whenever the style or the text changes; hidden when the class goes away or there is nothing to draw.
+local DECORATIONS = { { "underline", "underline" }, { "lineThrough", "line-through" } }
+
+local function refreshDecoration(fs, st)
+  local want = st.decoration
+  if not want and not st.decoTex then return end
+  local size = currentFontSize(fs)
+  local width = fs.GetStringWidth and fs:GetStringWidth() or 0
+  local single = BZ.Decoration.IsSingleLine(size, fs.GetStringHeight and fs:GetStringHeight() or 0)
+  for _, entry in ipairs(DECORATIONS) do
+    local key, kind = entry[1], entry[2]
+    local tex = st.decoTex and st.decoTex[key]
+    local layout
+    if want and want[key] and single then
+      layout = BZ.Decoration.Layout(kind, {
+        size = size, textWidth = width, boxWidth = fs.GetWidth and fs:GetWidth() or 0,
+        justifyH = fs.GetJustifyH and fs:GetJustifyH() or "CENTER",
+        justifyV = fs.GetJustifyV and fs:GetJustifyV() or "MIDDLE",
+      })
+    end
+    if layout then
+      if not tex then
+        local parent = fs.GetParent and fs:GetParent()
+        if parent and parent.CreateTexture then
+          tex = parent:CreateTexture(nil, "OVERLAY", nil, 7)
+          st.decoTex = st.decoTex or {}
+          st.decoTex[key] = tex
+        end
+      end
+      if tex then
+        local r, g, b, a = 1, 1, 1, 1
+        if fs.GetTextColor then r, g, b, a = fs:GetTextColor() end
+        tex:ClearAllPoints()
+        tex:SetPoint(layout.point, fs, layout.point, layout.x, layout.y)
+        tex:SetSize(layout.w, layout.h)
+        tex:SetColorTexture(r, g, b, a or 1)
+        tex:Show()
+      end
+    elseif tex then
+      tex:Hide()
+    end
+  end
+end
+
 local function display(fs, st, text)
   (st.native or fs.SetText)(fs, text)
+  refreshDecoration(fs, st)
 end
 
 --- Set a FontString's text through its current case transform (uppercase/lowercase/capitalize).
@@ -394,6 +442,13 @@ function A.Text(fs, style, standalone)
       display(fs, st, st.raw)
     end
   end
+
+  if style.underline or style.lineThrough then
+    st.decoration = { underline = style.underline, lineThrough = style.lineThrough }
+  else
+    st.decoration = nil
+  end
+  refreshDecoration(fs, st)
 end
 
 local function paintFlat(frame, style, st)
