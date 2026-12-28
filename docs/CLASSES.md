@@ -154,7 +154,9 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 
 ## State variants
 
-`hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`. Priority: `disabled:` over `active:` over `hover:`; a variant only overrides the fields it sets.
+`hover:` applies while the mouse is over the widget, `active:` while it is pressed or locked with `LockHighlight()`, `disabled:` after `Disable()`, `focus:` while `box:SetFocused(true)` is in effect. Priority: `disabled:` over `active:` over `focus:` over `hover:`; a variant only overrides the fields it sets.
+
+`focus:` gives a look that is not colour alone (for example `focus:border-2`). Blazon makes plain frames and buttons, which never get keyboard focus themselves, so the code that owns the focus (an edit box, a list row) calls `SetFocused(true/false)`; `IsFocused()` reads it. An automatic edit box is tracked in #82.
 
 Variants stack: `hover:disabled:bg-slate-500` applies only while the widget is hovered and disabled at once. A stacked class beats the single-state classes it is made of (and any entry with fewer states), whatever order you write the prefixes in.
 

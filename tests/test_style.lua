@@ -71,4 +71,12 @@ t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true, active = true }))), "33415
 local two = BZ.Parser.Parse("hover:active:bg-slate-500 disabled:bg-slate-900")
 t.assert_eq(hex(bgOf(S.Resolve(two, { hover = true, active = true, disabled = true }))), "64748b", "more states beat a higher single priority")
 
+-- focus: sits between hover and active in priority
+local fs = BZ.Parser.Parse("bg-slate-800 hover:bg-slate-700 focus:bg-slate-600 active:bg-slate-500")
+t.assert_eq(hex(bgOf(S.Resolve(fs, { focus = true }))), "475569", "focus bg")
+t.assert_eq(hex(bgOf(S.Resolve(fs, { hover = true, focus = true }))), "475569", "focus beats hover")
+t.assert_eq(hex(bgOf(S.Resolve(fs, { focus = true, active = true }))), "64748b", "active beats focus")
+local fstack = BZ.Parser.Parse("focus:bg-slate-600 hover:focus:bg-slate-400")
+t.assert_eq(hex(bgOf(S.Resolve(fstack, { hover = true, focus = true }))), "94a3b8", "focus stacks with hover")
+
 t.finish()
