@@ -172,8 +172,8 @@ Sources:
 | uppercase / lowercase | workaround | Transform the string yourself with a UTF-8 aware map; `string.upper/lower` behaviour on ae/oe/aa unknown |
 | font-bold | not possible | No bold face shipped and no synthetic bold. Workarounds: bundled bold font (licence check), `THICKOUTLINE`, double-draw with 1px offset |
 | italic | not possible | No italic face, no synthetic italic. Only a bundled italic font could do it |
-| underline | workaround | Texture line sized from `GetStringWidth`; single line only |
-| line-through | workaround | Same technique as underline, positioned at mid-height |
+| underline | workaround (implemented, single line) | Texture line sized from `GetStringWidth`; single line only |
+| line-through | workaround (implemented, single line) | Same technique as underline, positioned at mid-height |
 | tracking-* | not possible | No letter-spacing API. `SetSpacing` is line spacing. Per-character FontStrings are a costly emulation |
 | font-sans | supported natively (implemented) | `STANDARD_TEXT_FONT` (FRIZQT__) or ARIALN |
 | font-serif | workaround (implemented as MORPHEUS) | Shipped `MORPHEUS.TTF` (decorative) or `SKURRI.TTF`; neither is a general-purpose serif. Verify they are readable at small sizes |
