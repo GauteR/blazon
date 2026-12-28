@@ -182,18 +182,23 @@ end
 -- pointer is still inside it. While that is the case, poll until the pointer really is outside.
 local function watchGroupHover(frame)
   local bz = frame.bz
-  if bz.poll or not CreateFrame then return end
-  local poll = CreateFrame("Frame")
-  bz.poll = poll
+  if bz.polling or not CreateFrame then return end
+  bz.polling = true
+  -- one helper frame per group, reused (frames are never freed)
+  local poll = bz.pollFrame
+  if not poll then
+    poll = CreateFrame("Frame")
+    bz.pollFrame = poll
+  end
   local elapsed = 0
   poll:SetScript("OnUpdate", function(self, dt)
     elapsed = elapsed + (dt or 0)
     if elapsed < 0.1 then return end
     elapsed = 0
-    if frame:IsMouseOver() then return end
+    if frame:IsMouseOver() and frame:IsShown() then return end
     bz.state.hover = false
     self:SetScript("OnUpdate", nil)
-    bz.poll = nil
+    bz.polling = false
     repaint(frame)
   end)
 end
@@ -210,12 +215,19 @@ local function ensureHooks(frame)
   end)
   frame:HookScript("OnLeave", function()
     bz.state.pressed = false
-    if bz.parsed.base.group and frame.IsMouseOver and frame:IsMouseOver() then
+    if bz.parsed.base.group and not bz.state.disabled and frame.IsMouseOver and frame:IsMouseOver() then
       watchGroupHover(frame) -- the pointer moved onto a child: still inside the group
     else
       bz.state.hover = false
     end
     repaint(frame)
+  end)
+  frame:HookScript("OnHide", function()
+    -- OnLeave may not fire for a hidden frame: do not come back hovered
+    if bz.state.hover and bz.parsed.base.group then
+      bz.state.hover = false
+      repaint(frame)
+    end
   end)
   frame:HookScript("OnMouseDown", function()
     if not bz.state.disabled then
@@ -230,15 +242,21 @@ local function ensureHooks(frame)
 end
 
 -- Join the nearest ancestor that has the group class, so its hover reaches this frame. The
--- ancestor must already carry the class when the frame is created or gets its group-hover: class.
+-- ancestor must already carry the class when the frame is created or gets its group-hover: class
+-- (membership is not re-evaluated when an ancestor gains the class later, or on SetParent).
 local function joinGroup(frame)
   local bz = frame.bz
+  -- leave the previous group first: the classes (or the ancestor) may have changed
+  if bz.group and bz.group.bz.members then bz.group.bz.members[frame] = nil end
+  bz.group = nil
+  bz.state["group-hover"] = nil
   if not bz.parsed.usesGroup then return end
   local p = frame.GetParent and frame:GetParent()
   while p do
     if p.bz and p.bz.parsed.base.group then
       p.bz.members = p.bz.members or setmetatable({}, { __mode = "k" })
       p.bz.members[frame] = true
+      bz.group = p
       bz.state["group-hover"] = p.bz.state.hover or false
       return
     end

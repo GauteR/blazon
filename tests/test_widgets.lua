@@ -87,6 +87,7 @@ grp:Fire("OnLeave")
 -- a mouse-enabled child takes the mouse from the group: the group stays hovered while the mouse is inside it
 local gpar = BZ.Box(UIParent, "group w-32 h-8")
 local gkid = BZ.Box(gpar, "w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
+gpar:Show()
 gpar:Fire("OnEnter")
 gpar.mouseOver = true
 gpar:Fire("OnLeave")
@@ -94,6 +95,19 @@ t.assert_eq(r(gkid.backdropColor[1]), 0x33, "leaving onto a child keeps the grou
 gpar.mouseOver = false
 for _, f in ipairs(env.frames) do if f.scripts.OnUpdate then f.scripts.OnUpdate(f, 1) end end
 t.assert_eq(r(gkid.backdropColor[1]), 0x1e, "and the group is left once the mouse is outside it")
+
+-- dropping group-hover: leaves the group, and a hidden group is not hovered when shown again
+local stale = BZ.Box(grp, "w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
+grp:Fire("OnEnter")
+stale:SetClasses("w-4 h-4 bg-slate-800")
+grp:Fire("OnLeave")
+stale:SetClasses("w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
+t.assert_eq(r(stale.backdropColor[1]), 0x1e, "state from an earlier hover does not stick after SetClasses")
+local hg = BZ.Box(UIParent, "group w-32 h-8")
+local hk = BZ.Box(hg, "w-4 h-4 bg-slate-800 group-hover:bg-slate-700")
+hg:Fire("OnEnter")
+hg:Fire("OnHide")
+t.assert_eq(r(hk.backdropColor[1]), 0x1e, "hiding the group ends the hover")
 
 -- SetClasses swaps styles, and hooks are not duplicated
 box = BZ.Box(UIParent, "bg-slate-800")
