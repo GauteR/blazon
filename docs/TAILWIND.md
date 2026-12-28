@@ -15,6 +15,7 @@ Blazon follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. 
 | `rem`-based spacing scale (1 unit = 0.25rem) | 1 unit = 4px, so `p-4` = 16px, `w-64` = 256px |
 | Default colour palette (`slate-800`, `amber-400`) | The same names and hex values, all 22 families in 50-950 |
 | `bg-black/50` colour opacity | `bg-black/50` (opacity percentage 0-100) |
+| `theme.extend.colors` in `tailwind.config.js` | `Blazon.Theme.Extend({ colors = {...} })`, one global theme |
 | `hover:`, `disabled:`, `active:` | Same names. Driven by frame events (`OnEnter`/`OnLeave`, `OnMouseDown`/`OnMouseUp`, `Enable`/`Disable`); priority `disabled:` over `active:` over `hover:` |
 | Flexbox (`flex`, `flex-col`, `gap-*`, `justify-*`, `items-*`) | A layout pass over the children you give a box with `box:Add(child)`; see [`CLASSES.md`](CLASSES.md) |
 | Components via `@apply` | The `Panel` and `Window` presets; your own helper functions that build a class string |
@@ -39,13 +40,33 @@ Sizes and insets as a share of the parent (`w-full`, `w-1/2`, `w-[50%]`, `left-1
 
 Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space-y-*`, padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants, also stacked (`hover:disabled:`), `focus:`, `first:`/`last:` and `group-hover:`/`group-focus:`/`group-active:`. Exact class lists: [`CLASSES.md`](CLASSES.md).
 
+## Customising the theme
+
+Like `theme.extend` in `tailwind.config.js`, `Blazon.Theme.Extend` adds colours to the built-in palette, or overrides them:
+
+```lua
+Blazon.Theme.Extend({
+  colors = {
+    brand = { DEFAULT = "#1e293b", light = "#334155" }, -- brand, brand-light
+    ["slate-800"] = "#101820",                          -- overrides a built-in colour
+  },
+})
+-- then: "bg-brand text-brand-light/50"
+```
+
+- Call it before you create frames. It clears the parser cache, but frames that are already styled keep their look.
+- One global theme: the last call wins on a name clash. With `Config.STRICT = true`, a name that an earlier call already defined is reported in chat.
+- Values are hex (`#rgb`, `#rrggbb`, with alpha too) or `rgb()`/`rgba()`. Names use letters, digits, `.` and `-` only.
+- Nested tables work as in Tailwind: `DEFAULT` gives the bare name, other keys are joined with `-`. A partial family such as `slate = { ["800"] = "..." }` changes only that shade.
+- Invalid input raises an error that names the key, and nothing is applied.
+
 ## Planned (Tailwind features not covered yet)
 
 Blazon ships no external assets: no fonts, no images, no textures. Everything is drawn with the client's own fonts and plain colour textures.
 
 
 - `flex-1`/`grow`/`shrink`, `flex-wrap`.
-- Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
+- Done: customising the theme (`Theme.Extend`): colours. Spacing steps, radii and font sizes are planned next.
 
 ### Typography and accessibility
 
