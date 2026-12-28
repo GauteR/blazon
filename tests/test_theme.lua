@@ -195,4 +195,33 @@ do
   t.assert_eq((fails(function() Theme.Extend({ borderRadius = { ["a/b"] = 2 } }) end)), true, "an invalid radius name raises")
 end
 
+-- font size, and names that would clash with other text- classes
+do
+  local _, Theme, T, P = fresh()
+  t.assert_eq(T.FontSize("hero"), nil, "hero is unknown before Extend")
+  Theme.Extend({ fontSize = { hero = "3rem", tiny = 10, base = "15px" } })
+  t.assert_eq(T.FontSize("hero"), 48, "rem string")
+  t.assert_eq(T.FontSize("tiny"), 10, "bare number is pixels")
+  t.assert_eq(T.FontSize("base"), 15, "a built-in size can be overridden")
+  t.assert_eq(T.FontSize("lg"), 18, "other built-in sizes are untouched")
+  t.assert_eq(P.Parse("text-hero").base.fontSize, 48, "text-hero")
+  t.assert_eq(#P.Parse("text-nope").unknown, 1, "unknown names stay unknown")
+
+  local function bad(spec) return (fails(function() Theme.Extend(spec) end)) end
+  t.assert_eq(bad({ fontSize = { left = 10 } }), true, "left would shadow text-left")
+  t.assert_eq(bad({ fontSize = { center = 10 } }), true, "center would shadow text-center")
+  t.assert_eq(bad({ fontSize = { right = 10 } }), true, "right would shadow text-right")
+  t.assert_eq(bad({ fontSize = { ["shadow-big"] = 10 } }), true, "shadow-* would shadow text-shadow-*")
+  t.assert_eq(bad({ fontSize = { white = 10 } }), true, "a built-in colour name would hide text-white")
+  t.assert_eq(bad({ fontSize = { ["slate-800"] = 10 } }), true, "a palette name would hide the colour")
+  t.assert_eq(bad({ fontSize = { x = { 10, 12 } } }), true, "Tailwind's [size, options] form is not supported")
+  t.assert_eq(bad({ colors = { shiny = "#fff" }, fontSize = { shiny = 10 } }), true, "a colour in the same spec")
+end
+do
+  local _, Theme = fresh()
+  local function bad(spec) return (fails(function() Theme.Extend(spec) end)) end
+  Theme.Extend({ fontSize = { hero = 48 } })
+  t.assert_eq(bad({ colors = { hero = "#fff" } }), true, "a colour cannot reuse a font size name")
+end
+
 t.finish()

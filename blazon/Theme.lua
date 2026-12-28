@@ -18,7 +18,7 @@ local BZ = Blazon
 BZ.Theme = BZ.Theme or {}
 local Theme = BZ.Theme
 
-local SPEC_KEYS = { colors = true, spacing = true, borderRadius = true }
+local SPEC_KEYS = { colors = true, spacing = true, borderRadius = true, fontSize = true }
 
 -- Names already defined by an earlier Extend, to report overrides under Config.STRICT.
 local defined = {}
@@ -96,6 +96,12 @@ local function flattenScale(node, path, reserved)
 end
 
 local RESERVED_SPACING = { auto = true, full = true }
+-- text-left/center/right and text-shadow-* are read before a font size, and a colour name would
+-- hide text-<colour>: such names are rejected instead of being silently ignored.
+local RESERVED_FONT_SIZE = { left = true, center = true, right = true }
+
+-- Custom font size names, to keep a later colour from reusing one.
+local fontSizeNames = {}
 
 --- Add or override theme values. Raises an error (and changes nothing) on invalid input.
 function Theme.Extend(spec)
@@ -111,6 +117,23 @@ function Theme.Extend(spec)
   end
 
   local spacing = spec.spacing ~= nil and flattenScale(spec.spacing, "spacing", RESERVED_SPACING) or {}
+
+  local fontSize = {}
+  if spec.fontSize ~= nil then
+    fontSize = flattenScale(spec.fontSize, "fontSize", RESERVED_FONT_SIZE)
+    for name in pairs(fontSize) do
+      local where = "fontSize." .. name
+      if name:match("^shadow%-") then fail(where, "'" .. name .. "' would shadow text-shadow-* classes") end
+      if colors[name] or BZ.Tokens.Color(name) then
+        fail(where, "'" .. name .. "' is also a colour name, so text-" .. name .. " would be ambiguous")
+      end
+    end
+  end
+  for name in pairs(colors) do
+    if fontSize[name] or fontSizeNames[name] then
+      fail("colors." .. name, "'" .. name .. "' is also a font size name, so text-" .. name .. " would be ambiguous")
+    end
+  end
 
   local radius = {}
   if spec.borderRadius ~= nil then
@@ -130,5 +153,7 @@ function Theme.Extend(spec)
   BZ.Tokens.SetCustomColors(colors)
   BZ.Tokens.SetCustomScale("spacing", spacing)
   BZ.Tokens.SetCustomScale("radius", radius)
+  BZ.Tokens.SetCustomScale("fontSize", fontSize)
+  for name in pairs(fontSize) do fontSizeNames[name] = true end
   BZ.Parser.ClearCache()
 end

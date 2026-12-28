@@ -150,5 +150,5 @@ end
 
 -- Font size suffix ("sm", "base") -> pixels, or nil.
 function T.FontSize(suffix)
-  return FONT_SIZE[suffix]
+  return custom.fontSize[suffix] or FONT_SIZE[suffix]
 end
