@@ -15,9 +15,9 @@ local V = BZ.Values
 BZ.Parser = BZ.Parser or {}
 local P = BZ.Parser
 
--- State variants, lowest priority first. Stacked prefixes ("hover:disabled:") are stored under the
+-- State variants, lowest priority first. first and last are structural (set by the flex parent). Stacked prefixes ("hover:disabled:") are stored under the
 -- states joined with ":" in this order. Style.Resolve reads the same list.
-P.STATE_ORDER = { "hover", "focus", "active", "disabled" }
+P.STATE_ORDER = { "first", "last", "hover", "focus", "active", "disabled" }
 local VARIANTS = {}
 local STATE_RANK = {}
 for rank, name in ipairs(P.STATE_ORDER) do

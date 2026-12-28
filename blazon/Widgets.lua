@@ -28,6 +28,8 @@ local function measure(child)
   return { w or 0, h or 0 }
 end
 
+local repaint -- defined below; relayout repaints children whose first/last state changed
+
 -- Position the children of a flex container, and fit the container to its content when it has no
 -- width/height class.
 local function relayout(frame)
@@ -52,6 +54,22 @@ local function relayout(frame)
     eff[key] = px[key]
   end
   local innerW, innerH = A.ContentSize(frame)
+
+  -- first: / last: follow the position among the flow children. A child that changes look is
+  -- repainted now, before it is measured.
+  local position = {}
+  for i, child in ipairs(flow) do position[child] = { i == 1, i == #flow } end
+  for _, child in ipairs(bz.children) do
+    local cb = child.bz
+    if cb and cb.state then
+      local p = position[child] or { false, false } -- hidden and absolute children are neither
+      local isFirst, isLast = p[1], p[2]
+      if (cb.state.first or false) ~= isFirst or (cb.state.last or false) ~= isLast then
+        cb.state.first, cb.state.last = isFirst, isLast
+        if next(cb.parsed.variants) ~= nil then repaint(child) end
+      end
+    end
+  end
 
   local sizes, measured = {}, {}
   for i, child in ipairs(flow) do
@@ -112,10 +130,12 @@ local function checkContrast(frame)
     "Blazon: low contrast %.2f:1 (needs %.1f:1) in '%s'", verdict.ratio, verdict.required, frame.bz.classes or ""))
 end
 
-local function repaint(frame)
+function repaint(frame)
   local bz = frame.bz
   local s = bz.state
   bz.style = S.Resolve(bz.parsed, {
+    first = s.first,
+    last = s.last,
     hover = s.hover,
     focus = s.focus,
     active = s.pressed or s.locked,
@@ -129,7 +149,7 @@ local function hasStateVariants(parsed)
   -- single states and stacks alike; focus is set by SetFocused and needs no mouse hooks
   for key in pairs(parsed.variants) do
     for name in key:gmatch("[^:]+") do
-      if name ~= "focus" then return true end
+      if name ~= "focus" and name ~= "first" and name ~= "last" then return true end
     end
   end
   return false
