@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Added
 
 - `Blazon.Scroll(parent, classes, opts)`: a scrollable area with a content Box, mouse-wheel scrolling and a thin scroll bar that hides while the content fits (`SetContentHeight`, `GetScroll`, `SetScroll`, `ScrollBy`, `GetScrollRange`)
