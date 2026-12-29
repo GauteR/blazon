@@ -18,6 +18,7 @@ Blazon follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. 
 | `theme.extend` (`colors`, `spacing`, `borderRadius`, `fontSize`) in `tailwind.config.js` | `Blazon.Theme.Extend({ colors, spacing, borderRadius, fontSize })`, one global theme |
 | `hover:`, `disabled:`, `active:` | Same names. Driven by frame events (`OnEnter`/`OnLeave`, `OnMouseDown`/`OnMouseUp`, `Enable`/`Disable`); priority `disabled:` over `active:` over `hover:` |
 | Flexbox (`flex`, `flex-col`, `gap-*`, `justify-*`, `items-*`) | A layout pass over the children you give a box with `box:Add(child)`; see [`CLASSES.md`](CLASSES.md) |
+| (no equivalent) | `icon-[spell:ID]`, `icon-[item:ID]`, `icon-[atlas:name]`, `icon-[texture:path]`: a client-provided icon on a frame, sized, tinted (`text-*`), faded and placed with the ordinary utilities; see [`CLASSES.md`](CLASSES.md#icons) |
 | Components via `@apply` | The `Panel` and `Window` presets; your own helper functions that build a class string |
 
 ## Differences from the web
@@ -26,6 +27,7 @@ Blazon follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. 
 - Frames are not laid out automatically. Flex layout runs on the children added with `Add`, and runs again on `Add`, `SetClasses`, state changes and `Relayout()`.
 - Rounded corners are drawn as stepped strips of plain colour textures, not smooth curves: the radius is capped at 8px (and at half the short side of the frame), so `rounded-lg` is the largest corner and `rounded-xl`, `rounded-2xl` and `rounded-full` draw 8px. Each rounded frame uses a few extra textures.
 - Fonts come from WoW font objects. Text classes set size and colour only.
+- Tailwind has no icon utility, so `icon-[...]` is a WoW-specific extension. SVG is not an option (the client cannot draw it) and Blazon bundles no icon files: icons are the client's own spell, item, atlas and texture pictures.
 - Protected frames are not restyled in combat; the latest style is applied when combat ends.
 
 ## Covered today

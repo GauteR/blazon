@@ -15,6 +15,7 @@ Forever (`Interface: 16001`) only.
 | Token | A named design value (colour, spacing step, radius, font size) |
 | Text decoration | `underline` and `line-through`: a 1px colour texture drawn over a single line of text (`BZ.Decoration`) |
 | Font family | `font-sans`, `font-serif` or `font-mono`: a map to a font file the client already ships (`Tokens.FontFamily`) |
+| Icon class | `icon-[spell:ID]`, `icon-[item:ID]`, `icon-[atlas:name]` or `icon-[texture:path]`: a picture the client already has, drawn inside the frame. Not a Tailwind utility |
 | Theme | The consumer additions and overrides on top of the built-in tokens, set with `Theme.Extend`. One global theme |
 
 ## Modules

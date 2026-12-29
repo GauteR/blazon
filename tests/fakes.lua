@@ -13,8 +13,10 @@ local function newTexture()
   end
   function tex:ClearAllPoints() self.point = nil; self.points = {} end
   function tex:SetSize(w, h) self.w, self.h = w, h end
-  function tex:SetTexture(path) self.texture = path end
+  function tex:SetTexture(path) self.texture = path; self.atlas = nil end
   function tex:GetTexture() return self.texture end
+  function tex:SetAtlas(name, useSize) self.atlas, self.atlasUseSize = name, useSize; self.texture = nil end
+  function tex:SetVertexColor(r, g, b, a) self.vertex = { r, g, b, a } end
   function tex:SetTexCoord(...) self.texCoord = { ... } end
   function tex:SetDesaturated(on) self.desaturated = on and true or false end
   function tex:Show() self.shown = true end

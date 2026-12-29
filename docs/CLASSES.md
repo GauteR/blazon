@@ -19,6 +19,7 @@ Names follow [Tailwind CSS](https://tailwindcss.com/docs). Unknown classes are c
 | [Text colour](https://tailwindcss.com/docs/text-color), [font size](https://tailwindcss.com/docs/font-size) | `text-<colour>`, `text-xs/sm/base/lg/xl/2xl/3xl` |
 | [Flexbox](https://tailwindcss.com/docs/flex-direction), [gap](https://tailwindcss.com/docs/gap), [justify](https://tailwindcss.com/docs/justify-content), [items](https://tailwindcss.com/docs/align-items) | `flex`, `flex-row`, `flex-col`, `gap-N`, `justify-start/center/end/between`, `items-start/center/end/stretch` |
 | [Flex grow, shrink and basis](https://tailwindcss.com/docs/flex), [wrap](https://tailwindcss.com/docs/flex-wrap), [gap](https://tailwindcss.com/docs/gap) per axis | `flex-1`, `flex-auto`, `flex-initial`, `flex-none`, `grow`, `grow-N`, `shrink`, `shrink-N`, `flex-wrap`, `flex-nowrap`, `gap-x-N`, `gap-y-N` |
+| Icons (WoW-specific, not Tailwind) | `icon-[spell:ID]`, `icon-[item:ID]`, `icon-[atlas:name]`, `icon-[texture:path]`, see [Icons](#icons) |
 | [Hover, focus and other states](https://tailwindcss.com/docs/hover-focus-and-other-states) | `hover:`, `disabled:`, `active:` (one prefix per class) |
 
 Colours: `white`, `black`, `transparent`, and the full Tailwind v3 default palette: `slate`, `gray`, `zinc`, `neutral`, `stone`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`, each in 50-950.
@@ -117,6 +118,35 @@ Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem
 
 Details on what the client supports: [the text API research notes](https://github.com/GauteR/blazon/blob/main/docs/research/text-api.md).
 
+## Icons
+
+`icon-[kind:value]` shows a picture the game client already has. Tailwind CSS has no icon utility, so this is a WoW-specific class that reuses the ordinary utilities on the picture. Blazon ships no icon files: the picture is looked up in the client when the style is applied.
+
+| Class | Picture | Client call |
+| --- | --- | --- |
+| `icon-[spell:ID]` | The icon of a spell | `C_Spell.GetSpellTexture` |
+| `icon-[item:ID]` | The icon of an item | `C_Item.GetItemIconByID` |
+| `icon-[atlas:name]` | A named atlas, for example `icon-[atlas:common-icon-checkmark]` or `icon-[atlas:common-icon-redx]` | `SetAtlas` (checked with `C_Texture.GetAtlasInfo`) |
+| `icon-[texture:path]` | A texture file path, `/` or `\` as separator (`icon-[texture:Interface/Icons/INV_Misc_QuestionMark]`) | `SetTexture` |
+
+```lua
+-- a 24px icon of a spell you look up at run time, tinted and half see-through
+local id = 133 -- any spell ID
+BZ.Box(parent, string.format("size-6 icon-[spell:%d] text-amber-400 opacity-50", id))
+-- a hover: variant swaps the picture while the mouse is over it
+BZ.Box(parent, string.format("size-6 icon-[item:%d] hover:icon-[item:%d]", itemId, otherItemId))
+```
+
+- The frame is the icon: it takes `size-N`, `w-N`, `h-N`, margin, `absolute` and all the other classes of any Box, and it can be a child in a [flex](#flex-layout) row next to text. A frame without a size class has no size to draw in.
+- The picture fills the frame inside the border and padding (`border-2 p-1` leaves 3px on each side).
+- `text-<colour>` tints the picture (`SetVertexColor`); without a text colour it is shown as it is. `text-white/50` also makes it half see-through. `opacity-N` fades the whole frame.
+- Spell, item and texture icons are cropped by 8% on every side (`SetTexCoord(0.08, 0.92, 0.08, 0.92)`) to hide the edge that is part of the client's icon art. Atlases are not cropped.
+- A later icon class replaces an earlier one, also behind a variant, so `hover:icon-[...]` swaps the picture and leaving the frame brings the first one back. A frame whose style has no icon any more hides it.
+- A spell or item ID or an atlas the client does not know shows the question mark icon. With `Config.STRICT = true` the class is reported once in chat. It is looked up again each time the frame is restyled, so it turns into the real icon once the client knows it.
+- The picture is a plain rectangle: on a `rounded-*` frame it is not cut to the corners.
+- `Blazon.Icon` is still there for a frame with a picture you set from code (`SetTexture`). The class works on any Box, Button, Panel or Window.
+- Not supported: SVG, a bundled icon set, rotating the picture. An atlas name or texture path is not checked until the style is applied in game: use only names that exist in your client.
+
 ## What is rendered
 
 `width`, `height`, `bg`, `border`/`border-<colour>` and `text-*` are applied to frames. `rounded-*` is drawn as stepped corners built from plain colour textures (no image assets): the radius is capped at 8px (`rounded-lg`) and at half the frame's short side, so `rounded-xl`, `rounded-2xl` and `rounded-full` all draw 8px corners. A rounded frame draws its border from textures too, so the border also works without `BackdropTemplate`. Radius changes follow the frame size. `p-*` only has an effect inside a flex container (see below). Without `BackdropTemplate` and without `rounded-*`, only the background is drawn, not the border.
@@ -170,4 +200,4 @@ Not supported yet: responsive prefixes.
 
 ## Contrast check
 
-With `Config.STRICT = true`, widgets whose resolved style has an opaque `text-*` colour and an opaque `bg-*` colour are checked against WCAG AA (4.5:1; 3:1 for text of 24px and up). A failing pair is reported once in chat with its ratio and class string. Hover/active/disabled states are checked when they are reached. Translucent colours give no verdict.
+With `Config.STRICT = true`, widgets whose resolved style has an opaque `text-*` colour and an opaque `bg-*` colour are checked against WCAG AA (4.5:1; 3:1 for text of 24px and up). A failing pair is reported once in chat with its ratio and class string. Hover/active/disabled states are checked when they are reached. Translucent colours give no verdict. A frame with an `icon-[...]` class and no label is skipped: its `text-*` colour is a tint, not text.

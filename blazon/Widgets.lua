@@ -140,6 +140,7 @@ local function colourKey(c) return c and (c[1] .. "," .. c[2] .. "," .. c[3] .. 
 local function checkContrast(frame)
   if not (BZ.Config.STRICT and K and DEFAULT_CHAT_FRAME) then return end
   local style = frame.bz.style
+  if style.icon and not frame.label then return end -- text-* only tints an icon without a label
   local verdict = K.Check(style)
   if not verdict or verdict.ok then return end
   local key = (frame.bz.classes or "") .. "|" .. colourKey(style.textColor) .. "|" .. colourKey(style.bg)
