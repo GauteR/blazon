@@ -6,9 +6,17 @@ local function newTexture()
   local tex = { color = nil, allPoints = false }
   function tex:SetAllPoints() self.allPoints = true end
   function tex:SetColorTexture(r, g, b, a) self.color = { r, g, b, a } end
-  function tex:SetPoint(point, rel, relPoint, x, y) self.point = { point, rel, relPoint, x, y } end
-  function tex:ClearAllPoints() self.point = nil end
+  function tex:SetPoint(point, rel, relPoint, x, y)
+    self.point = { point, rel, relPoint, x, y }
+    self.points = self.points or {}
+    self.points[#self.points + 1] = self.point
+  end
+  function tex:ClearAllPoints() self.point = nil; self.points = {} end
   function tex:SetSize(w, h) self.w, self.h = w, h end
+  function tex:SetTexture(path) self.texture = path end
+  function tex:GetTexture() return self.texture end
+  function tex:SetTexCoord(...) self.texCoord = { ... } end
+  function tex:SetDesaturated(on) self.desaturated = on and true or false end
   function tex:Show() self.shown = true end
   function tex:Hide() self.shown = false end
   function tex:IsShown() return self.shown ~= false end

@@ -402,3 +402,33 @@ function BZ.Button(parent, classes, opts)
   attach(btn, classes, true)
   return btn
 end
+
+--- Picture in a styled frame: a Box with a texture that fills it inside the border. The classes
+--- style the frame (size, bg, border, hover: ...); SetClasses re-fits the picture to the border.
+--- opts: name, texture (path or file id), texCoord ({l, r, t, b}).
+--- Methods: SetTexture(t), GetTexture(), SetTexCoord(...), SetDesaturated(on). Frame at .icon.
+function BZ.Icon(parent, classes, opts)
+  opts = opts or {}
+  local box = BZ.Box(parent, classes, { name = opts.name })
+  local tex = box:CreateTexture(nil, "ARTWORK")
+  box.icon = tex
+  local function fit()
+    local bw = (S.Resolve(P.Parse(box.bz.classes), nil).borderWidth) or 0
+    tex:ClearAllPoints()
+    tex:SetPoint("TOPLEFT", box, "TOPLEFT", bw, -bw)
+    tex:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -bw, bw)
+  end
+  local setClasses = box.SetClasses
+  function box:SetClasses(newClasses)
+    setClasses(self, newClasses)
+    fit()
+  end
+  function box:SetTexture(texture) tex:SetTexture(texture) end
+  function box:GetTexture() return tex:GetTexture() end
+  function box:SetTexCoord(...) tex:SetTexCoord(...) end
+  function box:SetDesaturated(on) tex:SetDesaturated(on) end
+  fit()
+  if opts.texture then tex:SetTexture(opts.texture) end
+  if opts.texCoord then tex:SetTexCoord((unpack or table.unpack)(opts.texCoord)) end
+  return box
+end

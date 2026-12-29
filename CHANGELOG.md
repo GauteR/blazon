@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `Blazon.Icon(parent, classes, opts)`: a picture in a styled frame (`SetTexture`, `SetTexCoord`, `SetDesaturated`); the picture stays inside the border when `SetClasses` changes it
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

@@ -163,6 +163,20 @@ t.assert_eq(r(qbox.backdropBorderColor[1]), 0xff, "hover: border applies after t
 qbox:Fire("OnLeave")
 t.assert_eq(r(qbox.backdropBorderColor[1]), 0x1e, "and returns to the swapped colour on leave")
 
+-- Icon: a texture inside a styled frame
+local icon = BZ.Icon(UIParent, "w-9 h-9 bg-slate-900 border-2 border-item-rare", { texture = "Interface\\Icons\\INV_Misc_QuestionMark", texCoord = { 0.08, 0.92, 0.08, 0.92 } })
+t.assert_eq(icon.width .. "x" .. icon.height, "36x36", "Icon sizes the frame")
+t.assert_eq(icon:GetTexture(), "Interface\\Icons\\INV_Misc_QuestionMark", "Icon sets the texture from opts")
+t.assert_eq(icon.icon.texCoord[1], 0.08, "Icon sets texCoord from opts")
+t.assert_eq(icon.icon.points[1][4], 2, "the picture sits inside the 2px border")
+icon:SetTexture("Interface\\Icons\\Spell_Nature_Heal")
+t.assert_eq(icon:GetTexture(), "Interface\\Icons\\Spell_Nature_Heal", "SetTexture changes the picture")
+icon:SetDesaturated(true)
+t.assert_eq(icon.icon.desaturated, true, "SetDesaturated reaches the texture")
+icon:SetClasses("w-9 h-9 bg-slate-900 border border-item-epic")
+t.assert_eq(icon.icon.points[1][4], 1, "SetClasses re-fits the picture to the new border width")
+t.assert_eq(r(icon.backdropBorderColor[1]), 0xa3, "and swaps the border colour")
+
 -- SetClasses swaps styles, and hooks are not duplicated
 box = BZ.Box(UIParent, "bg-slate-800")
 box:SetClasses("bg-slate-700 hover:bg-slate-600")
