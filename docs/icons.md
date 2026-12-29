@@ -34,9 +34,4 @@ This is a short list of classes that are used in the demo window, not every icon
 | Class | Picture |
 | --- | --- |
 | `icon-[atlas:common-icon-checkmark]` | A green check mark |
-
-Not yet checked in the Forever client: if the name is missing there, the frame shows the question mark.
-
-| Class | Picture |
-| --- | --- |
 | `icon-[atlas:common-icon-redx]` | A red X |
