@@ -38,7 +38,7 @@ Every widget has `:SetClasses(newClasses)`. Boxes with a `flex` class lay out th
 
 ## The demo window
 
-Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game. It is a kitchen-sink window with eight pages (colours, buttons and states, layout, flex, text, position and layers, contrast, sizes); each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default.
+Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game. It is a kitchen-sink window with nine pages (colours, buttons and states, layout, flex, text, position and layers, contrast, sizes, variants); each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default.
 
 `scripts/publish-local` replaces the installed `Config.lua` with the repository copy, so it resets `DEMO` to `false`. Publish with `--demo` (`-Demo` in PowerShell) to set `DEMO = true` in the installed copy only, then `/reload`; otherwise set it by hand in the installed `AddOns/blazon/Config.lua`. If `/bzdemo` does nothing, this is the cause.
 

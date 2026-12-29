@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `group-focus:` and `group-active:`: a child follows its group's focus and pressed state
 - `group` and `group-hover:`: a child restyles while its nearest `group` ancestor is hovered
 - `first:` and `last:` variants for the children of a flex container
 - `focus:` variant, driven by `box:SetFocused(bool)` (priority between `hover:` and `active:`)

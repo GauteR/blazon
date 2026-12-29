@@ -37,7 +37,7 @@ Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file
 
 Sizes and insets as a share of the parent (`w-full`, `w-1/2`, `w-[50%]`, `left-1/2`, `inset-full`), `translate-x-*`/`translate-y-*` and `min-w-*`/`max-w-*`/`min-h-*`/`max-h-*`, redrawn when the parent resizes, see [`CLASSES.md`](CLASSES.md).
 
-Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space-y-*`, padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants, also stacked (`hover:disabled:`), `focus:`, `first:`/`last:` and `group-hover:`. Exact class lists: [`CLASSES.md`](CLASSES.md).
+Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space-y-*`, padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants, also stacked (`hover:disabled:`), `focus:`, `first:`/`last:` and `group-hover:`/`group-focus:`/`group-active:`. Exact class lists: [`CLASSES.md`](CLASSES.md).
 
 ## Planned (Tailwind features not covered yet)
 
@@ -45,7 +45,6 @@ Blazon ships no external assets: no fonts, no images, no textures. Everything is
 
 
 - `flex-1`/`grow`/`shrink`, `flex-wrap`.
-- `group-focus:`, `group-active:`.
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
 
 ### Typography and accessibility

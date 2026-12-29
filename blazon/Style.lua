@@ -3,12 +3,12 @@
 --   Style.Resolve(parsed, { hover = true, focus = false, active = false, disabled = false })
 --     -> style table
 --
--- Variant priority, lowest to highest: first, last, group-hover, hover, focus, active, disabled.
--- A variant only overrides the fields it sets. A stacked variant ("hover:disabled:") applies only when all
--- its states are active; the highest state it names decides its rank, then the number of states
--- (so a stack beats the single states it contains, but never a higher single state). The result is a fresh table (the cached parse
--- result is never mutated); nested tables such as padding and colours are shared and must be
--- treated as read-only.
+-- Variant priority, lowest to highest: first, last, group-hover, group-focus, group-active,
+-- hover, focus, active, disabled. A variant only overrides the fields it sets. A stacked variant
+-- ("hover:disabled:") applies only when all its states are active; the highest state it names
+-- decides its rank, then the number of states (so a stack beats the single states it contains,
+-- but never a higher single state). The result is a fresh table (the cached parse result is never
+-- mutated); nested tables such as padding and colours are shared and must be treated as read-only.
 Blazon = Blazon or {}
 local BZ = Blazon
 

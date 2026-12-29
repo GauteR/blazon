@@ -86,4 +86,10 @@ local gs = BZ.Parser.Parse("bg-slate-800 group-hover:bg-slate-700 hover:bg-slate
 t.assert_eq(hex(bgOf(S.Resolve(gs, { ["group-hover"] = true }))), "334155", "group-hover bg")
 t.assert_eq(hex(bgOf(S.Resolve(gs, { ["group-hover"] = true, hover = true }))), "475569", "hover beats group-hover")
 
+-- group-focus / group-active rank between group-hover and hover
+local gf = BZ.Parser.Parse("bg-slate-800 group-hover:bg-slate-700 group-focus:bg-slate-600 group-active:bg-slate-500 hover:bg-slate-400")
+t.assert_eq(hex(bgOf(S.Resolve(gf, { ["group-focus"] = true, ["group-hover"] = true }))), "475569", "group-focus beats group-hover")
+t.assert_eq(hex(bgOf(S.Resolve(gf, { ["group-active"] = true, ["group-focus"] = true }))), "64748b", "group-active beats group-focus")
+t.assert_eq(hex(bgOf(S.Resolve(gf, { ["group-active"] = true, hover = true }))), "94a3b8", "hover beats every group state")
+
 t.finish()

@@ -39,7 +39,7 @@ for i = 1, 20 do
   local ok = Demo.Select(i)
   if ok then pagesCount = pagesCount + 1 end
 end
-t.assert_eq(pagesCount, 8, "eight pages")
+t.assert_eq(pagesCount, 9, "nine pages")
 t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
 t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
 t.assert_eq(Demo.current, 5, "text is page 5")
@@ -49,6 +49,26 @@ t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
 SlashCmdList.BZDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.BZDEMO("")
+
+-- Variants page: stacked, focus, first/last and group samples react
+t.assert_eq(Demo.Select("variants"), true, "the Variants page can be selected by name")
+local vr = Demo.variants
+local function red(f) return math.floor(f.backdropColor[1] * 255 + 0.5) end
+t.assert_eq(red(vr.off), 0x0f, "the disabled sample starts disabled")
+vr.off:Fire("OnEnter")
+t.assert_eq(red(vr.off), 0xdc, "hover:disabled: shows when the disabled button is hovered")
+vr.focusBox:SetFocused(true)
+t.assert_eq(vr.focusBox.backdropBorderColor[1] > 0.9, true, "focus: gives the box an amber border")
+vr.focusBox:SetFocused(false)
+local cardSquare
+for _, f in ipairs(env.frames) do if f.parent == vr.card and f.backdropColor then cardSquare = f end end
+vr.card:Fire("OnEnter")
+t.assert_eq(red(cardSquare), 0xfb, "group-hover: restyles the square")
+vr.card:Fire("OnLeave")
+local kids = vr.chips.bz.children
+t.assert_eq(red(kids[1]), 0x22, "first: colours the first chip")
+t.assert_eq(red(kids[#kids]), 0xef, "last: colours the last chip")
+t.assert_eq(red(kids[2]), 0x47, "and a middle chip stays plain")
 
 -- Sizes page: the buttons resize the boxes, and the percentage children follow the parent
 t.assert_eq(Demo.Select("sizes"), true, "the Sizes page can be selected by name")
