@@ -17,6 +17,7 @@ Position.lua
 Case.lua
 Contrast.lua
 Round.lua
+Decoration.lua
 Apply.lua
 Widgets.lua
 Presets.lua

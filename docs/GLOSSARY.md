@@ -13,6 +13,7 @@ Forever (`Interface: 16001`) only.
 | Variant | A prefix that makes a utility conditional, e.g. `hover:`. Supported: `first`, `last`, `group-hover`, `group-focus`, `group-active`, `hover`, `focus`, `disabled`, `active`, alone or stacked (`hover:disabled:`) |
 | Style table | The parsed result for a set of classes: plain Lua fields such as `padding`, `bg`, `radius` |
 | Token | A named design value (colour, spacing step, radius, font size) |
+| Text decoration | `underline` and `line-through`: a 1px colour texture drawn over a single line of text (`BZ.Decoration`) |
 | Font family | `font-sans`, `font-serif` or `font-mono`: a map to a font file the client already ships (`Tokens.FontFamily`) |
 
 ## Modules

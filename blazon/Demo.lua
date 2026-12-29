@@ -367,6 +367,12 @@ pages[5] = { name = "Text", build = function(page)
   say(page, 196, 316, "w-[170px] h-[32px] text-xs text-slate-200 line-clamp-2", long)
   say(page, 380, 316, "w-[170px] h-[16px] text-xs text-slate-200 truncate", long)
 
+  head(page, 12, 388, "Decoration: underline, line-through (single line only)")
+  local deco = put(page, 12, 402, "flex gap-4")
+  deco:Add(BZ.Text(deco, "text-sm text-white underline", "underline"))
+  deco:Add(BZ.Text(deco, "text-sm text-red-400 line-through", "line-through"))
+  deco:Add(BZ.Text(deco, "text-sm text-white underline line-through", "both"))
+
 end }
 
 pages[6] = { name = "Position", build = function(page)

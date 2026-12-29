@@ -3,7 +3,7 @@ local dir = here:match("^(.*)[/\\]") or "."
 local t = dofile(dir .. "/helper.lua").new(here)
 local fakes = dofile(dir .. "/fakes.lua")
 
-local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Size.lua", "Parser.lua", "Style.lua", "Position.lua", "Case.lua", "Round.lua", "Apply.lua" }
+local FILES = { "Config.lua", "Tokens.lua", "Values.lua", "Size.lua", "Parser.lua", "Style.lua", "Position.lua", "Case.lua", "Round.lua", "Decoration.lua", "Apply.lua" }
 
 local function resolved(BZ, classes, state)
   return BZ.Style.Resolve(BZ.Parser.Parse(classes), state)
@@ -232,6 +232,50 @@ fs.failFont = true
 A.Text(fs, resolved(BZ, "font-serif"))
 t.assert_eq(fs.font[1], "Fonts\\FRIZQT__.TTF", "a font the client rejects keeps the old face")
 fs.failFont = nil
+-- decoration: a 1px colour texture on the parent, anchored to the text
+local box = CreateFrame("Frame")
+local dfs = box:CreateFontString()
+dfs.stringWidth, dfs.stringHeight = 80, 12
+local function lines(frame)
+  local out = {}
+  for _, tex in ipairs(frame.textures) do
+    if tex.shown then out[#out + 1] = tex end
+  end
+  return out
+end
+A.Text(dfs, resolved(BZ, "text-red-500 underline"))
+t.assert_eq(#lines(box), 1, "underline draws one line")
+local ul = lines(box)[1]
+t.assert_eq(ul.w .. "x" .. ul.h, "80x1", "the line is as wide as the text and 1px thick")
+t.assert_eq(ul.point[1] .. " " .. ul.point[3] .. " " .. ul.point[5], "CENTER CENTER -7", "anchored to the text, below the middle")
+t.assert_eq(ul.point[2] == dfs, true, "anchored to the font string")
+t.assert_color(ul.color, { 239 / 255, 68 / 255, 68 / 255, 1 }, "the line has the text colour")
+A.Text(dfs, resolved(BZ, "text-blue-500 underline"))
+t.assert_color(ul.color, { 59 / 255, 130 / 255, 246 / 255, 1 }, "the line follows a colour change")
+A.Text(dfs, resolved(BZ, "text-left underline line-through"))
+t.assert_eq(#lines(box), 2, "underline and line-through draw two lines")
+A.Text(dfs, resolved(BZ, "text-left line-through"))
+t.assert_eq(#lines(box), 1, "removing underline hides its line")
+A.Text(dfs, resolved(BZ, ""))
+t.assert_eq(#lines(box), 0, "removing the classes hides every line")
+A.Text(dfs, resolved(BZ, "underline"))
+t.assert_eq(#lines(box), 1, "the hidden line is reused")
+t.assert_eq(#box.textures, 2, "no more textures than one per line kind")
+dfs.stringHeight = 26
+A.Text(dfs, resolved(BZ, "underline"))
+t.assert_eq(#lines(box), 0, "wrapped text gets no line")
+dfs.stringHeight = 12
+A.Text(dfs, resolved(BZ, "underline"))
+t.assert_eq(#lines(box), 1, "a line is back once the text fits one line")
+
+-- decoration follows SetText through the wrapped setter
+A.WrapSetText(dfs)
+dfs.stringWidth = 0
+dfs:SetText("")
+t.assert_eq(#lines(box), 0, "empty text has no line")
+dfs.stringWidth = 40
+dfs:SetText("hello")
+t.assert_eq(lines(box)[1].w, 40, "the line is resized after SetText")
 
 -- shadow
 A.Text(fs, resolved(BZ, "text-shadow-md"))
