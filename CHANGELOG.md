@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Blazon.Icon(parent, classes, opts)`: a picture in a styled frame (`SetTexture`, `SetTexCoord`, `SetDesaturated`); the picture stays inside the border when `SetClasses` changes it
+
+## [0.4.0] - 2026-12-29
+
+### Added
+
 - `group-focus:` and `group-active:`: a child follows its group's focus and pressed state
 - `group` and `group-hover:`: a child restyles while its nearest `group` ancestor is hovered
 - `first:` and `last:` variants for the children of a flex container
