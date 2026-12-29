@@ -432,3 +432,85 @@ function BZ.Icon(parent, classes, opts)
   if opts.texCoord then tex:SetTexCoord((unpack or table.unpack)(opts.texCoord)) end
   return box
 end
+
+--- Vertical scroll area: a styled frame (the classes give size, bg and border) with a clipped
+--- view, a content Box taller than the view, mouse-wheel scrolling and a thin scroll bar that
+--- hides itself while everything fits. Put rows in box.content and tell the area how tall they
+--- are with box:SetContentHeight(h).
+--- opts: name, step (pixels per wheel notch, default 20), barWidth (default 6).
+--- Methods: SetContentHeight(h), GetScroll(), SetScroll(y), ScrollBy(dy), GetScrollRange().
+--- Fields: .scroll (the ScrollFrame), .content. The scroll bar cannot be dragged.
+function BZ.Scroll(parent, classes, opts)
+  opts = opts or {}
+  local step, barW = opts.step or 20, opts.barWidth or 6
+  local box = BZ.Box(parent, classes, { name = opts.name })
+  local scroll = CreateFrame("ScrollFrame", nil, box)
+  local content = BZ.Box(scroll, "")
+  scroll:SetScrollChild(content)
+  local track = BZ.Box(box, string.format("absolute right-[1px] top-[1px] bottom-[1px] w-[%dpx] bg-slate-800 hidden", barW))
+  local thumb = BZ.Box(track, string.format("absolute top-0 left-0 w-[%dpx] h-[16px] bg-slate-500", barW))
+  box.scroll, box.content = scroll, content
+  local offset, shownThumb = 0, nil
+
+  local function borderWidth()
+    return (S.Resolve(P.Parse(box.bz.classes), nil).borderWidth) or 0
+  end
+  local function viewHeight() return scroll:GetHeight() end
+  local function range() return math.max(0, content:GetHeight() - viewHeight()) end
+
+  local function refresh()
+    local r = range()
+    offset = math.max(0, math.min(offset, r))
+    scroll:SetVerticalScroll(offset)
+    local trackH = math.max(1, box:GetHeight() - 2 * borderWidth() - 2)
+    local barClass = string.format("absolute right-[1px] top-[1px] bottom-[1px] w-[%dpx] bg-slate-800%s", barW, r > 0 and "" or " hidden")
+    if track.bz.classes ~= barClass then track:SetClasses(barClass) end
+    if r > 0 then
+      local thumbH = math.max(16, math.floor(trackH * viewHeight() / content:GetHeight() + 0.5))
+      local y = math.floor((trackH - thumbH) * offset / r + 0.5)
+      local key = thumbH .. ":" .. y
+      if key ~= shownThumb then
+        shownThumb = key
+        thumb:SetClasses(string.format("absolute left-0 top-[%dpx] w-[%dpx] h-[%dpx] bg-slate-500", y, barW, thumbH))
+      end
+    end
+  end
+
+  local function fit()
+    local bw = borderWidth()
+    scroll:ClearAllPoints()
+    scroll:SetPoint("TOPLEFT", box, "TOPLEFT", bw, -bw)
+    scroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -(bw + barW + 2), bw)
+    content:SetWidth(math.max(1, box:GetWidth() - 2 * bw - barW - 2))
+    -- the view takes its size from the anchors in the client; size it directly too so that
+    -- the range is right before the first layout pass
+    scroll:SetSize(math.max(1, box:GetWidth() - 2 * bw - barW - 2), math.max(1, box:GetHeight() - 2 * bw))
+    refresh()
+  end
+
+  local setClasses = box.SetClasses
+  function box:SetClasses(newClasses)
+    setClasses(self, newClasses)
+    fit()
+  end
+  box:HookScript("OnSizeChanged", fit)
+  scroll:EnableMouseWheel(true)
+  scroll:SetScript("OnMouseWheel", function(_, delta)
+    offset = offset - delta * step
+    refresh()
+  end)
+
+  function box:SetContentHeight(h)
+    content:SetHeight(math.max(1, h))
+    refresh()
+  end
+  function box:GetScroll() return offset end
+  function box:SetScroll(y) offset = y; refresh() end
+  function box:ScrollBy(dy) offset = offset + dy; refresh() end
+  function box:GetScrollRange() return range() end
+
+  content:SetHeight(1)
+  fit()
+  return box
+end
+
