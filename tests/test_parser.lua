@@ -510,11 +510,12 @@ t.assert_eq(r.base.icon.kind .. "/" .. r.base.icon.value, "texture/Interface\\Ic
 r = P.Parse("icon-[texture:Interface\\Icons\\Foo]")
 t.assert_eq(r.base.icon.value, "Interface\\Icons\\Foo", "icon-[texture:path] keeps backslashes")
 for _, bad in ipairs({ "icon-[spell:abc]", "icon-[spell:0]", "icon-[spell:-5]", "icon-[spell:12.5]", "icon-[item:]",
-  "icon-[mount:1]", "icon-[atlas:]", "icon-[texture:]", "icon-[1234]", "icon-4", "icon-", "icon-[spell:1234" }) do
+  "icon-[spell:99999999999999999999]", "icon-[mount:1]", "icon-[atlas:]", "icon-[texture:]", "icon-[1234]", "icon-4", "icon-", "icon-[spell:1234" }) do
   r = P.Parse(bad)
   t.assert_eq(#r.unknown, 1, bad .. " is unknown")
   t.assert_eq(r.base.icon, nil, bad .. " sets no icon")
 end
+t.assert_eq(P.Parse("icon-[spell:999999999]").base.icon.value, 999999999, "a nine digit ID is still fine")
 r = P.Parse("icon-[spell:1] hover:icon-[spell:2]")
 t.assert_eq(r.base.icon.value .. "/" .. r.variants.hover.icon.value, "1/2", "icon behind a variant")
 t.assert_eq(P.Parse("icon-[spell:1] icon-[item:2]").base.icon.kind, "item", "the later icon class wins")
