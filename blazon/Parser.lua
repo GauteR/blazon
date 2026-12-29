@@ -63,6 +63,11 @@ local POSITIONS = { absolute = true, relative = true, static = true }
 local cache = {}
 local unknownHandler = nil
 
+--- Forget every parsed class string. Called when the theme changes.
+function P.ClearCache()
+  cache = {}
+end
+
 function P.SetUnknownHandler(fn)
   unknownHandler = fn
 end

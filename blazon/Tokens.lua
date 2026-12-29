@@ -92,6 +92,14 @@ local function fromHex(hex, alpha)
   }
 end
 
+-- Consumer additions and overrides (see Theme.lua). Looked up before the built-in tables.
+local custom = { colors = {} }
+
+--- Internal, used by Theme.Extend: replace or add custom colours. map: name -> { r, g, b, a }.
+function T.SetCustomColors(map)
+  for name, rgba in pairs(map) do custom.colors[name] = rgba end
+end
+
 -- Tailwind's default border colour, used when "border" has no colour class.
 T.DEFAULT_BORDER = fromHex("e5e7eb", 1)
 
@@ -110,6 +118,8 @@ function T.Color(name, opacity)
   if type(name) ~= "string" then return nil end
   local alpha = 1
   if opacity then alpha = opacity / 100 end
+  local own = custom.colors[name]
+  if own then return { own[1], own[2], own[3], opacity and alpha or own[4] } end
   if name == "transparent" then return { 0, 0, 0, 0 } end
   if SINGLE[name] then return fromHex(SINGLE[name], alpha) end
   if WOW[name] then return fromHex(WOW[name], alpha) end

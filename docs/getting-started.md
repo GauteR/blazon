@@ -36,6 +36,26 @@ The pure parts work without the client, so you can unit-test your own class stri
 
 Every widget has `:SetClasses(newClasses)`. Boxes with a `flex` class lay out the children you give them with `box:Add(child)`.
 
+## Customising the theme
+
+Like `theme.extend` in `tailwind.config.js`, `Blazon.Theme.Extend` adds colours to the built-in palette, or overrides them:
+
+```lua
+Blazon.Theme.Extend({
+  colors = {
+    brand = { DEFAULT = "#1e293b", light = "#334155" }, -- brand, brand-light
+    ["slate-800"] = "#101820",                          -- overrides a built-in colour
+  },
+})
+-- then: "bg-brand text-brand-light/50"
+```
+
+- Call it before you create frames. It clears the parser cache, but frames that are already styled keep their look.
+- One global theme: the last call wins on a name clash. With `Config.STRICT = true`, a name that an earlier call already defined is reported in chat.
+- Values are hex (`#rgb`, `#rrggbb`, with alpha too) or `rgb()`/`rgba()`. Names use letters, digits, `.` and `-` only.
+- Nested tables work as in Tailwind: `DEFAULT` gives the bare name, other keys are joined with `-`. A partial family such as `slate = { ["800"] = "..." }` changes only that shade.
+- Invalid input raises an error that names the key, and nothing is applied.
+
 ## The demo window
 
 Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game. It is a kitchen-sink window with nine pages (colours, buttons and states, layout, flex, text, position and layers, contrast, sizes, variants); each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default.

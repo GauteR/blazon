@@ -15,6 +15,7 @@ Forever (`Interface: 16001`) only.
 | Token | A named design value (colour, spacing step, radius, font size) |
 | Text decoration | `underline` and `line-through`: a 1px colour texture drawn over a single line of text (`BZ.Decoration`) |
 | Font family | `font-sans`, `font-serif` or `font-mono`: a map to a font file the client already ships (`Tokens.FontFamily`) |
+| Theme | The consumer additions and overrides on top of the built-in tokens, set with `Theme.Extend`. One global theme |
 
 ## Modules
 
@@ -25,6 +26,7 @@ The global is `Blazon`; `BZ` below is the short alias (`local BZ = Blazon`).
 | `BZ.Tokens` | Design token lookups. Pure Lua |
 | `BZ.Position` | Absolute positioning maths: style in, anchors out. Pure Lua |
 | `BZ.Values` | Parsing of arbitrary values (`[13px]`, `[#1e293b]`): lengths and colours. Pure Lua |
+| `BZ.Theme` | `Theme.Extend`: consumer additions and overrides for the design tokens. Pure Lua |
 | `BZ.Parser` | Class string to style table, cached per string. Pure Lua |
 | `BZ.Style` | Merges a parsed result with interaction state (hover, active, disabled). Pure Lua |
 | `BZ.Layout` | Flex layout maths: child sizes in, positions out. Pure Lua |
