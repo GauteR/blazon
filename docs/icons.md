@@ -31,7 +31,52 @@ This is a short list of classes that are used in the demo window, not every icon
 
 ## Atlases
 
+The client has about 17,000 atlases (`#C_Texture.GetAtlasElements()` was 16858 in Forever). These names exist in the Forever client; the check marks and the red X are also drawn in the demo. The picture descriptions follow the names, so look at one before you rely on it. Check a name with `/run print(C_Texture.GetAtlasInfo("name") ~= nil)`.
+
+### Common icons
+
 | Class | Picture |
 | --- | --- |
-| `icon-[atlas:common-icon-checkmark]` | A green check mark |
-| `icon-[atlas:common-icon-redx]` | A red X |
+| `icon-[atlas:common-icon-checkmark]` | Green check mark |
+| `icon-[atlas:common-icon-redx]` | Red X |
+| `icon-[atlas:common-icon-forwardarrow]` | Forward arrow |
+| `icon-[atlas:common-icon-backarrow]` | Back arrow |
+| `icon-[atlas:common-icon-undo]` | Undo |
+| `icon-[atlas:common-icon-zoomin]` | Zoom in |
+| `icon-[atlas:common-icon-zoomout]` | Zoom out |
+| `icon-[atlas:common-icon-rotateleft]` | Rotate left |
+| `icon-[atlas:common-icon-rotateright]` | Rotate right |
+
+### Checkboxes
+
+| Class | Picture |
+| --- | --- |
+| `icon-[atlas:checkbox-minimal]` | Checkbox |
+| `icon-[atlas:checkmark-minimal]` | Check mark |
+| `icon-[atlas:checkmark-minimal-disabled]` | Check mark, disabled |
+
+### Arrows and buttons
+
+| Class | Picture |
+| --- | --- |
+| `icon-[atlas:Options_ListExpand_Right]` | Expand arrow, pointing right |
+| `icon-[atlas:Options_ListExpand_Right_Expanded]` | Expand arrow, expanded |
+| `icon-[atlas:RedButton-Exit]` | Red close button |
+| `icon-[atlas:UI-HUD-ActionBar-IconFrame]` | Action bar icon frame |
+
+### Quests
+
+| Class | Picture |
+| --- | --- |
+| `icon-[atlas:QuestNormal]` | Quest available |
+| `icon-[atlas:QuestTurnin]` | Quest turn in |
+| `icon-[atlas:QuestLegendary]` | Legendary quest |
+| `icon-[atlas:Quest-Campaign-Available]` | Campaign quest available |
+
+### Roles
+
+| Class | Picture |
+| --- | --- |
+| `icon-[atlas:UI-LFG-RoleIcon-Tank]` | Tank |
+| `icon-[atlas:UI-LFG-RoleIcon-Healer]` | Healer |
+| `icon-[atlas:UI-LFG-RoleIcon-DPS]` | Damage dealer |
