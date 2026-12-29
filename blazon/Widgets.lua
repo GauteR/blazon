@@ -117,6 +117,7 @@ local function repaint(frame)
   local s = bz.state
   bz.style = S.Resolve(bz.parsed, {
     hover = s.hover,
+    focus = s.focus,
     active = s.pressed or s.locked,
     disabled = s.disabled,
   })
@@ -125,7 +126,13 @@ local function repaint(frame)
 end
 
 local function hasStateVariants(parsed)
-  return next(parsed.variants) ~= nil -- single states and stacks alike
+  -- single states and stacks alike; focus is set by SetFocused and needs no mouse hooks
+  for key in pairs(parsed.variants) do
+    for name in key:gmatch("[^:]+") do
+      if name ~= "focus" then return true end
+    end
+  end
+  return false
 end
 
 -- HookScript keeps these handlers when callers later SetScript their own OnEnter/OnLeave.
@@ -165,6 +172,13 @@ local function attach(frame, classes, alwaysHook)
     return self
   end
   function frame:Relayout() relayout(self) end
+  --- Drive the focus: state. Blazon only creates plain frames and buttons, which never get
+  --- keyboard focus on their own, so whoever owns the focus (an edit box, a list) calls this.
+  function frame:SetFocused(focused)
+    self.bz.state.focus = focused and true or false
+    repaint(self)
+  end
+  function frame:IsFocused() return self.bz.state.focus == true end
   function frame:SetClasses(newClasses)
     self.bz.parsed = P.Parse(newClasses)
     self.bz.classes = newClasses

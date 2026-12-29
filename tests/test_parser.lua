@@ -451,4 +451,9 @@ t.assert_eq(table.concat(r.unknown, " "), "hover:sm:p-4 hover:disabled:banana", 
 t.assert_eq(P.Parse("hover:disabled:italic").unsupported[1], "hover:disabled:italic", "unsupported class behind stacked variants")
 t.assert_eq(P.UnsupportedReason("hover:disabled:italic") ~= nil, true, "UnsupportedReason strips every prefix")
 
+-- focus: is a state, and stacks in priority order
+r = P.Parse("focus:border-2 active:focus:border-4")
+t.assert_eq(r.variants.focus.borderWidth, 2, "focus:border-2")
+t.assert_eq(r.variants["focus:active"].borderWidth, 4, "active:focus: is keyed focus:active")
+
 t.finish()

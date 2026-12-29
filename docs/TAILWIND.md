@@ -37,7 +37,7 @@ Arbitrary values in `[..]` (px and rem lengths, hex and rgb colours, `font-[file
 
 Sizes and insets as a share of the parent (`w-full`, `w-1/2`, `w-[50%]`, `left-1/2`, `inset-full`), `translate-x-*`/`translate-y-*` and `min-w-*`/`max-w-*`/`min-h-*`/`max-h-*`, redrawn when the parent resizes, see [`CLASSES.md`](CLASSES.md).
 
-Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space-y-*`, padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants, also stacked (`hover:disabled:`). Exact class lists: [`CLASSES.md`](CLASSES.md).
+Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space-y-*`, padding, width, height, size, background colour with opacity, border width and colour, border radius (parsed), text colour and size, flex direction, gap, justify, items, and the `hover:`, `disabled:` and `active:` variants, also stacked (`hover:disabled:`), and `focus:`. Exact class lists: [`CLASSES.md`](CLASSES.md).
 
 ## Planned (Tailwind features not covered yet)
 
@@ -45,7 +45,7 @@ Blazon ships no external assets: no fonts, no images, no textures. Everything is
 
 
 - `flex-1`/`grow`/`shrink`, `flex-wrap`.
-- `focus:`, `first:`/`last:`, `group-hover:`.
+- `first:`/`last:`, `group-hover:`.
 - Customising the theme (adding colours and spacing steps), like `tailwind.config.js`.
 
 ### Typography and accessibility
@@ -57,4 +57,5 @@ Which of these can work depends on what the WoW client exposes for text; the fin
 - Planned with a workaround: `underline`/`line-through` (a line drawn with a plain colour texture, no image assets), `font-sans/serif/mono` (a theme map to fonts the client already provides).
 - Expected not to be possible: `font-bold`/`italic` (WoW has no synthetic styles; they would need bold and italic font files, and Blazon does not bundle fonts), `tracking-*` (letter spacing), vertical writing modes, screen-reader support. These will be reported as "valid Tailwind, not supported on WoW" instead of "unknown class".
 - Done: a contrast checker (WCAG ratio, warning in `Config.STRICT`).
-- Planned accessibility helpers: a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`), `focus:` styles so state is never shown by colour alone.
+- Planned accessibility helpers: a global font scale for all `text-*` sizes, a high-contrast palette switch (`contrast-more:`).
+- Done: `focus:` styles, so state is not shown by colour alone (set the state with `SetFocused`).

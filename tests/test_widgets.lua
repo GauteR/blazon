@@ -40,6 +40,20 @@ local lbox = BZ.Box(UIParent, "bg-slate-800")
 lbox:SetClasses("bg-slate-800 hover:active:bg-slate-500")
 t.assert_eq(lbox.mouse, true, "SetClasses with only a stacked variant enables the mouse")
 
+-- focus: is driven by SetFocused and does not capture the mouse on its own
+local fbox = BZ.Box(UIParent, "bg-slate-800 focus:bg-slate-700")
+t.assert_eq(fbox.mouse, nil, "a focus-only Box does not capture the mouse")
+fbox:SetFocused(true)
+t.assert_eq(r(fbox.backdropColor[1]), 0x33, "focus colour after SetFocused(true)")
+t.assert_eq(fbox:IsFocused(), true, "IsFocused reports the state")
+fbox:SetFocused(false)
+t.assert_eq(r(fbox.backdropColor[1]), 0x1e, "base colour after SetFocused(false)")
+local fbtn = BZ.Button(UIParent, "bg-slate-800 focus:bg-slate-700 disabled:bg-slate-900", { text = "x" })
+fbtn:SetFocused(true)
+t.assert_eq(r(fbtn.backdropColor[1]), 0x33, "Button focus colour")
+fbtn:Disable()
+t.assert_eq(r(fbtn.backdropColor[1]), 0x0f, "disabled beats focus")
+
 -- SetClasses swaps styles, and hooks are not duplicated
 box = BZ.Box(UIParent, "bg-slate-800")
 box:SetClasses("bg-slate-700 hover:bg-slate-600")

@@ -1,8 +1,8 @@
 -- Merge a parsed class string with the active interaction states. Pure Lua (no WoW API).
 --
---   Style.Resolve(parsed, { hover = true, active = false, disabled = false }) -> style table
+--   Style.Resolve(parsed, { hover = true, focus = false, active = false, disabled = false }) -> style table
 --
--- Variant priority, lowest to highest: hover, active, disabled. A variant only overrides the
+-- Variant priority, lowest to highest: hover, focus, active, disabled. A variant only overrides the
 -- fields it sets. A stacked variant ("hover:disabled:") applies only when all its states are
 -- active, and beats any entry with fewer states. The result is a fresh table (the cached parse
 -- result is never mutated); nested tables such as padding and colours are shared and must be
@@ -13,6 +13,7 @@ local BZ = Blazon
 BZ.Style = BZ.Style or {}
 local S = BZ.Style
 
+assert(BZ.Parser, "Blazon: Parser.lua must load before Style.lua")
 local ORDER = BZ.Parser.STATE_ORDER
 local RANK = {}
 for rank, name in ipairs(ORDER) do RANK[name] = rank end

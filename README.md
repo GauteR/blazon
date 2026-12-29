@@ -16,7 +16,7 @@ row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "A" }))
 row:Add(BZ.Button(row, "w-16 h-6 bg-slate-700", { text = "B" }))
 ```
 
-The class names, the spacing scale (4px per unit), the colour palette and the `hover:`/`disabled:` variants follow Tailwind, so what you know from the web carries over. It has no user interface of its own: it is a library other addons depend on.
+The class names, the spacing scale (4px per unit), the colour palette and the `hover:`, `focus:`, `active:` and `disabled:` variants (also stacked) follow Tailwind, so what you know from the web carries over. It has no user interface of its own: it is a library other addons depend on.
 
 Status: early work in progress, checked in the Forever client with the demo window. See [`docs/TAILWIND.md`](docs/TAILWIND.md) for what is covered compared with Tailwind, and [`docs/CLASSES.md`](docs/CLASSES.md) for the supported classes.
 
