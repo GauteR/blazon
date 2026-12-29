@@ -86,6 +86,8 @@ t.assert_eq(ic.counter:GetText(), "Clicks: 0", "the counter starts at zero")
 ic.button:Fire("OnClick")
 ic.button:Fire("OnClick")
 t.assert_eq(ic.counter:GetText(), "Clicks: 2", "each click is counted")
+t.assert_eq(ic.disabled.alpha, 0.4, "the disabled icon button is faded")
+t.assert_eq(ic.labelled:GetWidth() >= 150, true, "the labelled button is wide enough for icon and label")
 t.assert_eq(pic(ic.labelled.iconBox).texture, 134414, "the button with a label has its item icon")
 t.assert_eq(ic.labelled:GetText(), "Hearthstone", "and its label")
 

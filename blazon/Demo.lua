@@ -669,11 +669,11 @@ pages[10] = { name = "Icons", build = function(page)
     "size-10 bg-slate-800 border border-slate-600 hover:border-amber-400 active:bg-slate-600 icon-[spell:%d] hover:icon-[spell:%d]",
     SPELL, SPELL2))
   row2:Add(iconButton)
-  local offButton = BZ.Button(row2, "size-10 bg-slate-800 border border-slate-600 disabled:border-slate-800 icon-[spell:" .. SPELL .. "]")
+  local offButton = BZ.Button(row2, "size-10 bg-slate-800 border border-slate-600 disabled:opacity-40 icon-[spell:" .. SPELL .. "]")
   offButton:Disable()
   row2:Add(offButton)
   -- an icon and a label: the icon is a child Box on the left, the label stays centred
-  local labelled = BZ.Button(row2, "w-32 h-10 bg-slate-700 border border-slate-500 text-white hover:bg-slate-600", { text = "Hearthstone" })
+  local labelled = BZ.Button(row2, "w-44 h-10 bg-slate-700 border border-slate-500 text-white hover:bg-slate-600", { text = "Hearthstone" })
   labelled.iconBox = BZ.Box(labelled, "absolute left-[4px] top-[4px] size-8 icon-[item:" .. ITEM .. "]")
   row2:Add(labelled)
   local counter = say(page, COL2, 440, "text-xs text-white", "Clicks: 0")
@@ -685,7 +685,7 @@ pages[10] = { name = "Icons", build = function(page)
   cap(page, COL2, 456, "Button with size-10 icon-[spell:133] hover:icon-[spell:2061]; the second one is disabled. The third has a child Box with an icon class beside the label.")
   Demo.icons = { spell = spell, item = item, atlas = atlas, texture = texture, plain = plain, tint = tinted,
     faded = faded, swap = swap, inline = inline, missing = missing, coded = coded, codedGrey = codedGrey,
-    button = iconButton, counter = counter, labelled = labelled } -- for tests
+    button = iconButton, disabled = offButton, counter = counter, labelled = labelled } -- for tests
 end }
 
 local function build()
