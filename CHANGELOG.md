@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Blazon.Theme.Extend` with custom colours: add or override colours, flat or nested like `tailwind.config.js` (#8)
 - `Theme.Extend` also takes `spacing`, `borderRadius` and `fontSize`, e.g. `p-gutter`, `rounded-card`, `text-hero` (#8)
 
+### Fixed
+
+- demo: long captions wrap inside the window instead of running past its edge
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
