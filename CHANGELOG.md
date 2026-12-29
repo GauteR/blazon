@@ -5,16 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
-
-- demo: captions are left-aligned, so two side by side (colour pairs) no longer overlap
-
-## [0.4.0] - 2026-12-29
-
 ### Added
 
 - `Blazon.Scroll(parent, classes, opts)`: a scrollable area with a content Box, mouse-wheel scrolling and a thin scroll bar that hides while the content fits (`SetContentHeight`, `GetScroll`, `SetScroll`, `ScrollBy`, `GetScrollRange`)
 - `Blazon.Icon(parent, classes, opts)`: a picture in a styled frame (`SetTexture`, `SetTexCoord`, `SetDesaturated`); the picture stays inside the border when `SetClasses` changes it
+
+### Fixed
+
+- demo: captions are left-aligned, so two side by side (colour pairs) no longer overlap
 
 ## [0.4.0] - 2026-12-29
 
