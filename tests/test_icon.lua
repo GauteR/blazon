@@ -141,4 +141,13 @@ t.assert_eq(#lines2, 1, "still a warning for a box without an icon")
 BZ.Config.STRICT = false
 DEFAULT_CHAT_FRAME = nil
 
+-- a lookup that failed is tried again on the next paint
+local known = false
+C_Spell.GetSpellTexture = function(id) if id == 4242 and known then return 555 end return ({ [1234] = 136243, [2] = 136244 })[id] end
+box = BZ.Box(UIParent, "size-6 icon-[spell:4242] hover:text-red-400")
+t.assert_eq(icon(box).texture, QUESTION, "an unknown spell shows the question mark first")
+known = true
+box:Fire("OnEnter")
+t.assert_eq(icon(box).texture, 555, "and the real icon once the client knows it")
+
 t.finish()

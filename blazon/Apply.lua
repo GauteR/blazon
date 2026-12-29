@@ -643,8 +643,12 @@ local function paintIcon(frame, style, st)
   end
   local key = icon.kind .. ":" .. tostring(icon.value)
   if st.iconKey ~= key then
-    if not setIconTexture(tex, icon) then reportIcon(icon) end
-    st.iconKey = key
+    if setIconTexture(tex, icon) then
+      st.iconKey = key
+    else
+      reportIcon(icon)
+      st.iconKey = nil -- not cached: tried again on the next paint, in case the client knows it by then
+    end
   end
   local tint = style.textColor or WHITE_TINT
   tex:SetVertexColor(tint[1], tint[2], tint[3], tint[4] or 1)

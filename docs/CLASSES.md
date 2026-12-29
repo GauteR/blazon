@@ -142,7 +142,8 @@ BZ.Box(parent, string.format("size-6 icon-[item:%d] hover:icon-[item:%d]", itemI
 - `text-<colour>` tints the picture (`SetVertexColor`); without a text colour it is shown as it is. `text-white/50` also makes it half see-through. `opacity-N` fades the whole frame.
 - Spell, item and texture icons are cropped by 8% on every side (`SetTexCoord(0.08, 0.92, 0.08, 0.92)`) to hide the edge that is part of the client's icon art. Atlases are not cropped.
 - A later icon class replaces an earlier one, also behind a variant, so `hover:icon-[...]` swaps the picture and leaving the frame brings the first one back. A frame whose style has no icon any more hides it.
-- A spell or item ID or an atlas the client does not know shows the question mark icon. With `Config.STRICT = true` the class is reported once in chat.
+- A spell or item ID or an atlas the client does not know shows the question mark icon. With `Config.STRICT = true` the class is reported once in chat. It is looked up again each time the frame is restyled, so it turns into the real icon once the client knows it.
+- The picture is a plain rectangle: on a `rounded-*` frame it is not cut to the corners.
 - `Blazon.Icon` is still there for a frame with a picture you set from code (`SetTexture`). The class works on any Box, Button, Panel or Window.
 - Not supported: SVG, a bundled icon set, rotating the picture. An atlas name or texture path is not checked until the style is applied in game: use only names that exist in your client.
 
