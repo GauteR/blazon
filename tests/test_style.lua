@@ -62,4 +62,13 @@ t.assert_eq(s.topPct .. "/" .. tostring(s.top), "1/nil", "hover percentage inset
 s = S.Resolve(BZ.Parser.Parse("translate-x-2 hover:-translate-x-1/2"), { hover = true })
 t.assert_eq(s.translateXPct .. "/" .. tostring(s.translateX), "-0.5/nil", "hover translate replaces the base pixels")
 
+-- stacked variants: all states must be active; more states win; a stack beats its parts
+local stack = BZ.Parser.Parse("bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 hover:disabled:bg-slate-500")
+t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true }))), "334155", "stack ignored when only hover holds")
+t.assert_eq(hex(bgOf(S.Resolve(stack, { disabled = true }))), "0f172a", "stack ignored when only disabled holds")
+t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true, disabled = true }))), "64748b", "stack beats its single states")
+t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true, active = true }))), "334155", "inactive state leaves the stack off")
+local two = BZ.Parser.Parse("hover:active:bg-slate-500 disabled:bg-slate-900")
+t.assert_eq(hex(bgOf(S.Resolve(two, { hover = true, active = true, disabled = true }))), "64748b", "more states beat a higher single priority")
+
 t.finish()

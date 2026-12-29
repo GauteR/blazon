@@ -10,7 +10,7 @@ Forever (`Interface: 16001`) only.
 | --- | --- |
 | Class string | A space-separated list of utility classes, e.g. `"p-4 bg-slate-800 rounded"` |
 | Utility class | One class that sets one style property, e.g. `p-4`, named as in Tailwind CSS |
-| Variant | A prefix that makes a utility conditional, e.g. `hover:`. Supported: `hover`, `disabled`, `active` |
+| Variant | A prefix that makes a utility conditional, e.g. `hover:`. Supported: `hover`, `disabled`, `active`, alone or stacked (`hover:disabled:`) |
 | Style table | The parsed result for a set of classes: plain Lua fields such as `padding`, `bg`, `radius` |
 | Token | A named design value (colour, spacing step, radius, font size) |
 

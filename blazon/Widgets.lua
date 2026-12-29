@@ -125,8 +125,7 @@ local function repaint(frame)
 end
 
 local function hasStateVariants(parsed)
-  local v = parsed.variants
-  return v.hover ~= nil or v.active ~= nil or v.disabled ~= nil
+  return next(parsed.variants) ~= nil -- single states and stacks alike
 end
 
 -- HookScript keeps these handlers when callers later SetScript their own OnEnter/OnLeave.
