@@ -73,6 +73,16 @@ local FONT_SIZE = {
   xs = 12, sm = 14, base = 16, lg = 18, xl = 20, ["2xl"] = 24, ["3xl"] = 30,
 }
 
+-- Font families (font-sans, font-serif, font-mono): faces the client already ships, no bundled
+-- fonts. Sans follows the locale (STANDARD_TEXT_FONT). Serif is MORPHEUS, a calligraphic face.
+-- The client ships no fixed-width face, so mono is ARIALN, a narrow sans: the closest available,
+-- not truly monospace.
+local FONT_FAMILY = {
+  serif = "Fonts\\MORPHEUS.TTF",
+  mono = "Fonts\\ARIALN.TTF",
+}
+local FALLBACK_SANS = "Fonts\\FRIZQT__.TTF"
+
 local function fromHex(hex, alpha)
   return {
     tonumber(hex:sub(1, 2), 16) / 255,
@@ -112,6 +122,12 @@ end
 -- Radius suffix ("", "lg", "full") -> pixels, or nil.
 function T.Radius(suffix)
   return RADIUS[suffix]
+end
+
+-- Family name ("sans", "serif", "mono") -> font file path, or nil.
+function T.FontFamily(name)
+  if name == "sans" then return STANDARD_TEXT_FONT or FALLBACK_SANS end
+  return FONT_FAMILY[name]
 end
 
 -- Font size suffix ("sm", "base") -> pixels, or nil.

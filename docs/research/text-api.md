@@ -175,9 +175,9 @@ Sources:
 | underline | workaround | Texture line sized from `GetStringWidth`; single line only |
 | line-through | workaround | Same technique as underline, positioned at mid-height |
 | tracking-* | not possible | No letter-spacing API. `SetSpacing` is line spacing. Per-character FontStrings are a costly emulation |
-| font-sans | supported natively | `STANDARD_TEXT_FONT` (FRIZQT__) or ARIALN |
-| font-serif | workaround | Shipped `MORPHEUS.TTF` (decorative) or `SKURRI.TTF`; neither is a general-purpose serif. Verify they are readable at small sizes |
-| font-mono | not possible (shipped) | No fixed-width face shipped. Only a bundled font could provide it; `monochrome` flag is not monospace |
+| font-sans | supported natively (implemented) | `STANDARD_TEXT_FONT` (FRIZQT__) or ARIALN |
+| font-serif | workaround (implemented as MORPHEUS) | Shipped `MORPHEUS.TTF` (decorative) or `SKURRI.TTF`; neither is a general-purpose serif. Verify they are readable at small sizes |
+| font-mono | not possible (shipped); implemented as ARIALN, the closest available | No fixed-width face shipped. Only a bundled font could provide it; `monochrome` flag is not monospace |
 
 ## Unverified / needs an in-game check
 

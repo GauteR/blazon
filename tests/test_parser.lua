@@ -160,8 +160,8 @@ t.assert_eq(#r.unknown + #r.unsupported, 0, "font-normal and not-italic are acce
 t.assert_eq(next(r.base), nil, "and change nothing")
 
 -- valid Tailwind that WoW cannot do: reported as unsupported with a reason, not as unknown
-r = P.Parse("font-bold italic tracking-wide font-mono p-2")
-t.assert_eq(table.concat(r.unsupported, " "), "font-bold italic tracking-wide font-mono", "unsupported classes are listed in order")
+r = P.Parse("font-bold italic tracking-wide p-2")
+t.assert_eq(table.concat(r.unsupported, " "), "font-bold italic tracking-wide", "unsupported classes are listed in order")
 t.assert_eq(#r.unknown, 0, "unsupported classes are not unknown")
 t.assert_eq(r.base.padding ~= nil, true, "supported classes next to them still apply")
 t.assert_eq(type(P.UnsupportedReason("tracking-widest")), "string", "unsupported classes have a reason")
@@ -471,5 +471,16 @@ t.assert_eq(P.Parse("group-peek:p-1").unknown[1], "group-peek:p-1", "an unknown 
 
 t.assert_eq(P.Parse("group-hover:italic").usesGroup, nil, "a rejected class does not mark group use")
 t.assert_eq(P.Parse("first:italic").structural, nil, "or structural use")
+
+-- font families
+t.assert_eq(P.Parse("font-sans").base.fontFamily, "sans", "font-sans")
+t.assert_eq(P.Parse("font-serif").base.fontFamily, "serif", "font-serif")
+t.assert_eq(P.Parse("font-mono").base.fontFamily, "mono", "font-mono")
+r = P.Parse("font-mono font-sans")
+t.assert_eq(r.base.fontFamily, "sans", "the later family wins")
+r = P.Parse("font-mono hover:font-serif")
+t.assert_eq(r.base.fontFamily .. "/" .. r.variants.hover.fontFamily, "mono/serif", "font family behind a variant")
+t.assert_eq(#r.unknown + #r.unsupported, 0, "font families are neither unknown nor unsupported")
+t.assert_eq(P.UnsupportedReason("font-mono"), nil, "font-mono has no unsupported reason")
 
 t.finish()

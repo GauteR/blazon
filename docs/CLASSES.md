@@ -101,6 +101,7 @@ Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem
 
 - Lengths are `px` or `rem` (1rem = 16px). A bare `0` is allowed. Not supported: `em`, `calc()`, negative values. A percentage (`w-[50%]`) is only valid in sizes, see [Sizes](#sizes).
 - Colours work for every colour class (`bg-`, `border-`, `text-`, `text-shadow-`): `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(30,41,59)`, `rgba(255,0,0,0.5)` (commas, no spaces). `bg-[#1e293b]/50` sets the alpha. `text-[length:18px]` and `text-[color:#fff]` pick the type when needed, as in Tailwind.
+- `font-sans`, `font-serif` and `font-mono` pick a face the client already ships: sans is the client's standard font (`STANDARD_TEXT_FONT`, so it follows the locale), serif is `MORPHEUS.TTF`, and mono is `ARIALN.TTF`. The client ships no fixed-width font, so `font-mono` is the closest available face (a narrow sans), not truly monospace. Size and flags are kept; removing the class restores the original face. An explicit `font-[file]` wins over a family.
 - `font-[Fonts/ARIALN.TTF]` sets the font file, from a file the client already has (nothing is bundled). It must end in `.ttf` or `.otf`. Forward slashes are turned into backslashes. Unlike Tailwind, underscores are not turned into spaces, so `FRIZQT__.TTF` works. A path the client rejects leaves the font unchanged.
 - An invalid arbitrary value is reported as an unknown class.
 
@@ -111,7 +112,7 @@ Like Tailwind, a value in square brackets replaces a token: `w-[13px]`, `h-[2rem
 - `leading-*` is converted to WoW's extra line spacing (line height minus font size, never negative), so it is approximate.
 - `truncate` and `whitespace-nowrap` turn word wrap off; `line-clamp-N` limits the number of lines. Whether the client draws an ellipsis is unverified.
 - Case transforms cover ASCII and Latin-1 letters (Nordic, German, French, Spanish and similar) and never touch colour codes, textures or links. Other scripts are left unchanged. Text set through `SetText` on a `BZ.Text` or a `BZ.Button` is transformed; the original text is kept and returns when the class is removed.
-- Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`, `font-mono`) is reported in `result.unsupported` with a reason (`BZ.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
+- Valid Tailwind that WoW cannot do (`font-bold` and the other weights, `italic`, `tracking-*`) is reported in `result.unsupported` with a reason (`BZ.Parser.UnsupportedReason(class)`), and in chat when `Config.STRICT` is on. `font-normal` and `not-italic` are accepted as no-ops.
 
 Details on what the client supports: [the text API research notes](https://github.com/GauteR/blazon/blob/main/docs/research/text-api.md).
 

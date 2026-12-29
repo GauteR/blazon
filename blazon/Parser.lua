@@ -45,7 +45,6 @@ local WEIGHTS = {
 local REASON_WEIGHT = "WoW fonts have no weights or synthetic bold, and this library bundles no fonts"
 local REASON_ITALIC = "WoW has no synthetic italic, and this library bundles no fonts"
 local REASON_TRACKING = "WoW has no letter-spacing API"
-local REASON_MONO = "the client ships no monospace font"
 
 -- Frame strata names for z-[name]. A WoW extension: Tailwind's z-index is a number.
 local STRATA = {
@@ -79,7 +78,6 @@ function P.UnsupportedReason(cls)
     utility = rest
   end
   if utility == "italic" then return REASON_ITALIC end
-  if utility == "font-mono" then return REASON_MONO end
   if utility:match("^tracking%-") then return REASON_TRACKING end
   local weight = utility:match("^font%-(%a+)$")
   if weight and WEIGHTS[weight] then return REASON_WEIGHT end
@@ -483,6 +481,13 @@ local function applyUtility(style, cls)
     local n = rest:match("^%d+$") or (V.Bracket(rest) or ""):match("^%d+$")
     if not n then return false end
     style.maxLines = tonumber(n)
+    return true
+  end
+
+  -- font-sans, font-serif, font-mono: a theme map to fonts the client already ships (Tokens.FontFamily).
+  local family = cls:match("^font%-(%a+)$")
+  if family == "sans" or family == "serif" or family == "mono" then
+    style.fontFamily = family
     return true
   end
 
