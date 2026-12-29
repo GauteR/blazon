@@ -247,7 +247,7 @@ A.Text(dfs, resolved(BZ, "text-red-500 underline"))
 t.assert_eq(#lines(box), 1, "underline draws one line")
 local ul = lines(box)[1]
 t.assert_eq(ul.w .. "x" .. ul.h, "80x1", "the line is as wide as the text and 1px thick")
-t.assert_eq(ul.point[1] .. " " .. ul.point[3] .. " " .. ul.point[5], "CENTER CENTER -5", "anchored to the text, below the middle")
+t.assert_eq(ul.point[1] .. " " .. ul.point[3] .. " " .. ul.point[5], "CENTER CENTER -7", "anchored to the text, below the middle")
 t.assert_eq(ul.point[2] == dfs, true, "anchored to the font string")
 t.assert_color(ul.color, { 239 / 255, 68 / 255, 68 / 255, 1 }, "the line has the text colour")
 A.Text(dfs, resolved(BZ, "text-blue-500 underline"))

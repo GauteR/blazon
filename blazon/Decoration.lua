@@ -12,8 +12,8 @@ local D = BZ.Decoration
 
 local THICKNESS = 1
 -- Offsets as a share of the font size, from the vertical middle of the text.
-local UNDERLINE_DROP = 0.45
-local LINE_THROUGH_RISE = 0.1
+local UNDERLINE_DROP = 0.6
+local LINE_THROUGH_RISE = 0
 -- A line of text is a little taller than its font size; two lines are not.
 local SINGLE_LINE_FACTOR = 1.5
 

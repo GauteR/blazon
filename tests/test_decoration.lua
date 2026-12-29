@@ -11,20 +11,20 @@ end
 
 -- underline sits below the text, line-through through its middle; both are 1px thick
 t.assert_eq(fmt(D.Layout("underline", { size = 12, textWidth = 80, justifyH = "LEFT", justifyV = "MIDDLE" })),
-  "LEFT 0,-5 80x1", "underline, left, middle")
+  "LEFT 0,-7 80x1", "underline, left, middle")
 t.assert_eq(fmt(D.Layout("line-through", { size = 12, textWidth = 80, justifyH = "LEFT", justifyV = "MIDDLE" })),
-  "LEFT 0,1 80x1", "line-through, left, middle")
+  "LEFT 0,0 80x1", "line-through, left, middle")
 
 -- anchors follow the justification
 t.assert_eq(D.Layout("underline", { size = 12, textWidth = 40, justifyH = "CENTER", justifyV = "MIDDLE" }).point, "CENTER", "centre, middle")
 t.assert_eq(D.Layout("underline", { size = 12, textWidth = 40, justifyH = "RIGHT", justifyV = "MIDDLE" }).point, "RIGHT", "right, middle")
 t.assert_eq(fmt(D.Layout("underline", { size = 12, textWidth = 40, justifyH = "LEFT", justifyV = "TOP" })),
-  "TOPLEFT 0,-11 40x1", "top: the text starts at the top edge")
+  "TOPLEFT 0,-13 40x1", "top: the text starts at the top edge")
 t.assert_eq(fmt(D.Layout("underline", { size = 12, textWidth = 40, justifyH = "RIGHT", justifyV = "BOTTOM" })),
-  "BOTTOMRIGHT 0,1 40x1", "bottom: the text ends at the bottom edge")
+  "BOTTOMRIGHT 0,-1 40x1", "bottom: the text ends at the bottom edge")
 
 -- scales with the font size
-t.assert_eq(D.Layout("underline", { size = 24, textWidth = 40, justifyH = "LEFT", justifyV = "MIDDLE" }).y, -11, "underline offset grows with the size")
+t.assert_eq(D.Layout("underline", { size = 24, textWidth = 40, justifyH = "LEFT", justifyV = "MIDDLE" }).y, -14, "underline offset grows with the size")
 
 -- the line never runs past a box that clips the text
 t.assert_eq(D.Layout("underline", { size = 12, textWidth = 200, boxWidth = 100, justifyH = "LEFT", justifyV = "MIDDLE" }).w, 100, "width is capped at the box")
