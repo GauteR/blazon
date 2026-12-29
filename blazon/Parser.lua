@@ -266,7 +266,7 @@ local function applyIcon(style, cls)
   if not inner then return false end
   local kind, value = inner:match("^(%a+):(.+)$")
   if ICON_ID_KINDS[kind] then
-    local id = tonumber(value:match("^%d+$") or "")
+    local id = #value <= 9 and tonumber(value:match("^%d+$") or "") -- 9 digits: well above any real ID
     if not id or id < 1 then return false end
     style.icon = { kind = kind, value = id }
     return true
