@@ -495,4 +495,10 @@ r = P.Parse("underline hover:no-underline")
 t.assert_eq(tostring(r.base.underline) .. "/" .. tostring(r.variants.hover.underline), "true/false", "no-underline behind a variant")
 t.assert_eq(#P.Parse("underline line-through no-underline").unknown, 0, "decoration classes are known")
 
+-- icon-[kind:value]
+r = P.Parse("icon-[spell:1234]")
+t.assert_eq(r.base.icon and r.base.icon.kind, "spell", "icon-[spell:ID] sets the kind")
+t.assert_eq(r.base.icon and r.base.icon.value, 1234, "icon-[spell:ID] keeps the ID as a number")
+t.assert_eq(#r.unknown, 0, "icon-[spell:ID] is a known class")
+
 t.finish()

@@ -253,6 +253,32 @@ local function applyMargin(style, cls)
   return true
 end
 
+-- icon-[spell:1234], icon-[item:19019], icon-[atlas:name], icon-[texture:Interface/Icons/Foo]: a
+-- picture the client already has. Spell and item take a positive ID; texture paths take forward
+-- slashes, stored with backslashes. Returns true/false when the class is an icon class, nil if not.
+local ICON_ID_KINDS = { spell = true, item = true }
+local ICON_NAME_KINDS = { atlas = true, texture = true }
+
+local function applyIcon(style, cls)
+  local token = cls:match("^icon%-(.+)$")
+  if not token then return nil end
+  local inner = V.Bracket(token)
+  if not inner then return false end
+  local kind, value = inner:match("^(%a+):(.+)$")
+  if ICON_ID_KINDS[kind] then
+    local id = tonumber(value:match("^%d+$") or "")
+    if not id or id < 1 then return false end
+    style.icon = { kind = kind, value = id }
+    return true
+  end
+  if ICON_NAME_KINDS[kind] then
+    if kind == "texture" then value = value:gsub("/", "\\") end
+    style.icon = { kind = kind, value = value }
+    return true
+  end
+  return false
+end
+
 -- Apply one utility class to a style table. Returns true when recognised.
 local function applyUtility(style, cls)
   if POSITIONS[cls] then
@@ -316,6 +342,8 @@ local function applyUtility(style, cls)
   handled = applyLayer(style, cls)
   if handled ~= nil then return handled end
   handled = applyTranslate(style, cls)
+  if handled ~= nil then return handled end
+  handled = applyIcon(style, cls)
   if handled ~= nil then return handled end
 
   -- padding: p-4, px-2, pt-0 ...
