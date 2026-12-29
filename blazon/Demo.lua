@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes, variants, icons)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes, variants, icons, atlases)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -63,7 +63,7 @@ end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
-local TAB = "w-[62px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+local TAB = "w-[56px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
   .. "hover:bg-slate-700 active:bg-slate-500"
 local CHIP = "w-8 h-5 bg-blue-500"
 
@@ -686,6 +686,122 @@ pages[10] = { name = "Icons", build = function(page)
   Demo.icons = { spell = spell, item = item, atlas = atlas, texture = texture, plain = plain, tint = tinted,
     faded = faded, swap = swap, inline = inline, missing = missing, coded = coded, codedGrey = codedGrey,
     button = iconButton, disabled = offButton, counter = counter, labelled = labelled } -- for tests
+end }
+
+-- Every atlas the client lists (C_Texture.GetAtlasElements), filterable, 36 to a page. Click a row to print its
+-- icon-[atlas:...] class in chat; Copy puts the filtered names in a box to select and copy.
+local ATLAS_ROWS, ATLAS_ROW_H = 36, 26
+
+pages[11] = { name = "Atlases", build = function(page)
+  local names = (C_Texture and C_Texture.GetAtlasElements and C_Texture.GetAtlasElements()) or {}
+  local lower = {}
+  local filtered, first = names, 1
+  local atlases = {}
+  Demo.atlases = atlases -- for tests
+
+  local box = put(page, 12, 8, "w-[220px] h-[24px] bg-slate-900 border border-slate-600 focus:border-amber-400")
+  local search = CreateFrame("EditBox", nil, box)
+  search:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -4)
+  search:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -6, 4)
+  search:SetFontObject("GameFontHighlightSmall")
+  search:SetAutoFocus(false)
+  search:SetMaxLetters(60)
+  local prev = BZ.Button(page, "absolute left-[244px] top-[8px] w-[48px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Prev" })
+  local nxt = BZ.Button(page, "absolute left-[296px] top-[8px] w-[48px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Next" })
+  local count = say(page, 356, 13, "w-[200px] text-xs text-slate-400 text-left", "")
+  local copy = BZ.Button(page, "absolute left-[588px] top-[8px] w-[80px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Copy names" })
+
+  local rows = {}
+  local half = ATLAS_ROWS / 2
+  for i = 1, ATLAS_ROWS do
+    local col, line = math.floor((i - 1) / half), (i - 1) % half
+    local frame = BZ.Button(page, string.format(
+      "absolute left-[%dpx] top-[%dpx] w-[323px] h-[%dpx] bg-slate-800 hover:bg-slate-700 active:bg-slate-600",
+      12 + col * 333, 40 + line * ATLAS_ROW_H, ATLAS_ROW_H - 2), { text = "" })
+    local iconBox = BZ.Box(frame, "absolute left-[3px] top-[3px] size-5")
+    local nameText = say(frame, 30, 3, "w-[288px] text-xs text-white text-left", "")
+    rows[i] = { frame = frame, iconBox = iconBox, nameText = nameText }
+    frame:SetScript("OnClick", function()
+      if rows[i].name then print("icon-[atlas:" .. rows[i].name .. "]") end
+    end)
+  end
+
+  local function refresh()
+    local total = #filtered
+    for i, row in ipairs(rows) do
+      local name = filtered[first + i - 1]
+      row.name = name
+      if name then
+        row.frame:Show()
+        row.iconBox:SetClasses("absolute left-[3px] top-[3px] size-5 icon-[atlas:" .. name .. "]")
+        row.nameText:SetText(name)
+      else
+        row.frame:Hide()
+      end
+    end
+    local last = math.min(first + ATLAS_ROWS - 1, total)
+    count:SetText(total == 0 and "0 of 0" or string.format("%d-%d of %d", first, last, total))
+    if first > 1 then prev:Enable() else prev:Disable() end
+    if last < total then nxt:Enable() else nxt:Disable() end
+  end
+
+  local function setFilter(text)
+    text = (text or ""):lower()
+    first = 1
+    if text == "" then
+      filtered = names
+    else
+      if #lower == 0 then for i, n in ipairs(names) do lower[i] = n:lower() end end
+      filtered = {}
+      for i, n in ipairs(names) do
+        if lower[i]:find(text, 1, true) then filtered[#filtered + 1] = n end
+      end
+    end
+    refresh()
+  end
+  search:SetScript("OnTextChanged", function(self) setFilter(self:GetText()) end)
+  search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  search:SetScript("OnEditFocusGained", function() box:SetFocused(true) end)
+  search:SetScript("OnEditFocusLost", function() box:SetFocused(false) end)
+  prev:SetScript("OnClick", function()
+    first = math.max(1, first - ATLAS_ROWS)
+    refresh()
+  end)
+  nxt:SetScript("OnClick", function()
+    if first + ATLAS_ROWS <= #filtered then first = first + ATLAS_ROWS end
+    refresh()
+  end)
+
+  -- a box with every filtered name, one per line, selected so Ctrl+C copies it
+  local panel = put(page, 12, 40, "w-[656px] h-[500px] bg-slate-900 border border-slate-500 hidden")
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
+  scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -28, 36)
+  local copyBox = CreateFrame("EditBox", nil, scroll)
+  copyBox:SetMultiLine(true)
+  copyBox:SetAutoFocus(false)
+  copyBox:SetFontObject("GameFontHighlightSmall")
+  copyBox:SetMaxLetters(0)
+  copyBox:SetMaxBytes(0)
+  copyBox:SetWidth(610)
+  scroll:SetScrollChild(copyBox)
+  local close = BZ.Button(panel, "absolute left-[8px] top-[466px] w-[64px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600", { text = "Close" })
+  say(panel, 84, 472, "w-[540px] text-xs text-slate-400 text-left", "Ctrl+A, Ctrl+C to copy. Escape or Close to go back.")
+  close:SetScript("OnClick", function() panel:SetClasses("absolute left-[12px] top-[40px] w-[656px] h-[500px] bg-slate-900 border border-slate-500 hidden") end)
+  copyBox:SetScript("OnEscapePressed", function() close:Fire("OnClick") end)
+  copy:SetScript("OnClick", function()
+    copyBox:SetText(table.concat(filtered, "\n"))
+    panel:SetClasses("absolute left-[12px] top-[40px] w-[656px] h-[500px] bg-slate-900 border border-slate-500")
+    copyBox:SetFocus()
+    copyBox:HighlightText()
+  end)
+
+  if #names == 0 then
+    say(page, 12, 48, "w-[640px] text-xs text-slate-400 text-left", "C_Texture.GetAtlasElements is not available in this client.")
+  end
+  atlases.search, atlases.prev, atlases.next, atlases.count, atlases.copy = search, prev, nxt, count, copy
+  atlases.rows, atlases.copyBox = rows, copyBox
+  refresh()
 end }
 
 local function build()

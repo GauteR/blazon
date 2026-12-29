@@ -16,7 +16,11 @@ local env = fakes.install()
 -- Client API stubs for the Icons page: unknown IDs and atlases return nil, like the client.
 C_Spell = { GetSpellTexture = function(id) return ({ [133] = 135812, [2061] = 135907 })[id] end }
 C_Item = { GetItemIconByID = function(id) return ({ [6948] = 134414 })[id] end }
-C_Texture = { GetAtlasInfo = function(name) return (name == "common-icon-checkmark" or name == "common-icon-redx") and { width = 16, height = 16 } or nil end }
+local ATLASES, known = {}, { ["common-icon-redx"] = true }
+for i = 1, 100 do ATLASES[i] = string.format("atlas-%03d", i); known[ATLASES[i]] = true end
+ATLASES[#ATLASES + 1] = "common-icon-checkmark"; known["common-icon-checkmark"] = true
+ATLASES[#ATLASES + 1] = "Common-Icon-RedX"; known["Common-Icon-RedX"] = true
+C_Texture = { GetAtlasElements = function() return ATLASES end, GetAtlasInfo = function(name) return known[name] and { width = 16, height = 16 } or nil end }
 Blazon = nil
 dofile(dir .. "/../blazon/Config.lua")
 Blazon.Config.DEMO = true
@@ -43,7 +47,7 @@ for i = 1, 20 do
   local ok = Demo.Select(i)
   if ok then pagesCount = pagesCount + 1 end
 end
-t.assert_eq(pagesCount, 10, "ten pages")
+t.assert_eq(pagesCount, 11, "eleven pages")
 t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
 t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
 t.assert_eq(Demo.current, 5, "text is page 5")
@@ -90,6 +94,42 @@ t.assert_eq(ic.disabled.alpha, 0.4, "the disabled icon button is faded")
 t.assert_eq(ic.labelled:GetWidth() >= 150, true, "the labelled button is wide enough for icon and label")
 t.assert_eq(pic(ic.labelled.iconBox).texture, 134414, "the button with a label has its item icon")
 t.assert_eq(ic.labelled:GetText(), "Hearthstone", "and its label")
+
+-- Atlases page: a browser for every atlas name the client lists
+t.assert_eq(Demo.Select("atlases"), true, "the Atlases page can be selected by name")
+t.assert_eq(Demo.current, 11, "atlases is page 11")
+local at = Demo.atlases
+local function rowName(i) return at.rows[i].nameText:GetText() end
+t.assert_eq(at.count:GetText(), "1-" .. #at.rows .. " of 102", "the counter shows the first page and the total")
+t.assert_eq(rowName(1), "atlas-001", "the first row is the first atlas")
+t.assert_eq(pic(at.rows[1].iconBox).atlas, "atlas-001", "and its picture is that atlas")
+at.next:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-" .. string.format("%03d", #at.rows + 1), "Next shows the following names")
+at.prev:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-001", "Prev goes back")
+at.prev:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-001", "Prev stops at the first page")
+at.search:SetText("redx")
+at.search:Fire("OnTextChanged")
+t.assert_eq(at.count:GetText(), "1-1 of 1", "the filter ignores case and narrows the list")
+t.assert_eq(rowName(1), "Common-Icon-RedX", "and shows the match")
+t.assert_eq(at.rows[2].frame:IsShown(), false, "unused rows are hidden")
+at.search:SetText("nothing-like-this")
+at.search:Fire("OnTextChanged")
+t.assert_eq(at.count:GetText(), "0 of 0", "no match says so")
+at.search:SetText("icon")
+at.search:Fire("OnTextChanged")
+at.copy:Fire("OnClick")
+t.assert_eq(at.copyBox:GetText(), "common-icon-checkmark\nCommon-Icon-RedX", "Copy puts every filtered name in a box, one per line")
+t.assert_eq(at.copyBox.highlighted, true, "and selects it")
+at.search:SetText("")
+at.search:Fire("OnTextChanged")
+local printed
+local realPrint = print
+print = function(...) printed = table.concat({ ... }, " ") end
+at.rows[1].frame:Fire("OnClick")
+print = realPrint
+t.assert_eq(printed, "icon-[atlas:atlas-001]", "clicking a row prints its class")
 
 -- Ten tabs fit in the window: the last one ends inside the page width (12px margin)
 do
@@ -197,7 +237,7 @@ do
       end
       dofile(dir .. "/../blazon/" .. FILES[i])
       SlashCmdList.BZDEMO("")
-      for page = 1, 10 do Blazon.Demo.Select(page) end
+      for page = 1, 11 do Blazon.Demo.Select(page) end
       t.assert_eq(#captions > 10, true, "the demo pages have captions")
       local worst
       for _, classes in ipairs(captions) do
