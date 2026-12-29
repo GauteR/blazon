@@ -571,8 +571,8 @@ pages[9] = { name = "Variants", build = function(page)
   local chips = put(page, 12, 176, "flex gap-1")
   local function addChip() chips:Add(BZ.Box(chips, "w-10 h-6 bg-slate-600 first:bg-green-500 last:bg-red-500")) end
   for _ = 1, 4 do addChip() end
-  local count = 4
-  local more = BZ.Button(page, "absolute left-[252px] top-[172px] " .. BUTTON, { text = "Add one" })
+  local count = 4 -- 8 chips are 352px wide: the button sits to the right of that
+  local more = BZ.Button(page, "absolute left-[380px] top-[172px] " .. BUTTON, { text = "Add one" })
   more:SetScript("OnClick", function()
     if count >= 8 then return end
     count = count + 1
