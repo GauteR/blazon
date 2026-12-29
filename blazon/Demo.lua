@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes, variants, icons, atlases)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -63,7 +63,7 @@ end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
-local TAB = "w-[68px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+local TAB = "w-[56px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
   .. "hover:bg-slate-700 active:bg-slate-500"
 local CHIP = "w-8 h-5 bg-blue-500"
 
@@ -599,6 +599,209 @@ pages[9] = { name = "Variants", build = function(page)
   cardFocus:SetScript("OnClick", function() card:SetFocused(not card:IsFocused()) end)
   cap(page, 12, 324, "square: group-hover:bg-amber-400 group-focus:bg-green-500 group-active:bg-red-500")
   Demo.variants = { off = off, focusBox = focusBox, chips = chips, card = card } -- for tests
+end }
+
+-- Icons come from the game client: Blazon ships none. Fixed IDs, so the page looks the same every time.
+local SPELL, SPELL2, ITEM = 133, 2061, 6948
+local MISSING_SPELL = 999999
+
+pages[10] = { name = "Icons", build = function(page)
+  -- a caption with its own width, for the narrow left column
+  local function capw(x, y, w, text)
+    return say(page, x, y, string.format("w-[%dpx] text-xs text-slate-400 text-left", w), text)
+  end
+  local function source(y, classes)
+    local box = put(page, 12, y, "size-8 " .. classes)
+    capw(56, y + 8, 262, classes)
+    return box
+  end
+
+  head(page, 12, 8, "Sources: spell, item, atlas, texture")
+  local spell = source(24, "icon-[spell:" .. SPELL .. "]")
+  local item = source(64, "icon-[item:" .. ITEM .. "]")
+  local atlas = source(104, "icon-[atlas:common-icon-checkmark]")
+  local texture = source(144, "icon-[texture:Interface/Icons/INV_Misc_Bag_08]")
+
+  head(page, 12, 190, "Sizes")
+  local x = 12
+  for _, n in ipairs({ 4, 6, 8, 12, 16 }) do
+    put(page, x, 206, string.format("size-%d icon-[spell:%d]", n, SPELL))
+    x = x + n * 4 + 12
+  end
+  capw(12, 278, 306, "size-4   size-6   size-8   size-12   size-16")
+
+  head(page, COL2, 8, "Tint and opacity")
+  local plain = put(page, COL2, 24, "size-10 icon-[spell:" .. SPELL .. "]")
+  local tinted = put(page, COL2 + 50, 24, "size-10 text-amber-400 icon-[spell:" .. SPELL .. "]")
+  put(page, COL2 + 100, 24, "size-10 text-blue-400 icon-[spell:" .. SPELL .. "]")
+  local faded = put(page, COL2 + 150, 24, "size-10 opacity-50 icon-[spell:" .. SPELL .. "]")
+  cap(page, COL2, 70, "none   text-amber-400   text-blue-400   opacity-50")
+
+  head(page, COL2, 96, "Hover to swap")
+  local swap = put(page, COL2, 112, string.format("size-10 icon-[spell:%d] hover:icon-[spell:%d]", SPELL, SPELL2))
+  cap(page, COL2 + 52, 122, string.format("hover:icon-[spell:%d]", SPELL2))
+
+  head(page, COL2, 168, "Icon in a flex row")
+  local row = put(page, COL2, 184, "flex items-center gap-2")
+  local inline = BZ.Box(row, "size-6 icon-[item:" .. ITEM .. "]")
+  row:Add(inline)
+  row:Add(BZ.Text(row, "text-sm text-white", "Hearthstone"))
+  cap(page, COL2, 216, "flex items-center gap-2, with size-6 on the icon")
+
+  head(page, COL2, 240, "Not found: the question mark")
+  local missing = put(page, COL2, 256, "size-10 icon-[spell:" .. MISSING_SPELL .. "]")
+  cap(page, COL2 + 52, 262, "icon-[spell:" .. MISSING_SPELL .. "] is not a spell. Config.STRICT reports it once in chat.")
+
+  cap(page, 12, 330, "A frame with an icon class is the icon: size-N, margin, flex and the other classes work on it as on any Box. Spell, item and texture icons are cropped 8% on every side; atlases are not.")
+
+  -- Blazon.Icon: for a picture you set from code. The border colour is an item quality colour.
+  head(page, 12, 372, "Blazon.Icon: a picture set from code")
+  local bag = "Interface\\Icons\\INV_Misc_Bag_08"
+  local coded = BZ.Icon(page, "absolute left-[12px] top-[388px] size-10 bg-slate-900 border-2 border-item-epic", { texture = bag })
+  local codedGrey = BZ.Icon(page, "absolute left-[62px] top-[388px] size-10 bg-slate-900 border-2 border-item-poor", { texture = bag })
+  codedGrey:SetDesaturated(true)
+  capw(12, 440, 306, "BZ.Icon(parent, \"size-10 border-2 border-item-epic\", { texture = path })   box:SetDesaturated(true)")
+
+  -- Icon buttons: a Button with an icon class is the icon, so hover, press and disabled work as on any button
+  head(page, COL2, 372, "Icon buttons")
+  local row2 = put(page, COL2, 388, "flex items-center gap-2")
+  local iconButton = BZ.Button(row2, string.format(
+    "size-10 bg-slate-800 border border-slate-600 hover:border-amber-400 active:bg-slate-600 icon-[spell:%d] hover:icon-[spell:%d]",
+    SPELL, SPELL2))
+  row2:Add(iconButton)
+  local offButton = BZ.Button(row2, "size-10 bg-slate-800 border border-slate-600 disabled:opacity-40 icon-[spell:" .. SPELL .. "]")
+  offButton:Disable()
+  row2:Add(offButton)
+  -- an icon and a label: the icon is a child Box on the left, the label stays centred
+  local labelled = BZ.Button(row2, "w-44 h-10 bg-slate-700 border border-slate-500 text-white hover:bg-slate-600", { text = "Hearthstone" })
+  labelled.iconBox = BZ.Box(labelled, "absolute left-[4px] top-[4px] size-8 icon-[item:" .. ITEM .. "]")
+  row2:Add(labelled)
+  local counter = say(page, COL2, 440, "text-xs text-white", "Clicks: 0")
+  local clicks = 0
+  iconButton:SetScript("OnClick", function()
+    clicks = clicks + 1
+    counter:SetText("Clicks: " .. clicks)
+  end)
+  cap(page, COL2, 456, "Button with size-10 icon-[spell:133] hover:icon-[spell:2061]; the second one is disabled. The third has a child Box with an icon class beside the label.")
+  Demo.icons = { spell = spell, item = item, atlas = atlas, texture = texture, plain = plain, tint = tinted,
+    faded = faded, swap = swap, inline = inline, missing = missing, coded = coded, codedGrey = codedGrey,
+    button = iconButton, disabled = offButton, counter = counter, labelled = labelled } -- for tests
+end }
+
+-- Every atlas the client lists (C_Texture.GetAtlasElements), filterable, 36 to a page. Click a row to print its
+-- icon-[atlas:...] class in chat; Copy puts the filtered names in a box to select and copy.
+local ATLAS_ROWS, ATLAS_ROW_H = 36, 26
+
+pages[11] = { name = "Atlases", build = function(page)
+  local names = (C_Texture and C_Texture.GetAtlasElements and C_Texture.GetAtlasElements()) or {}
+  local lower = {}
+  local filtered, first = names, 1
+  local atlases = {}
+  Demo.atlases = atlases -- for tests
+
+  local box = put(page, 12, 8, "w-[220px] h-[24px] bg-slate-900 border border-slate-600 focus:border-amber-400")
+  local search = CreateFrame("EditBox", nil, box)
+  search:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -4)
+  search:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -6, 4)
+  search:SetFontObject("GameFontHighlightSmall")
+  search:SetAutoFocus(false)
+  search:SetMaxLetters(60)
+  local prev = BZ.Button(page, "absolute left-[244px] top-[8px] w-[48px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Prev" })
+  local nxt = BZ.Button(page, "absolute left-[296px] top-[8px] w-[48px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Next" })
+  local count = say(page, 356, 13, "w-[200px] text-xs text-slate-400 text-left", "")
+  local copy = BZ.Button(page, "absolute left-[588px] top-[8px] w-[80px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600 active:bg-slate-500", { text = "Copy names" })
+
+  local rows = {}
+  local half = ATLAS_ROWS / 2
+  for i = 1, ATLAS_ROWS do
+    local col, line = math.floor((i - 1) / half), (i - 1) % half
+    local frame = BZ.Button(page, string.format(
+      "absolute left-[%dpx] top-[%dpx] w-[323px] h-[%dpx] bg-slate-800 hover:bg-slate-700 active:bg-slate-600",
+      12 + col * 333, 40 + line * ATLAS_ROW_H, ATLAS_ROW_H - 2), { text = "" })
+    local iconBox = BZ.Box(frame, "absolute left-[3px] top-[3px] size-5")
+    local nameText = say(frame, 30, 3, "w-[288px] text-xs text-white text-left", "")
+    rows[i] = { frame = frame, iconBox = iconBox, nameText = nameText }
+    frame:SetScript("OnClick", function()
+      if rows[i].name then print("icon-[atlas:" .. rows[i].name .. "]") end
+    end)
+  end
+
+  local function refresh()
+    local total = #filtered
+    for i, row in ipairs(rows) do
+      local name = filtered[first + i - 1]
+      row.name = name
+      if name then
+        row.frame:Show()
+        row.iconBox:SetClasses("absolute left-[3px] top-[3px] size-5 icon-[atlas:" .. name .. "]")
+        row.nameText:SetText(name)
+      else
+        row.frame:Hide()
+      end
+    end
+    local last = math.min(first + ATLAS_ROWS - 1, total)
+    count:SetText(total == 0 and "0 of 0" or string.format("%d-%d of %d", first, last, total))
+    if first > 1 then prev:Enable() else prev:Disable() end
+    if last < total then nxt:Enable() else nxt:Disable() end
+  end
+
+  local function setFilter(text)
+    text = (text or ""):lower()
+    first = 1
+    if text == "" then
+      filtered = names
+    else
+      if #lower == 0 then for i, n in ipairs(names) do lower[i] = n:lower() end end
+      filtered = {}
+      for i, n in ipairs(names) do
+        if lower[i]:find(text, 1, true) then filtered[#filtered + 1] = n end
+      end
+    end
+    refresh()
+  end
+  search:SetScript("OnTextChanged", function(self) setFilter(self:GetText()) end)
+  search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  search:SetScript("OnEditFocusGained", function() box:SetFocused(true) end)
+  search:SetScript("OnEditFocusLost", function() box:SetFocused(false) end)
+  prev:SetScript("OnClick", function()
+    first = math.max(1, first - ATLAS_ROWS)
+    refresh()
+  end)
+  nxt:SetScript("OnClick", function()
+    if first + ATLAS_ROWS <= #filtered then first = first + ATLAS_ROWS end
+    refresh()
+  end)
+
+  -- a box with every filtered name, one per line, selected so Ctrl+C copies it
+  local panel = put(page, 12, 40, "w-[656px] h-[500px] bg-slate-900 border border-slate-500 hidden")
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
+  scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -28, 36)
+  local copyBox = CreateFrame("EditBox", nil, scroll)
+  copyBox:SetMultiLine(true)
+  copyBox:SetAutoFocus(false)
+  copyBox:SetFontObject("GameFontHighlightSmall")
+  copyBox:SetMaxLetters(0)
+  copyBox:SetMaxBytes(0)
+  copyBox:SetWidth(610)
+  scroll:SetScrollChild(copyBox)
+  local close = BZ.Button(panel, "absolute left-[8px] top-[466px] w-[64px] h-[24px] bg-slate-700 border border-slate-500 text-white text-xs hover:bg-slate-600", { text = "Close" })
+  say(panel, 84, 472, "w-[540px] text-xs text-slate-400 text-left", "Ctrl+A, Ctrl+C to copy. Escape or Close to go back.")
+  close:SetScript("OnClick", function() panel:SetClasses("absolute left-[12px] top-[40px] w-[656px] h-[500px] bg-slate-900 border border-slate-500 hidden") end)
+  copyBox:SetScript("OnEscapePressed", function() close:Fire("OnClick") end)
+  copy:SetScript("OnClick", function()
+    copyBox:SetText(table.concat(filtered, "\n"))
+    panel:SetClasses("absolute left-[12px] top-[40px] w-[656px] h-[500px] bg-slate-900 border border-slate-500")
+    copyBox:SetFocus()
+    copyBox:HighlightText()
+  end)
+
+  if #names == 0 then
+    say(page, 12, 48, "w-[640px] text-xs text-slate-400 text-left", "C_Texture.GetAtlasElements is not available in this client.")
+  end
+  atlases.search, atlases.prev, atlases.next, atlases.count, atlases.copy = search, prev, nxt, count, copy
+  atlases.rows, atlases.copyBox = rows, copyBox
+  refresh()
 end }
 
 local function build()

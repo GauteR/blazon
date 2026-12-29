@@ -13,6 +13,14 @@ t.assert_eq(SlashCmdList.BZDEMO, nil, "no slash command when DEMO is off")
 
 -- DEMO = true: slash command toggles a window that Escape can close
 local env = fakes.install()
+-- Client API stubs for the Icons page: unknown IDs and atlases return nil, like the client.
+C_Spell = { GetSpellTexture = function(id) return ({ [133] = 135812, [2061] = 135907 })[id] end }
+C_Item = { GetItemIconByID = function(id) return ({ [6948] = 134414 })[id] end }
+local ATLASES, known = {}, { ["common-icon-redx"] = true }
+for i = 1, 100 do ATLASES[i] = string.format("atlas-%03d", i); known[ATLASES[i]] = true end
+ATLASES[#ATLASES + 1] = "common-icon-checkmark"; known["common-icon-checkmark"] = true
+ATLASES[#ATLASES + 1] = "Common-Icon-RedX"; known["Common-Icon-RedX"] = true
+C_Texture = { GetAtlasElements = function() return ATLASES end, GetAtlasInfo = function(name) return known[name] and { width = 16, height = 16 } or nil end }
 Blazon = nil
 dofile(dir .. "/../blazon/Config.lua")
 Blazon.Config.DEMO = true
@@ -39,7 +47,7 @@ for i = 1, 20 do
   local ok = Demo.Select(i)
   if ok then pagesCount = pagesCount + 1 end
 end
-t.assert_eq(pagesCount, 9, "nine pages")
+t.assert_eq(pagesCount, 11, "eleven pages")
 t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
 t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
 t.assert_eq(Demo.current, 5, "text is page 5")
@@ -49,6 +57,86 @@ t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
 SlashCmdList.BZDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.BZDEMO("")
+
+-- Icons page: the sources draw, tint and opacity reach the picture, hover swaps it, a missing icon shows the question mark
+t.assert_eq(Demo.Select("icons"), true, "the Icons page can be selected by name")
+t.assert_eq(Demo.current, 10, "icons is page 10")
+local ic = Demo.icons
+local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+local function pic(frame) return frame.textures[1] end
+t.assert_eq(pic(ic.spell).texture, 135812, "the spell sample shows the spell icon")
+t.assert_eq(pic(ic.item).texture, 134414, "the item sample shows the item icon")
+t.assert_eq(pic(ic.atlas).atlas, "common-icon-checkmark", "the atlas sample shows the atlas")
+t.assert_eq(pic(ic.texture).texture, "Interface\\Icons\\INV_Misc_Bag_08", "the texture sample shows the file")
+local tint = pic(ic.tint).vertex
+t.assert_eq(tint[1] > 0.9 and tint[3] < 0.3, true, "text-amber-400 tints the picture")
+t.assert_eq(ic.faded.alpha, 0.5, "opacity-50 fades the icon")
+t.assert_eq(pic(ic.swap).texture, 135812, "the swap sample starts with the first spell")
+ic.swap:Fire("OnEnter")
+t.assert_eq(pic(ic.swap).texture, 135907, "hover: swaps the picture")
+ic.swap:Fire("OnLeave")
+t.assert_eq(pic(ic.swap).texture, 135812, "and leaving brings the first one back")
+t.assert_eq(pic(ic.missing).texture, QUESTION, "an unknown spell ID shows the question mark")
+
+-- Blazon.Icon: a picture set from code, with a border and a desaturated copy
+t.assert_eq(ic.coded.icon.texture, "Interface\\Icons\\INV_Misc_Bag_08", "BZ.Icon shows the texture given in opts")
+t.assert_eq(ic.codedGrey.icon.desaturated, true, "the second BZ.Icon is desaturated")
+-- icon buttons: the class draws the picture, hover swaps it, a click is counted
+t.assert_eq(pic(ic.button).texture, 135812, "the icon button shows the spell icon")
+ic.button:Fire("OnEnter")
+t.assert_eq(pic(ic.button).texture, 135907, "hovering the icon button swaps the picture")
+ic.button:Fire("OnLeave")
+t.assert_eq(ic.counter:GetText(), "Clicks: 0", "the counter starts at zero")
+ic.button:Fire("OnClick")
+ic.button:Fire("OnClick")
+t.assert_eq(ic.counter:GetText(), "Clicks: 2", "each click is counted")
+t.assert_eq(ic.disabled.alpha, 0.4, "the disabled icon button is faded")
+t.assert_eq(ic.labelled:GetWidth() >= 150, true, "the labelled button is wide enough for icon and label")
+t.assert_eq(pic(ic.labelled.iconBox).texture, 134414, "the button with a label has its item icon")
+t.assert_eq(ic.labelled:GetText(), "Hearthstone", "and its label")
+
+-- Atlases page: a browser for every atlas name the client lists
+t.assert_eq(Demo.Select("atlases"), true, "the Atlases page can be selected by name")
+t.assert_eq(Demo.current, 11, "atlases is page 11")
+local at = Demo.atlases
+local function rowName(i) return at.rows[i].nameText:GetText() end
+t.assert_eq(at.count:GetText(), "1-" .. #at.rows .. " of 102", "the counter shows the first page and the total")
+t.assert_eq(rowName(1), "atlas-001", "the first row is the first atlas")
+t.assert_eq(pic(at.rows[1].iconBox).atlas, "atlas-001", "and its picture is that atlas")
+at.next:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-" .. string.format("%03d", #at.rows + 1), "Next shows the following names")
+at.prev:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-001", "Prev goes back")
+at.prev:Fire("OnClick")
+t.assert_eq(rowName(1), "atlas-001", "Prev stops at the first page")
+at.search:SetText("redx")
+at.search:Fire("OnTextChanged")
+t.assert_eq(at.count:GetText(), "1-1 of 1", "the filter ignores case and narrows the list")
+t.assert_eq(rowName(1), "Common-Icon-RedX", "and shows the match")
+t.assert_eq(at.rows[2].frame:IsShown(), false, "unused rows are hidden")
+at.search:SetText("nothing-like-this")
+at.search:Fire("OnTextChanged")
+t.assert_eq(at.count:GetText(), "0 of 0", "no match says so")
+at.search:SetText("icon")
+at.search:Fire("OnTextChanged")
+at.copy:Fire("OnClick")
+t.assert_eq(at.copyBox:GetText(), "common-icon-checkmark\nCommon-Icon-RedX", "Copy puts every filtered name in a box, one per line")
+t.assert_eq(at.copyBox.highlighted, true, "and selects it")
+at.search:SetText("")
+at.search:Fire("OnTextChanged")
+local printed
+local realPrint = print
+print = function(...) printed = table.concat({ ... }, " ") end
+at.rows[1].frame:Fire("OnClick")
+print = realPrint
+t.assert_eq(printed, "icon-[atlas:atlas-001]", "clicking a row prints its class")
+
+-- Ten tabs fit in the window: the last one ends inside the page width (12px margin)
+do
+  local last = Demo.pages[#Demo.pages].tab
+  local q = last.points[#last.points]
+  t.assert_eq(12 + q[4] + last:GetWidth() <= 668, true, "the tab strip ends inside the window")
+end
 
 -- Variants page: stacked, focus, first/last and group samples react
 t.assert_eq(Demo.Select("variants"), true, "the Variants page can be selected by name")
@@ -149,7 +237,7 @@ do
       end
       dofile(dir .. "/../blazon/" .. FILES[i])
       SlashCmdList.BZDEMO("")
-      for page = 1, 9 do Blazon.Demo.Select(page) end
+      for page = 1, 11 do Blazon.Demo.Select(page) end
       t.assert_eq(#captions > 10, true, "the demo pages have captions")
       local worst
       for _, classes in ipairs(captions) do

@@ -143,6 +143,18 @@ function M.install(opts)
     function f:SetVerticalScroll(v) self.verticalScroll = v end
     function f:GetVerticalScroll() return self.verticalScroll or 0 end
     function f:EnableMouseWheel(v) self.wheel = v end
+    -- EditBox API (a plain frame in the fake): enough for the demo's search and copy boxes
+    function f:SetText(text) self.text = text end
+    function f:GetText() return self.text or "" end
+    function f:SetAutoFocus() end
+    function f:SetFontObject() end
+    function f:SetMaxLetters() end
+    function f:SetMaxBytes() end
+    function f:SetMultiLine() end
+    function f:SetTextInsets() end
+    function f:HighlightText() self.highlighted = true end
+    function f:SetFocus() self.focused = true end
+    function f:ClearFocus() self.focused = false end
     function f:Enable() self.enabled = true end
     function f:Disable() self.enabled = false end
     function f:RegisterEvent(e) self.events[e] = true end

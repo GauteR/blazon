@@ -145,6 +145,7 @@ BZ.Box(parent, string.format("size-6 icon-[item:%d] hover:icon-[item:%d]", itemI
 - A spell or item ID or an atlas the client does not know shows the question mark icon. With `Config.STRICT = true` the class is reported once in chat. It is looked up again each time the frame is restyled, so it turns into the real icon once the client knows it.
 - The picture is a plain rectangle: on a `rounded-*` frame it is not cut to the corners.
 - `Blazon.Icon` is still there for a frame with a picture you set from code (`SetTexture`). The class works on any Box, Button, Panel or Window.
+- A short list of icon classes to copy is on the [Icons](icons.md) page.
 - Not supported: SVG, a bundled icon set, rotating the picture. An atlas name or texture path is not checked until the style is applied in game: use only names that exist in your client.
 
 ## What is rendered

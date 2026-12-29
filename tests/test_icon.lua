@@ -150,4 +150,18 @@ known = true
 box:Fire("OnEnter")
 t.assert_eq(icon(box).texture, 555, "and the real icon once the client knows it")
 
+-- docs/icons.md: every icon class on the page parses as an icon, so the list cannot rot
+do
+  local f = assert(io.open(dir .. "/../docs/icons.md", "r"))
+  local text = f:read("*a")
+  f:close()
+  local count = 0
+  for cls in text:gmatch("`(icon%-%[[^`]+%])`") do
+    count = count + 1
+    local r = BZ.Parser.Parse(cls)
+    t.assert_eq(r.base.icon ~= nil and #r.unknown == 0, true, "docs/icons.md: " .. cls .. " parses")
+  end
+  t.assert_eq(count >= 6, true, "docs/icons.md lists icon classes")
+end
+
 t.finish()
