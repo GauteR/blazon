@@ -19,38 +19,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - demo: long captions wrap inside the window instead of running past its edge
 
-## [0.3.0] - 2026-12-29
+## [0.3.0] - 2026-12-26
 
 ### Added
 
-- theme spacing, radius and font size (#86)
-- Theme.Extend with custom colours (#85)
-- underline and line-through (#83)
-- font-sans, font-serif, font-mono (#80)
-- group-focus: and group-active: variants (#93)
-- group and group-hover: variant (#92)
-- first: and last: variants (#88)
-- focus: variant (#87)
-- stacked variants (hover:disabled:) (#84)
-- WoW colour palette (class, item quality, power) (#61)
-- translate-x and translate-y (#58)
-- fractional and full insets (#57)
-- full and fraction sizes, min/max sizes (#54)
-- flex-wrap with gap-x and gap-y (#56)
-- flex grow and shrink (#55)
-- parse flex sizing and wrap classes (#49)
-- stepped rounded corners (rounded-*) (#43)
-
-### Changed
-
-- update CHANGELOG for v0.3.0
-- bump top v0.3.0
-- update CHANGELOG for v0.2.0
-- remove the ENABLED feature flag (#39)
-
-### Fixed
-
-- wrap long demo captions (#94)
+- WoW colour palette: `class-*`, `item-*`, `power-*` and `coin-*` colours for every colour class, e.g. `bg-class-warrior`, `text-item-epic`
 
 ## [0.3.0] - 2026-12-26
 
