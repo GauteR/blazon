@@ -126,7 +126,7 @@ Details on what the client supports: [the text API research notes](https://githu
 | --- | --- | --- |
 | `icon-[spell:ID]` | The icon of a spell | `C_Spell.GetSpellTexture` |
 | `icon-[item:ID]` | The icon of an item | `C_Item.GetItemIconByID` |
-| `icon-[atlas:name]` | A named atlas | `SetAtlas` (checked with `C_Texture.GetAtlasInfo`) |
+| `icon-[atlas:name]` | A named atlas, for example `icon-[atlas:common-icon-checkmark]` or `icon-[atlas:common-icon-redx]` | `SetAtlas` (checked with `C_Texture.GetAtlasInfo`) |
 | `icon-[texture:path]` | A texture file path, `/` or `\` as separator (`icon-[texture:Interface/Icons/INV_Misc_QuestionMark]`) | `SetTexture` |
 
 ```lua
