@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- demo: captions are left-aligned, so two side by side (colour pairs) no longer overlap
+
 ## [0.4.0] - 2026-12-29
 
 ### Added
