@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `focus:` variant, driven by `box:SetFocused(bool)` (priority between `hover:` and `active:`)
 - Stacked variants such as `hover:disabled:bg-slate-500`: they apply when every named state is active and beat single-state classes
 
+### Fixed
+
+- demo: long captions wrap inside the window instead of running past its edge
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

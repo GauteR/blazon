@@ -50,7 +50,10 @@ local function addRules(page)
     put(page, h.x, h.y - 4, string.format("w-[%dpx] h-px bg-slate-700", right - h.x))
   end
 end
-local function cap(page, x, y, text) return say(page, x, y, "text-xs text-slate-400", text) end
+-- A caption is as wide as the room left to the page edge (12px margin), so a long one wraps.
+local function cap(page, x, y, text)
+  return say(page, x, y, string.format("w-[%dpx] text-xs text-slate-400", WIDTH - 12 - x), text)
+end
 
 -- Text that fills its parent and centres itself in it.
 local function centred(box, classes, text)

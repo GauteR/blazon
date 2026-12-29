@@ -130,4 +130,38 @@ t.assert_eq(hex(Demo.Complement({ 1, 1, 1 })), "ffffff", "white is its own compl
 t.assert_eq(hex(Demo.Complement({ 0.5, 0.5, 0.5 })), "808080", "grey is its own complement")
 t.assert_eq(hex(Demo.Complement(Demo.Complement({ 59 / 255, 130 / 255, 246 / 255 }))), "3b82f6", "the complement of the complement is the colour")
 
+-- Captions wrap: every caption has a width that ends inside the page (680 wide, 12px margin)
+do
+  local env2 = fakes.install()
+  Blazon = nil
+  dofile(dir .. "/../blazon/Config.lua")
+  Blazon.Config.DEMO = true
+  for i = 2, #FILES do
+    if FILES[i] == "Demo.lua" then
+      local realText
+      local captions = {}
+      realText = Blazon.Text
+      Blazon.Text = function(parent, classes, text, opts)
+        if classes:find("text-slate-400", 1, true) and classes:find("top-[", 1, true) then
+          captions[#captions + 1] = classes
+        end
+        return realText(parent, classes, text, opts)
+      end
+      dofile(dir .. "/../blazon/" .. FILES[i])
+      SlashCmdList.BZDEMO("")
+      for page = 1, 9 do Blazon.Demo.Select(page) end
+      t.assert_eq(#captions > 10, true, "the demo pages have captions")
+      local worst
+      for _, classes in ipairs(captions) do
+        local x = tonumber(classes:match("left%-%[(%d+)px%]"))
+        local w = tonumber(classes:match("w%-%[(%d+)px%]"))
+        if not (x and w and x + w <= 668) then worst = worst or classes end
+      end
+      t.assert_eq(worst, nil, "every caption has a width that ends inside the page")
+    else
+      dofile(dir .. "/../blazon/" .. FILES[i])
+    end
+  end
+end
+
 t.finish()
