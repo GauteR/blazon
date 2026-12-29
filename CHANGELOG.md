@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `icon-[spell:ID]`, `icon-[item:ID]`, `icon-[atlas:name]` and `icon-[texture:path]`: show a client-provided icon on any frame, sized with `size-N`, tinted with `text-<colour>`, faded with `opacity-N` and placed with margin and flex; `hover:icon-[...]` swaps it, and an unknown ID or atlas shows the question mark (reported in `Config.STRICT`) (#44)
+
 ## [0.5.0] - 2026-12-29
 
 ### Added
