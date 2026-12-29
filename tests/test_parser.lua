@@ -495,4 +495,30 @@ r = P.Parse("underline hover:no-underline")
 t.assert_eq(tostring(r.base.underline) .. "/" .. tostring(r.variants.hover.underline), "true/false", "no-underline behind a variant")
 t.assert_eq(#P.Parse("underline line-through no-underline").unknown, 0, "decoration classes are known")
 
+-- icon-[kind:value]
+r = P.Parse("icon-[spell:1234]")
+t.assert_eq(r.base.icon and r.base.icon.kind, "spell", "icon-[spell:ID] sets the kind")
+t.assert_eq(r.base.icon and r.base.icon.value, 1234, "icon-[spell:ID] keeps the ID as a number")
+t.assert_eq(#r.unknown, 0, "icon-[spell:ID] is a known class")
+
+r = P.Parse("icon-[item:19019]")
+t.assert_eq((r.base.icon.kind or "") .. "/" .. tostring(r.base.icon.value), "item/19019", "icon-[item:ID]")
+r = P.Parse("icon-[atlas:Garr_Building-AddFollowerPlus]")
+t.assert_eq(r.base.icon.kind .. "/" .. r.base.icon.value, "atlas/Garr_Building-AddFollowerPlus", "icon-[atlas:name] keeps the name as it is")
+r = P.Parse("icon-[texture:Interface/Icons/INV_Misc_QuestionMark]")
+t.assert_eq(r.base.icon.kind .. "/" .. r.base.icon.value, "texture/Interface\\Icons\\INV_Misc_QuestionMark", "icon-[texture:path] turns forward slashes into backslashes")
+r = P.Parse("icon-[texture:Interface\\Icons\\Foo]")
+t.assert_eq(r.base.icon.value, "Interface\\Icons\\Foo", "icon-[texture:path] keeps backslashes")
+for _, bad in ipairs({ "icon-[spell:abc]", "icon-[spell:0]", "icon-[spell:-5]", "icon-[spell:12.5]", "icon-[item:]",
+  "icon-[spell:99999999999999999999]", "icon-[mount:1]", "icon-[atlas:]", "icon-[texture:]", "icon-[1234]", "icon-4", "icon-", "icon-[spell:1234" }) do
+  r = P.Parse(bad)
+  t.assert_eq(#r.unknown, 1, bad .. " is unknown")
+  t.assert_eq(r.base.icon, nil, bad .. " sets no icon")
+end
+t.assert_eq(P.Parse("icon-[spell:999999999]").base.icon.value, 999999999, "a nine digit ID is still fine")
+r = P.Parse("icon-[spell:1] hover:icon-[spell:2]")
+t.assert_eq(r.base.icon.value .. "/" .. r.variants.hover.icon.value, "1/2", "icon behind a variant")
+t.assert_eq(P.Parse("icon-[spell:1] icon-[item:2]").base.icon.kind, "item", "the later icon class wins")
+t.assert_eq(P.Parse("size-6 text-red-400 opacity-50 icon-[spell:1]").unknown[1], nil, "icon combines with other utilities")
+
 t.finish()
