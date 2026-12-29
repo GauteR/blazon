@@ -10,6 +10,8 @@ local BZ = Blazon   -- the global is Blazon; BZ is a short alias (see below)
 local box = BZ.Box(UIParent, "w-64 h-32 bg-slate-800 border border-slate-600 hover:bg-slate-700")
 local btn = BZ.Button(box, "w-24 h-6 bg-slate-700 text-white hover:bg-slate-600 disabled:bg-slate-900", { text = "OK" })
 local label = BZ.Text(box, "text-sm text-amber-400", "Hello")
+local list = BZ.Scroll(box, "w-64 h-32 bg-slate-900 border border-slate-600")  -- rows go in list.content
+list:SetContentHeight(300)
 local icon = BZ.Icon(box, "w-9 h-9 bg-slate-900 border-2 border-item-epic", { texture = "Interface\\Icons\\INV_Misc_QuestionMark" })
 
 local row = BZ.Box(UIParent, "flex gap-2 p-2 justify-between items-center w-64")

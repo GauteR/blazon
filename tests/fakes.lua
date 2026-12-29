@@ -136,6 +136,11 @@ function M.install(opts)
       table.insert(self.hooks[name], fn)
     end
     function f:SetScript(name, fn) self.scripts[name] = fn end
+    function f:SetScrollChild(child) self.scrollChild = child end
+    function f:GetScrollChild() return self.scrollChild end
+    function f:SetVerticalScroll(v) self.verticalScroll = v end
+    function f:GetVerticalScroll() return self.verticalScroll or 0 end
+    function f:EnableMouseWheel(v) self.wheel = v end
     function f:Enable() self.enabled = true end
     function f:Disable() self.enabled = false end
     function f:RegisterEvent(e) self.events[e] = true end
