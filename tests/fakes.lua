@@ -93,6 +93,7 @@ function M.install(opts)
     function f:GetHeight() return self.height or 0 end
     function f:EnableMouse(v) self.mouse = v end
     function f:IsMouseEnabled() return self.mouse == true end
+    function f:IsMouseOver() return self.mouseOver == true end -- test helper: set f.mouseOver
     function f:SetAlpha(v) self.alpha = v end
     function f:GetAlpha() return self.alpha or 1 end
     function f:SetClipsChildren(v) self.clips = v end

@@ -18,7 +18,7 @@ local P = BZ.Parser
 -- State variants, lowest priority first. first and last are structural: the flex parent sets
 -- them. Stacked prefixes ("hover:disabled:") are stored under the states joined with ":" in this
 -- order. Style.Resolve reads the same list.
-P.STATE_ORDER = { "first", "last", "hover", "focus", "active", "disabled" }
+P.STATE_ORDER = { "first", "last", "group-hover", "hover", "focus", "active", "disabled" }
 local VARIANTS = {}
 local STATE_RANK = {}
 for rank, name in ipairs(P.STATE_ORDER) do
@@ -78,7 +78,7 @@ function P.UnsupportedReason(cls)
   if type(cls) ~= "string" then return nil end
   local utility = cls
   while true do
-    local rest = utility:match("^%a+:(.+)$")
+    local rest = utility:match("^[%a%-]+:(.+)$")
     if not rest then break end
     utility = rest
   end
@@ -267,6 +267,10 @@ local function applyUtility(style, cls)
     return true
   end
   -- visibility and behaviour
+  if cls == "group" then
+    style.group = true -- marks a box whose hover drives group-hover: on its descendants
+    return true
+  end
   if cls == "hidden" then
     style.hidden = true
     return true
@@ -571,7 +575,7 @@ local function parse(input)
     -- leading "name:" segments are states (hover:disabled:bg-x); the rest is the utility
     local states, utility, valid = {}, cls, true
     while true do
-      local prefix, rest = utility:match("^(%a+):(.+)$")
+      local prefix, rest = utility:match("^([%a%-]+):(.+)$")
       if not prefix then break end
       if VARIANTS[prefix] then
         states[prefix] = true
@@ -589,6 +593,7 @@ local function parse(input)
         end
         local key = table.concat(names, ":")
         if states.first or states.last then result.structural = true end
+        if states["group-hover"] then result.usesGroup = true end
         local target = result.variants[key]
         if not target then
           target = {}

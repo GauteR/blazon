@@ -81,4 +81,9 @@ t.assert_eq(hex(bgOf(S.Resolve(fs, { focus = true, active = true }))), "64748b",
 local fstack = BZ.Parser.Parse("focus:bg-slate-600 hover:focus:bg-slate-400")
 t.assert_eq(hex(bgOf(S.Resolve(fstack, { hover = true, focus = true }))), "94a3b8", "focus stacks with hover")
 
+-- group-hover: is its own state, below hover
+local gs = BZ.Parser.Parse("bg-slate-800 group-hover:bg-slate-700 hover:bg-slate-600")
+t.assert_eq(hex(bgOf(S.Resolve(gs, { ["group-hover"] = true }))), "334155", "group-hover bg")
+t.assert_eq(hex(bgOf(S.Resolve(gs, { ["group-hover"] = true, hover = true }))), "475569", "hover beats group-hover")
+
 t.finish()
