@@ -566,6 +566,91 @@ function paintBackground(frame, style, st)
   end
 end
 
+-- Icons (icon-[spell:ID] and friends): one ARTWORK texture per frame, made when first needed. It
+-- fills the frame inside border and padding, is tinted by the text colour and hidden when the style
+-- has no icon. Textures come from the client only; Blazon bundles none.
+local ICON_FALLBACK = "Interface\\Icons\\INV_Misc_QuestionMark"
+local ICON_CROP = { 0.08, 0.92, 0.08, 0.92 } -- hides the 1px edge baked into the client's icon art
+local WHITE_TINT = { 1, 1, 1, 1 }
+local reportedIcons = {}
+
+local function spellTexture(id)
+  if C_Spell and C_Spell.GetSpellTexture then return C_Spell.GetSpellTexture(id) end
+  if GetSpellTexture then return GetSpellTexture(id) end
+end
+
+local function itemTexture(id)
+  if C_Item and C_Item.GetItemIconByID then return C_Item.GetItemIconByID(id) end
+  if GetItemIcon then return GetItemIcon(id) end
+end
+
+local function reportIcon(icon)
+  local key = icon.kind .. ":" .. tostring(icon.value)
+  if reportedIcons[key] or not (BZ.Config and BZ.Config.STRICT and DEFAULT_CHAT_FRAME) then return end
+  reportedIcons[key] = true
+  DEFAULT_CHAT_FRAME:AddMessage("Blazon: icon-[" .. icon.kind .. ":" .. tostring(icon.value) .. "] was not found in the client")
+end
+
+-- Put the icon on the texture. A cropped kind sets the crop, an atlas brings its own coordinates.
+-- Returns false when the client has no such icon (the question mark is shown instead).
+local function setIconTexture(tex, icon)
+  local kind, value = icon.kind, icon.value
+  if kind == "atlas" then
+    if not (C_Texture and C_Texture.GetAtlasInfo and not C_Texture.GetAtlasInfo(value)) then
+      tex:SetAtlas(value, false)
+      return true
+    end
+  else
+    local file
+    if kind == "spell" then file = spellTexture(value)
+    elseif kind == "item" then file = itemTexture(value)
+    else file = value end
+    if file then
+      tex:SetTexture(file)
+      tex:SetTexCoord(ICON_CROP[1], ICON_CROP[2], ICON_CROP[3], ICON_CROP[4])
+      return true
+    end
+  end
+  tex:SetTexture(ICON_FALLBACK)
+  tex:SetTexCoord(ICON_CROP[1], ICON_CROP[2], ICON_CROP[3], ICON_CROP[4])
+  return false
+end
+
+local function paintIcon(frame, style, st)
+  local icon = style.icon
+  if not icon then
+    if st.iconTex then
+      st.iconTex:Hide()
+      st.iconKey = nil
+    end
+    return
+  end
+  if not (frame.CreateTexture and frame.GetWidth) then return end
+  local tex = st.iconTex
+  if not tex then
+    tex = frame:CreateTexture(nil, "ARTWORK")
+    st.iconTex = tex
+  end
+  local bw, pad = style.borderWidth or 0, style.padding
+  local l, r = bw + (pad and pad.left or 0), bw + (pad and pad.right or 0)
+  local tp, b = bw + (pad and pad.top or 0), bw + (pad and pad.bottom or 0)
+  local anchorKey = l .. "," .. r .. "," .. tp .. "," .. b
+  if st.iconAnchor ~= anchorKey then
+    tex:ClearAllPoints()
+    tex:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -tp)
+    tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -r, b)
+    st.iconAnchor = anchorKey
+  end
+  local key = icon.kind .. ":" .. tostring(icon.value)
+  if st.iconKey ~= key then
+    if not setIconTexture(tex, icon) then reportIcon(icon) end
+    st.iconKey = key
+  end
+  local tint = style.textColor or WHITE_TINT
+  tex:SetVertexColor(tint[1], tint[2], tint[3], tint[4] or 1)
+  tex:Show()
+end
+
 --- Apply a resolved style to a frame. Returns true when applied, false when deferred (protected
 --- frame in combat).
 function A.Frame(frame, style)
@@ -589,6 +674,7 @@ function A.Frame(frame, style)
   watch(frame, st, parent, Z.UsesParent(style) or BZ.Position.UsesParent(style))
   applyPlacement(frame, style, st)
   paintBackground(frame, style, st)
+  paintIcon(frame, style, st)
   runFields(frame, style, st, BEHAVIOR_FIELDS, true)
   if frame.label then A.Text(frame.label, style) end
   return true
