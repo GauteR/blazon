@@ -31,7 +31,7 @@ This is a short list of classes that are used in the demo window, not every icon
 
 ## Atlases
 
-The client has about 17,000 atlases (`#C_Texture.GetAtlasElements()` was 16858 in Forever). Browse them all with `/bzdemo atlases`. These names exist in the Forever client; the check marks and the red X are also drawn in the demo. The picture descriptions follow the names, so look at one before you rely on it. Check a name with `/run print(C_Texture.GetAtlasInfo("name") ~= nil)`.
+The client has about 17,000 atlases (`#C_Texture.GetAtlasElements()` was 16858 in Forever). Browse them all with `/bzdemo atlases`, or read the [full list of names](research/atlases-forever-16001.txt) (sorted, one per line, from the Forever client on 2026-12-30; it changes with the client build). These names exist in the Forever client; the check marks and the red X are also drawn in the demo. The picture descriptions follow the names, so look at one before you rely on it. Check a name with `/run print(C_Texture.GetAtlasInfo("name") ~= nil)`.
 
 ### Common icons
 
