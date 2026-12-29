@@ -74,6 +74,21 @@ ic.swap:Fire("OnLeave")
 t.assert_eq(pic(ic.swap).texture, 135812, "and leaving brings the first one back")
 t.assert_eq(pic(ic.missing).texture, QUESTION, "an unknown spell ID shows the question mark")
 
+-- Blazon.Icon: a picture set from code, with a border and a desaturated copy
+t.assert_eq(ic.coded.icon.texture, "Interface\\Icons\\INV_Misc_Bag_08", "BZ.Icon shows the texture given in opts")
+t.assert_eq(ic.codedGrey.icon.desaturated, true, "the second BZ.Icon is desaturated")
+-- icon buttons: the class draws the picture, hover swaps it, a click is counted
+t.assert_eq(pic(ic.button).texture, 135812, "the icon button shows the spell icon")
+ic.button:Fire("OnEnter")
+t.assert_eq(pic(ic.button).texture, 135907, "hovering the icon button swaps the picture")
+ic.button:Fire("OnLeave")
+t.assert_eq(ic.counter:GetText(), "Clicks: 0", "the counter starts at zero")
+ic.button:Fire("OnClick")
+ic.button:Fire("OnClick")
+t.assert_eq(ic.counter:GetText(), "Clicks: 2", "each click is counted")
+t.assert_eq(pic(ic.labelled.iconBox).texture, 134414, "the button with a label has its item icon")
+t.assert_eq(ic.labelled:GetText(), "Hearthstone", "and its label")
+
 -- Ten tabs fit in the window: the last one ends inside the page width (12px margin)
 do
   local last = Demo.pages[#Demo.pages].tab

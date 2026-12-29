@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `icon-[spell:ID]`, `icon-[item:ID]`, `icon-[atlas:name]` and `icon-[texture:path]`: show a client-provided icon on any frame, sized with `size-N`, tinted with `text-<colour>`, faded with `opacity-N` and placed with margin and flex; `hover:icon-[...]` swaps it, and an unknown ID or atlas shows the question mark (reported in `Config.STRICT`) (#44)
-- `/bzdemo icons`: an Icons page in the demo window with spell, item, atlas and texture icons, sizes, tint, opacity, hover swap and the question mark fallback; the tabs are 62px wide so ten fit (#107)
+- `/bzdemo icons`: an Icons page in the demo window with spell, item, atlas and texture icons, sizes, tint, opacity, hover swap, the question mark fallback, `Blazon.Icon` and icon buttons; the tabs are 62px wide so ten fit (#107)
 - `docs/icons.md`: a short list of icon classes used in the demo (#107)
 
 ## [0.5.0] - 2026-12-29

@@ -653,8 +653,39 @@ pages[10] = { name = "Icons", build = function(page)
   cap(page, COL2 + 52, 262, "icon-[spell:" .. MISSING_SPELL .. "] is not a spell. Config.STRICT reports it once in chat.")
 
   cap(page, 12, 330, "A frame with an icon class is the icon: size-N, margin, flex and the other classes work on it as on any Box. Spell, item and texture icons are cropped 8% on every side; atlases are not.")
+
+  -- Blazon.Icon: for a picture you set from code. The border colour is an item quality colour.
+  head(page, 12, 372, "Blazon.Icon: a picture set from code")
+  local bag = "Interface\\Icons\\INV_Misc_Bag_08"
+  local coded = BZ.Icon(page, "absolute left-[12px] top-[388px] size-10 bg-slate-900 border-2 border-item-epic", { texture = bag })
+  local codedGrey = BZ.Icon(page, "absolute left-[62px] top-[388px] size-10 bg-slate-900 border-2 border-item-poor", { texture = bag })
+  codedGrey:SetDesaturated(true)
+  capw(12, 440, 306, "BZ.Icon(parent, \"size-10 border-2 border-item-epic\", { texture = path })   box:SetDesaturated(true)")
+
+  -- Icon buttons: a Button with an icon class is the icon, so hover, press and disabled work as on any button
+  head(page, COL2, 372, "Icon buttons")
+  local row2 = put(page, COL2, 388, "flex items-center gap-2")
+  local iconButton = BZ.Button(row2, string.format(
+    "size-10 bg-slate-800 border border-slate-600 hover:border-amber-400 active:bg-slate-600 icon-[spell:%d] hover:icon-[spell:%d]",
+    SPELL, SPELL2))
+  row2:Add(iconButton)
+  local offButton = BZ.Button(row2, "size-10 bg-slate-800 border border-slate-600 disabled:border-slate-800 icon-[spell:" .. SPELL .. "]")
+  offButton:Disable()
+  row2:Add(offButton)
+  -- an icon and a label: the icon is a child Box on the left, the label stays centred
+  local labelled = BZ.Button(row2, "w-32 h-10 bg-slate-700 border border-slate-500 text-white hover:bg-slate-600", { text = "Hearthstone" })
+  labelled.iconBox = BZ.Box(labelled, "absolute left-[4px] top-[4px] size-8 icon-[item:" .. ITEM .. "]")
+  row2:Add(labelled)
+  local counter = say(page, COL2, 440, "text-xs text-white", "Clicks: 0")
+  local clicks = 0
+  iconButton:SetScript("OnClick", function()
+    clicks = clicks + 1
+    counter:SetText("Clicks: " .. clicks)
+  end)
+  cap(page, COL2, 456, "Button with size-10 icon-[spell:133] hover:icon-[spell:2061]; the second one is disabled. The third has a child Box with an icon class beside the label.")
   Demo.icons = { spell = spell, item = item, atlas = atlas, texture = texture, plain = plain, tint = tinted,
-    faded = faded, swap = swap, inline = inline, missing = missing } -- for tests
+    faded = faded, swap = swap, inline = inline, missing = missing, coded = coded, codedGrey = codedGrey,
+    button = iconButton, counter = counter, labelled = labelled } -- for tests
 end }
 
 local function build()
