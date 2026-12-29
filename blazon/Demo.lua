@@ -59,7 +59,7 @@ end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
-local TAB = "w-[76px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+local TAB = "w-[68px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
   .. "hover:bg-slate-700 active:bg-slate-500"
 local CHIP = "w-8 h-5 bg-blue-500"
 
@@ -549,6 +549,46 @@ pages[8] = { name = "Sizes", build = function(page)
   resizer("Taller", function() h = math.min(H_MAX, h + H_STEP) end)
   apply()
   Demo.sizes = { stage = stage, clamp = clamp, row = row } -- for tests
+end }
+
+pages[9] = { name = "Variants", build = function(page)
+  head(page, 12, 8, "Stacked variants: hover the disabled button, hover and press the other")
+  local row = put(page, 12, 24, "flex gap-2")
+  local off = BZ.Button(row, BUTTON .. " hover:disabled:bg-red-600", { text = "Disabled" })
+  off:Disable()
+  row:Add(off)
+  row:Add(BZ.Button(row, BUTTON .. " hover:active:bg-green-600", { text = "Hover+press" }))
+  cap(page, 12, 62, "hover:disabled:bg-red-600   hover:active:bg-green-600")
+
+  head(page, 12, 88, "focus: (the button moves the focus; code calls box:SetFocused)")
+  local focusBox = put(page, 12, 104, "w-[130px] h-[40px] bg-slate-800 border border-slate-600 "
+    .. "focus:border-2 focus:border-amber-400")
+  centred(focusBox, "text-xs text-white", "focus:border-2")
+  local focusButton = BZ.Button(page, "absolute left-[152px] top-[108px] " .. BUTTON, { text = "Toggle focus" })
+  focusButton:SetScript("OnClick", function() focusBox:SetFocused(not focusBox:IsFocused()) end)
+
+  head(page, 12, 160, "first: and last: (children of a flex container)")
+  local chips = put(page, 12, 176, "flex gap-1")
+  local function addChip() chips:Add(BZ.Box(chips, "w-10 h-6 bg-slate-600 first:bg-green-500 last:bg-red-500")) end
+  for _ = 1, 4 do addChip() end
+  local count = 4
+  local more = BZ.Button(page, "absolute left-[252px] top-[172px] " .. BUTTON, { text = "Add one" })
+  more:SetScript("OnClick", function()
+    if count >= 8 then return end
+    count = count + 1
+    addChip()
+  end)
+  cap(page, 12, 208, "bg-slate-600 first:bg-green-500 last:bg-red-500")
+
+  head(page, 12, 240, "group: hover, press and focus the card; the square follows")
+  local card = put(page, 12, 256, "group w-[300px] h-[60px] bg-slate-800 border border-slate-600 hover:border-slate-400")
+  BZ.Box(card, "absolute left-[8px] top-[8px] w-[44px] h-[44px] bg-slate-600 "
+    .. "group-hover:bg-amber-400 group-focus:bg-green-500 group-active:bg-red-500")
+  say(card, 64, 22, "text-xs text-white", "group card")
+  local cardFocus = BZ.Button(page, "absolute left-[332px] top-[268px] " .. BUTTON, { text = "Toggle focus" })
+  cardFocus:SetScript("OnClick", function() card:SetFocused(not card:IsFocused()) end)
+  cap(page, 12, 324, "square: group-hover:bg-amber-400 group-focus:bg-green-500 group-active:bg-red-500")
+  Demo.variants = { off = off, focusBox = focusBox, chips = chips, card = card } -- for tests
 end }
 
 local function build()
