@@ -69,7 +69,9 @@ t.assert_eq(hex(bgOf(S.Resolve(stack, { disabled = true }))), "0f172a", "stack i
 t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true, disabled = true }))), "64748b", "stack beats its single states")
 t.assert_eq(hex(bgOf(S.Resolve(stack, { hover = true, active = true }))), "334155", "inactive state leaves the stack off")
 local two = BZ.Parser.Parse("hover:active:bg-slate-500 disabled:bg-slate-900")
-t.assert_eq(hex(bgOf(S.Resolve(two, { hover = true, active = true, disabled = true }))), "64748b", "more states beat a higher single priority")
+t.assert_eq(hex(bgOf(S.Resolve(two, { hover = true, active = true, disabled = true }))), "0f172a", "a stack of lower states never beats a higher single state")
+local tie = BZ.Parser.Parse("hover:bg-slate-700 hover:active:bg-slate-500 active:bg-slate-600")
+t.assert_eq(hex(bgOf(S.Resolve(tie, { hover = true, active = true }))), "64748b", "same top state: the stack beats the single one")
 
 -- focus: sits between hover and active in priority
 local fs = BZ.Parser.Parse("bg-slate-800 hover:bg-slate-700 focus:bg-slate-600 active:bg-slate-500")

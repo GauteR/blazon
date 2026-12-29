@@ -1,10 +1,12 @@
 -- Merge a parsed class string with the active interaction states. Pure Lua (no WoW API).
 --
---   Style.Resolve(parsed, { hover = true, focus = false, active = false, disabled = false }) -> style table
+--   Style.Resolve(parsed, { hover = true, focus = false, active = false, disabled = false })
+--     -> style table
 --
--- Variant priority, lowest to highest: hover, focus, active, disabled. A variant only overrides the
--- fields it sets. A stacked variant ("hover:disabled:") applies only when all its states are
--- active, and beats any entry with fewer states. The result is a fresh table (the cached parse
+-- Variant priority, lowest to highest: first, last, hover, focus, active, disabled. A variant
+-- only overrides the fields it sets. A stacked variant ("hover:disabled:") applies only when all
+-- its states are active; the highest state it names decides its rank, then the number of states
+-- (so a stack beats the single states it contains, but never a higher single state). The result is a fresh table (the cached parse
 -- result is never mutated); nested tables such as padding and colours are shared and must be
 -- treated as read-only.
 Blazon = Blazon or {}
@@ -18,15 +20,23 @@ local ORDER = BZ.Parser.STATE_ORDER
 local RANK = {}
 for rank, name in ipairs(ORDER) do RANK[name] = rank end
 
--- Entry key ("hover" or "hover:disabled") -> its states and a sort score: more states first,
--- then higher-priority states.
+-- Entry key ("hover" or "hover:disabled") -> its states and a sort score. The highest-priority
+-- state decides first (so a stack of low states never beats a disabled: class), then the number
+-- of states (a stack beats the single state it contains), then the combination.
+local infoCache = {}
 local function entryInfo(key)
-  local states, score = {}, 0
+  local hit = infoCache[key]
+  if hit then return hit.states, hit.score end
+  local states, sum, top = {}, 0, 0
   for name in key:gmatch("[^:]+") do
     states[#states + 1] = name
-    score = score + 2 ^ (RANK[name] or 0)
+    local rank = RANK[name] or 0
+    sum = sum + 2 ^ rank
+    if rank > top then top = rank end
   end
-  return states, #states * 1000 + score
+  local score = top * 100000 + #states * 1000 + sum
+  infoCache[key] = { states = states, score = score }
+  return states, score
 end
 
 -- A size or an inset is either pixels or a percentage of the parent: a variant that sets one drops the other.

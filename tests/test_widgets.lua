@@ -280,6 +280,66 @@ for _, c in ipairs({ sp1, sp2, sp3, sp4 }) do sp:Add(c) end
 t.assert_eq(pt(sp4), "TOPLEFT:40,0", "the space is added once: hidden and absolute children are not in the flow")
 t.assert_eq(sp.width, 56, "and the container fits only the children in the flow")
 
+-- first: and last: follow the position among the flow children of a flex container
+local fl = BZ.Box(UIParent, "flex gap-1")
+local fl1 = BZ.Box(fl, "w-8 h-4 bg-slate-800 first:bg-slate-700 last:bg-slate-600")
+local fl2 = BZ.Box(fl, "w-8 h-4 bg-slate-800 first:bg-slate-700 last:bg-slate-600")
+local fl3 = BZ.Box(fl, "w-8 h-4 bg-slate-800 first:bg-slate-700 last:bg-slate-600")
+fl:Add(fl1)
+t.assert_eq(r(fl1.backdropColor[1]), 0x47, "a lone child is first and last; last: is the later state and wins")
+fl:Add(fl2)
+t.assert_eq(r(fl1.backdropColor[1]), 0x33, "first child gets first:")
+t.assert_eq(r(fl2.backdropColor[1]), 0x47, "second child gets last: while it is the last one")
+fl:Add(fl3)
+t.assert_eq(r(fl2.backdropColor[1]), 0x1e, "a middle child is plain again when a third is added")
+t.assert_eq(r(fl3.backdropColor[1]), 0x47, "the new last child gets last:")
+t.assert_eq(fl1.mouse, nil, "first:/last: do not capture the mouse")
+-- hidden and absolute children still count, as :first-child does in CSS
+local fh = BZ.Box(UIParent, "flex")
+local fh1 = BZ.Box(fh, "w-8 h-4 hidden")
+local fh2 = BZ.Box(fh, "w-8 h-4 bg-slate-800 first:bg-slate-700")
+local fh3 = BZ.Box(fh, "absolute w-8 h-4 bg-slate-800 last:bg-slate-700")
+for _, c in ipairs({ fh1, fh2, fh3 }) do fh:Add(c) end
+t.assert_eq(r(fh2.backdropColor[1]), 0x1e, "a hidden first child still counts, so the next one is not first")
+t.assert_eq(r(fh3.backdropColor[1]), 0x33, "an absolute last child is still last")
+-- a plain (non-flex) parent never sets them
+local pl = BZ.Box(UIParent, "")
+local pl1 = BZ.Box(pl, "w-8 h-4 bg-slate-800 first:bg-slate-700")
+pl:Add(pl1)
+t.assert_eq(r(pl1.backdropColor[1]), 0x1e, "no first: without a flex parent")
+-- stacks with hover
+local only = BZ.Box(UIParent, "flex")
+local o1 = BZ.Box(only, "w-8 h-4 bg-slate-800 first:hover:bg-slate-500")
+only:Add(o1)
+o1:Fire("OnEnter")
+t.assert_eq(r(o1.backdropColor[1]), 0x64, "first:hover: applies to the first child while hovered")
+
+-- first:hidden hides the first child and stays hidden (no feedback loop)
+local fx = BZ.Box(UIParent, "flex")
+local fx1 = BZ.Box(fx, "w-8 h-4 first:hidden")
+local fx2 = BZ.Box(fx, "w-8 h-4 bg-slate-800 first:bg-slate-700")
+fx:Add(fx1)
+fx:Add(fx2)
+t.assert_eq(fx1:IsShown(), false, "first:hidden hides the first child")
+t.assert_eq(fx.width, 32, "and the hidden child takes no space")
+-- children without first/last classes are not repainted when their position changes
+local paints = 0
+local fp = BZ.Box(UIParent, "flex")
+local plainKid = BZ.Box(fp, "w-8 h-4 bg-slate-800 hover:bg-slate-700")
+local nativePaint = plainKid.SetBackdropColor
+plainKid.SetBackdropColor = function(self, ...) paints = paints + 1; return nativePaint(self, ...) end
+fp:Add(plainKid)
+local before = paints
+fp:Add(BZ.Box(fp, "w-8 h-4"))
+t.assert_eq(paints, before, "a child with no first:/last: class is not repainted")
+-- when the container stops being flex, first:/last: stop applying
+local fc = BZ.Box(UIParent, "flex")
+local fc1 = BZ.Box(fc, "w-8 h-4 bg-slate-800 first:bg-slate-700")
+fc:Add(fc1)
+t.assert_eq(r(fc1.backdropColor[1]), 0x33, "first: applies in a flex container")
+fc:SetClasses("p-2")
+t.assert_eq(r(fc1.backdropColor[1]), 0x1e, "first: stops applying when the container is no longer flex")
+
 -- absolute children are out of the flex flow
 local flow = BZ.Box(UIParent, "flex gap-2")
 local inFlow = BZ.Box(flow, "w-8 h-4")
