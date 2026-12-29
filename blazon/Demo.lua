@@ -4,7 +4,7 @@
 -- Norwegian word that exercises the case transforms.
 --
 --   /bzdemo            toggle the window
---   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes)
+--   /bzdemo text       open it on a page (colours, buttons, layout, flex, text, position, contrast, sizes, variants, icons)
 Blazon = Blazon or {}
 local BZ = Blazon
 
@@ -63,7 +63,7 @@ end
 
 local BUTTON = "w-24 h-8 bg-slate-700 border border-slate-500 text-white "
   .. "hover:bg-slate-600 active:bg-slate-500 disabled:bg-slate-900 disabled:text-slate-500"
-local TAB = "w-[68px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
+local TAB = "w-[62px] h-[22px] bg-slate-800 border border-slate-600 text-white text-xs "
   .. "hover:bg-slate-700 active:bg-slate-500"
 local CHIP = "w-8 h-5 bg-blue-500"
 
@@ -599,6 +599,62 @@ pages[9] = { name = "Variants", build = function(page)
   cardFocus:SetScript("OnClick", function() card:SetFocused(not card:IsFocused()) end)
   cap(page, 12, 324, "square: group-hover:bg-amber-400 group-focus:bg-green-500 group-active:bg-red-500")
   Demo.variants = { off = off, focusBox = focusBox, chips = chips, card = card } -- for tests
+end }
+
+-- Icons come from the game client: Blazon ships none. Fixed IDs, so the page looks the same every time.
+local SPELL, SPELL2, ITEM = 133, 2061, 6948
+local MISSING_SPELL = 999999
+
+pages[10] = { name = "Icons", build = function(page)
+  -- a caption with its own width, for the narrow left column
+  local function capw(x, y, w, text)
+    return say(page, x, y, string.format("w-[%dpx] text-xs text-slate-400 text-left", w), text)
+  end
+  local function source(y, classes)
+    local box = put(page, 12, y, "size-8 " .. classes)
+    capw(56, y + 8, 262, classes)
+    return box
+  end
+
+  head(page, 12, 8, "Sources: spell, item, atlas, texture")
+  local spell = source(24, "icon-[spell:" .. SPELL .. "]")
+  local item = source(64, "icon-[item:" .. ITEM .. "]")
+  local atlas = source(104, "icon-[atlas:common-icon-checkmark]")
+  local texture = source(144, "icon-[texture:Interface/Icons/INV_Misc_Bag_08]")
+
+  head(page, 12, 190, "Sizes")
+  local x = 12
+  for _, n in ipairs({ 4, 6, 8, 12, 16 }) do
+    put(page, x, 206, string.format("size-%d icon-[spell:%d]", n, SPELL))
+    x = x + n * 4 + 12
+  end
+  capw(12, 278, 306, "size-4   size-6   size-8   size-12   size-16")
+
+  head(page, COL2, 8, "Tint and opacity")
+  local plain = put(page, COL2, 24, "size-10 icon-[spell:" .. SPELL .. "]")
+  local tinted = put(page, COL2 + 50, 24, "size-10 text-amber-400 icon-[spell:" .. SPELL .. "]")
+  put(page, COL2 + 100, 24, "size-10 text-blue-400 icon-[spell:" .. SPELL .. "]")
+  local faded = put(page, COL2 + 150, 24, "size-10 opacity-50 icon-[spell:" .. SPELL .. "]")
+  cap(page, COL2, 70, "none   text-amber-400   text-blue-400   opacity-50")
+
+  head(page, COL2, 96, "Hover to swap")
+  local swap = put(page, COL2, 112, string.format("size-10 icon-[spell:%d] hover:icon-[spell:%d]", SPELL, SPELL2))
+  cap(page, COL2 + 52, 122, string.format("hover:icon-[spell:%d]", SPELL2))
+
+  head(page, COL2, 168, "Icon in a flex row")
+  local row = put(page, COL2, 184, "flex items-center gap-2")
+  local inline = BZ.Box(row, "size-6 icon-[item:" .. ITEM .. "]")
+  row:Add(inline)
+  row:Add(BZ.Text(row, "text-sm text-white", "Hearthstone"))
+  cap(page, COL2, 216, "flex items-center gap-2, with size-6 on the icon")
+
+  head(page, COL2, 240, "Not found: the question mark")
+  local missing = put(page, COL2, 256, "size-10 icon-[spell:" .. MISSING_SPELL .. "]")
+  cap(page, COL2 + 52, 262, "icon-[spell:" .. MISSING_SPELL .. "] is not a spell. Config.STRICT reports it once in chat.")
+
+  cap(page, 12, 330, "A frame with an icon class is the icon: size-N, margin, flex and the other classes work on it as on any Box. Spell, item and texture icons are cropped 8% on every side; atlases are not.")
+  Demo.icons = { spell = spell, item = item, atlas = atlas, texture = texture, plain = plain, tint = tinted,
+    faded = faded, swap = swap, inline = inline, missing = missing } -- for tests
 end }
 
 local function build()

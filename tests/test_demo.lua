@@ -13,6 +13,10 @@ t.assert_eq(SlashCmdList.BZDEMO, nil, "no slash command when DEMO is off")
 
 -- DEMO = true: slash command toggles a window that Escape can close
 local env = fakes.install()
+-- Client API stubs for the Icons page: unknown IDs and atlases return nil, like the client.
+C_Spell = { GetSpellTexture = function(id) return ({ [133] = 135812, [2061] = 135907 })[id] end }
+C_Item = { GetItemIconByID = function(id) return ({ [6948] = 134414 })[id] end }
+C_Texture = { GetAtlasInfo = function(name) return (name == "common-icon-checkmark" or name == "common-icon-redx") and { width = 16, height = 16 } or nil end }
 Blazon = nil
 dofile(dir .. "/../blazon/Config.lua")
 Blazon.Config.DEMO = true
@@ -39,7 +43,7 @@ for i = 1, 20 do
   local ok = Demo.Select(i)
   if ok then pagesCount = pagesCount + 1 end
 end
-t.assert_eq(pagesCount, 9, "nine pages")
+t.assert_eq(pagesCount, 10, "ten pages")
 t.assert_eq(Demo.Select(99), false, "an unknown page index is refused")
 t.assert_eq(Demo.Select("text"), true, "pages can be selected by name")
 t.assert_eq(Demo.current, 5, "text is page 5")
@@ -49,6 +53,33 @@ t.assert_eq(Demo.frame:IsShown(), true, "and shows the window")
 SlashCmdList.BZDEMO("")
 t.assert_eq(Demo.frame:IsShown(), false, "no argument toggles")
 SlashCmdList.BZDEMO("")
+
+-- Icons page: the sources draw, tint and opacity reach the picture, hover swaps it, a missing icon shows the question mark
+t.assert_eq(Demo.Select("icons"), true, "the Icons page can be selected by name")
+t.assert_eq(Demo.current, 10, "icons is page 10")
+local ic = Demo.icons
+local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+local function pic(frame) return frame.textures[1] end
+t.assert_eq(pic(ic.spell).texture, 135812, "the spell sample shows the spell icon")
+t.assert_eq(pic(ic.item).texture, 134414, "the item sample shows the item icon")
+t.assert_eq(pic(ic.atlas).atlas, "common-icon-checkmark", "the atlas sample shows the atlas")
+t.assert_eq(pic(ic.texture).texture, "Interface\\Icons\\INV_Misc_Bag_08", "the texture sample shows the file")
+local tint = pic(ic.tint).vertex
+t.assert_eq(tint[1] > 0.9 and tint[3] < 0.3, true, "text-amber-400 tints the picture")
+t.assert_eq(ic.faded.alpha, 0.5, "opacity-50 fades the icon")
+t.assert_eq(pic(ic.swap).texture, 135812, "the swap sample starts with the first spell")
+ic.swap:Fire("OnEnter")
+t.assert_eq(pic(ic.swap).texture, 135907, "hover: swaps the picture")
+ic.swap:Fire("OnLeave")
+t.assert_eq(pic(ic.swap).texture, 135812, "and leaving brings the first one back")
+t.assert_eq(pic(ic.missing).texture, QUESTION, "an unknown spell ID shows the question mark")
+
+-- Ten tabs fit in the window: the last one ends inside the page width (12px margin)
+do
+  local last = Demo.pages[#Demo.pages].tab
+  local q = last.points[#last.points]
+  t.assert_eq(12 + q[4] + last:GetWidth() <= 668, true, "the tab strip ends inside the window")
+end
 
 -- Variants page: stacked, focus, first/last and group samples react
 t.assert_eq(Demo.Select("variants"), true, "the Variants page can be selected by name")
@@ -149,7 +180,7 @@ do
       end
       dofile(dir .. "/../blazon/" .. FILES[i])
       SlashCmdList.BZDEMO("")
-      for page = 1, 9 do Blazon.Demo.Select(page) end
+      for page = 1, 10 do Blazon.Demo.Select(page) end
       t.assert_eq(#captions > 10, true, "the demo pages have captions")
       local worst
       for _, classes in ipairs(captions) do
