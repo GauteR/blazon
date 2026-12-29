@@ -25,5 +25,4 @@ The class names, the spacing scale (4px per unit), the colour palette and the `h
 - [Getting started](getting-started.md): add it to your addon, the demo window, contrast warnings.
 - [Supported classes](CLASSES.md): every class and variant.
 - [Icons](icons.md): the icon classes used in the demo, as text.
-- [Atlas names](atlases.md): every atlas name in the Forever client.
 - [Tailwind coverage](TAILWIND.md): what is covered, what differs, what is planned.

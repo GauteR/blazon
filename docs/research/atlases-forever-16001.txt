@@ -1,13 +1,3 @@
----
-title: Atlas names
-nav_order: 5
----
-
-# Atlas names
-
-Every atlas name the Forever client lists (`C_Texture.GetAtlasElements()`), 16858 of them on 2026-12-30, sorted, one per line. Use one as `icon-[atlas:name]` (see [Icons](icons.md)). The list changes with the client build; `/bzdemo atlases` shows the current one with a picture next to each name, a filter and a Copy names button.
-
-```text
 !Achievement-Wood-NineSlice-EdgeLeft
 !Achievement-Wood-NineSlice-EdgeRight
 !AdventuresFrame-Inner-Left
@@ -16866,4 +16856,3 @@ xbox_x_32
 xbox_x_48
 xbox_x_64
 xbox_x_96
-```
