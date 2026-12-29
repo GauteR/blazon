@@ -51,4 +51,94 @@ t.assert_eq(rgb(icon(box)), "1,1,1,1", "no text colour leaves the icon white")
 box = BZ.Box(UIParent, "size-6 icon-[spell:1234] text-white/50")
 t.assert_eq(icon(box).vertex[4], 0.5, "text colour opacity becomes the icon alpha")
 
+-- hover swaps the icon and back; the same texture is reused
+box = BZ.Box(UIParent, "size-6 icon-[spell:1234] hover:icon-[spell:2] hover:text-red-400")
+local tex = icon(box)
+box:Fire("OnEnter")
+t.assert_eq(tex.texture, 136244, "hover: swaps the icon")
+t.assert_eq(math.floor(tex.vertex[1] * 255 + 0.5), 0xf8, "hover: tints it")
+box:Fire("OnLeave")
+t.assert_eq(tex.texture, 136243, "leaving restores the icon")
+t.assert_eq(rgb(tex), "1,1,1,1", "and the tint")
+t.assert_eq(#box.textures, 1, "one texture for all of it")
+
+-- a variant can add an icon, SetClasses can remove it
+box = BZ.Box(UIParent, "size-6 hover:icon-[spell:1234]")
+t.assert_eq(#box.textures, 0, "no icon class, no texture")
+box:Fire("OnEnter")
+t.assert_eq(icon(box).shown, true, "hover: adds an icon")
+box:Fire("OnLeave")
+t.assert_eq(icon(box).shown, false, "and takes it away again")
+box = BZ.Box(UIParent, "size-6 icon-[spell:1234]")
+box:SetClasses("size-6 bg-slate-800")
+t.assert_eq(icon(box).shown, false, "SetClasses without an icon hides the texture")
+box:SetClasses("size-6 icon-[item:19019]")
+t.assert_eq(tostring(icon(box).shown) .. "/" .. icon(box).texture, "true/135349", "and a new icon shows it again")
+
+-- an icon the client does not have shows the question mark
+box = BZ.Box(UIParent, "size-6 icon-[spell:999999]")
+t.assert_eq(icon(box).texture, QUESTION, "unknown spell ID shows the question mark")
+box = BZ.Box(UIParent, "size-6 icon-[item:999999]")
+t.assert_eq(icon(box).texture, QUESTION, "unknown item ID shows the question mark")
+box = BZ.Box(UIParent, "size-6 icon-[atlas:no-such-atlas]")
+t.assert_eq(icon(box).texture, QUESTION, "unknown atlas shows the question mark")
+t.assert_eq(icon(box).atlas, nil, "and no atlas is set")
+-- an older client without C_Texture just tries the atlas
+local savedTexture = C_Texture
+C_Texture = nil
+box = BZ.Box(UIParent, "size-6 icon-[atlas:no-such-atlas]")
+t.assert_eq(icon(box).atlas, "no-such-atlas", "without C_Texture the atlas is set as given")
+C_Texture = savedTexture
+-- Config.STRICT reports it once
+local lines = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) lines[#lines + 1] = msg end }
+BZ.Config.STRICT = true
+BZ.Box(UIParent, "size-6 icon-[spell:888888]")
+BZ.Box(UIParent, "size-6 icon-[spell:888888]")
+t.assert_eq(#lines, 1, "STRICT reports a missing icon once")
+t.assert_eq(lines[1], "Blazon: icon-[spell:888888] was not found in the client", "and names it")
+BZ.Config.STRICT = false
+BZ.Box(UIParent, "size-6 icon-[spell:777777]")
+t.assert_eq(#lines, 1, "nothing is reported without STRICT")
+DEFAULT_CHAT_FRAME = nil
+
+-- opacity is the frame alpha, which covers the texture
+box = BZ.Box(UIParent, "size-6 opacity-50 icon-[spell:1234]")
+t.assert_eq(box.alpha, 0.5, "opacity-50 sets the frame alpha")
+
+-- an icon Box is an ordinary flex child
+local row = BZ.Box(UIParent, "flex items-center gap-2 h-10")
+local ic = BZ.Box(row, "size-6 icon-[spell:1234]")
+local label = BZ.Box(row, "w-8 h-4")
+row:Add(ic)
+row:Add(label)
+local function at(frame) local q = frame.points[#frame.points]; return string.format("%g,%g", q[4], q[5]) end
+t.assert_eq(at(ic), "0,-8", "the icon is centred on the cross axis")
+t.assert_eq(at(label), "32,-12", "the next child follows after icon width and gap")
+local spaced = BZ.Box(UIParent, "flex gap-0")
+local mic = BZ.Box(spaced, "size-6 ml-2 icon-[spell:1234]")
+spaced:Add(mic)
+t.assert_eq(at(mic), "8,0", "margin moves the icon")
+
+-- a protected frame keeps its old icon in combat and gets the new one afterwards
+box = BZ.Box(UIParent, "size-6 icon-[spell:1234]")
+box.protected = true
+env.inCombat = true
+box:SetClasses("size-6 icon-[spell:2]")
+t.assert_eq(icon(box).texture, 136243, "no icon change on a protected frame in combat")
+env.inCombat = false
+BZ.Apply.FlushPending()
+t.assert_eq(icon(box).texture, 136244, "applied when combat ends")
+
+-- the contrast check treats text-* as a tint on an icon without a label
+local lines2 = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) lines2[#lines2 + 1] = msg end }
+BZ.Config.STRICT = true
+BZ.Box(UIParent, "size-6 bg-slate-800 text-slate-700 icon-[spell:1234]")
+t.assert_eq(#lines2, 0, "no contrast warning for a tinted icon")
+BZ.Box(UIParent, "size-6 bg-slate-800 text-slate-700")
+t.assert_eq(#lines2, 1, "still a warning for a box without an icon")
+BZ.Config.STRICT = false
+DEFAULT_CHAT_FRAME = nil
+
 t.finish()
