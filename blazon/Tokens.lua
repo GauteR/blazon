@@ -93,11 +93,17 @@ local function fromHex(hex, alpha)
 end
 
 -- Consumer additions and overrides (see Theme.lua). Looked up before the built-in tables.
-local custom = { colors = {} }
+local custom = { colors = {}, spacing = {}, radius = {}, fontSize = {} }
 
 --- Internal, used by Theme.Extend: replace or add custom colours. map: name -> { r, g, b, a }.
 function T.SetCustomColors(map)
   for name, rgba in pairs(map) do custom.colors[name] = rgba end
+end
+
+--- Internal, used by Theme.Extend: replace or add custom steps of a scale.
+--- kind: "spacing" | "radius" | "fontSize". map: name -> pixels.
+function T.SetCustomScale(kind, map)
+  for name, px in pairs(map) do custom[kind][name] = px end
 end
 
 -- Tailwind's default border colour, used when "border" has no colour class.
@@ -105,6 +111,8 @@ T.DEFAULT_BORDER = fromHex("e5e7eb", 1)
 
 -- Spacing token ("4", "0.5", "px") -> pixels. 1 unit = 4px, like Tailwind's default scale.
 function T.Spacing(token)
+  local own = custom.spacing[token]
+  if own then return own end
   if token == "px" then return 1 end
   if type(token) ~= "string" or not token:match("^%d+%.?%d*$") then return nil end
   local n = tonumber(token)
@@ -131,7 +139,7 @@ end
 
 -- Radius suffix ("", "lg", "full") -> pixels, or nil.
 function T.Radius(suffix)
-  return RADIUS[suffix]
+  return custom.radius[suffix] or RADIUS[suffix]
 end
 
 -- Family name ("sans", "serif", "mono") -> font file path, or nil.
@@ -142,5 +150,5 @@ end
 
 -- Font size suffix ("sm", "base") -> pixels, or nil.
 function T.FontSize(suffix)
-  return FONT_SIZE[suffix]
+  return custom.fontSize[suffix] or FONT_SIZE[suffix]
 end

@@ -15,7 +15,7 @@ Blazon follows [Tailwind CSS](https://tailwindcss.com/) v3 naming and defaults. 
 | `rem`-based spacing scale (1 unit = 0.25rem) | 1 unit = 4px, so `p-4` = 16px, `w-64` = 256px |
 | Default colour palette (`slate-800`, `amber-400`) | The same names and hex values, all 22 families in 50-950 |
 | `bg-black/50` colour opacity | `bg-black/50` (opacity percentage 0-100) |
-| `theme.extend.colors` in `tailwind.config.js` | `Blazon.Theme.Extend({ colors = {...} })`, one global theme |
+| `theme.extend` (`colors`, `spacing`, `borderRadius`, `fontSize`) in `tailwind.config.js` | `Blazon.Theme.Extend({ colors, spacing, borderRadius, fontSize })`, one global theme |
 | `hover:`, `disabled:`, `active:` | Same names. Driven by frame events (`OnEnter`/`OnLeave`, `OnMouseDown`/`OnMouseUp`, `Enable`/`Disable`); priority `disabled:` over `active:` over `hover:` |
 | Flexbox (`flex`, `flex-col`, `gap-*`, `justify-*`, `items-*`) | A layout pass over the children you give a box with `box:Add(child)`; see [`CLASSES.md`](CLASSES.md) |
 | Components via `@apply` | The `Panel` and `Window` presets; your own helper functions that build a class string |
@@ -42,7 +42,7 @@ Margin (`m-*`, negative, arbitrary and auto margins in flex), `space-x-*`/`space
 
 ## Customising the theme
 
-Like `theme.extend` in `tailwind.config.js`, `Blazon.Theme.Extend` adds colours to the built-in palette, or overrides them:
+Like `theme.extend` in `tailwind.config.js`, `Blazon.Theme.Extend` adds colours, spacing steps, radii and font sizes to the built-in ones, or overrides them:
 
 ```lua
 Blazon.Theme.Extend({
@@ -50,13 +50,18 @@ Blazon.Theme.Extend({
     brand = { DEFAULT = "#1e293b", light = "#334155" }, -- brand, brand-light
     ["slate-800"] = "#101820",                          -- overrides a built-in colour
   },
+  spacing = { gutter = "1.5rem", ["18"] = "4.5rem" },   -- p-gutter, w-18, gap-gutter ...
+  borderRadius = { card = "6px", DEFAULT = 3 },         -- rounded-card; DEFAULT is plain "rounded"
+  fontSize = { hero = "3rem" },                         -- text-hero
 })
--- then: "bg-brand text-brand-light/50"
+-- then: "bg-brand text-brand-light/50 p-gutter rounded-card"
 ```
 
 - Call it before you create frames. It clears the parser cache, but frames that are already styled keep their look.
 - One global theme: the last call wins on a name clash. With `Config.STRICT = true`, a name that an earlier call already defined is reported in chat.
-- Values are hex (`#rgb`, `#rrggbb`, with alpha too) or `rgb()`/`rgba()`. Names use letters, digits, `.` and `-` only.
+- Colours are hex (`#rgb`, `#rrggbb`, with alpha too) or `rgb()`/`rgba()`. Spacing, radius and font size take a number (pixels) or a `px`/`rem` string; no negative values and no `em`. Names use letters, digits, `.` and `-` only.
+- A spacing step works everywhere a spacing step does: padding, margin, width, height, size, min/max, gap, `space-*`, insets and `translate-*`. `auto` and `full` are reserved.
+- A font size name cannot be `left`, `center`, `right`, start with `shadow-`, or be a colour name (`text-<name>` would be ambiguous), and the other way round.
 - Nested tables work as in Tailwind: `DEFAULT` gives the bare name, other keys are joined with `-`. A partial family such as `slate = { ["800"] = "..." }` changes only that shade.
 - Invalid input raises an error that names the key, and nothing is applied.
 
@@ -66,7 +71,7 @@ Blazon ships no external assets: no fonts, no images, no textures. Everything is
 
 
 - `flex-1`/`grow`/`shrink`, `flex-wrap`.
-- Done: customising the theme (`Theme.Extend`): colours. Spacing steps, radii and font sizes are planned next.
+- Done: customising the theme (`Theme.Extend`): colours, spacing, radii and font sizes. Not planned yet: other theme keys, per-consumer themes.
 
 ### Typography and accessibility
 

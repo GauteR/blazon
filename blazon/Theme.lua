@@ -18,7 +18,7 @@ local BZ = Blazon
 BZ.Theme = BZ.Theme or {}
 local Theme = BZ.Theme
 
-local SPEC_KEYS = { colors = true }
+local SPEC_KEYS = { colors = true, spacing = true, borderRadius = true, fontSize = true }
 
 -- Names already defined by an earlier Extend, to report overrides under Config.STRICT.
 local defined = {}
@@ -68,6 +68,41 @@ local function flattenColors(node, prefix, path, out)
   end
 end
 
+-- A length in pixels: a bare number, or a px / rem string ("18px", "4.5rem").
+local function toPixels(where, value)
+  local px
+  if type(value) == "number" and value >= 0 then
+    px = value
+  elseif type(value) == "string" then
+    px = BZ.Values.Length((value:gsub("%s+", "")))
+  end
+  if px == nil then
+    fail(where, "expected a length such as 12, \"12px\" or \"0.75rem\", got " .. string.format("%q", tostring(value)))
+  end
+  return px
+end
+
+-- A flat table of name -> length. reserved: names the parser handles before a theme lookup.
+local function flattenScale(node, path, reserved)
+  if type(node) ~= "table" then fail(path, "expected a table") end
+  local out = {}
+  for rawKey, value in pairs(node) do
+    local name = keyName(path, rawKey)
+    local where = path .. "." .. name
+    if reserved[name] then fail(where, "'" .. name .. "' is reserved") end
+    out[name] = toPixels(where, value)
+  end
+  return out
+end
+
+local RESERVED_SPACING = { auto = true, full = true }
+-- text-left/center/right and text-shadow-* are read before a font size, and a colour name would
+-- hide text-<colour>: such names are rejected instead of being silently ignored.
+local RESERVED_FONT_SIZE = { left = true, center = true, right = true }
+
+-- Custom font size names, to keep a later colour from reusing one.
+local fontSizeNames = {}
+
 --- Add or override theme values. Raises an error (and changes nothing) on invalid input.
 function Theme.Extend(spec)
   if type(spec) ~= "table" then fail("spec", "expected a table") end
@@ -81,6 +116,33 @@ function Theme.Extend(spec)
     flattenColors(spec.colors, "", "colors", colors)
   end
 
+  local spacing = spec.spacing ~= nil and flattenScale(spec.spacing, "spacing", RESERVED_SPACING) or {}
+
+  local fontSize = {}
+  if spec.fontSize ~= nil then
+    fontSize = flattenScale(spec.fontSize, "fontSize", RESERVED_FONT_SIZE)
+    for name in pairs(fontSize) do
+      local where = "fontSize." .. name
+      if name:match("^shadow%-") then fail(where, "'" .. name .. "' would shadow text-shadow-* classes") end
+      if colors[name] or BZ.Tokens.Color(name) then
+        fail(where, "'" .. name .. "' is also a colour name, so text-" .. name .. " would be ambiguous")
+      end
+    end
+  end
+  for name in pairs(colors) do
+    if fontSize[name] or fontSizeNames[name] then
+      fail("colors." .. name, "'" .. name .. "' is also a font size name, so text-" .. name .. " would be ambiguous")
+    end
+  end
+
+  local radius = {}
+  if spec.borderRadius ~= nil then
+    -- DEFAULT is the plain "rounded" class, which T.Radius reads as the empty suffix.
+    for name, px in pairs(flattenScale(spec.borderRadius, "borderRadius", {})) do
+      radius[name == "DEFAULT" and "" or name] = px
+    end
+  end
+
   -- Everything is valid: apply.
   for name in pairs(colors) do
     if defined[name] and BZ.Config and BZ.Config.STRICT and DEFAULT_CHAT_FRAME then
@@ -89,5 +151,9 @@ function Theme.Extend(spec)
     defined[name] = true
   end
   BZ.Tokens.SetCustomColors(colors)
+  BZ.Tokens.SetCustomScale("spacing", spacing)
+  BZ.Tokens.SetCustomScale("radius", radius)
+  BZ.Tokens.SetCustomScale("fontSize", fontSize)
+  for name in pairs(fontSize) do fontSizeNames[name] = true end
   BZ.Parser.ClearCache()
 end
