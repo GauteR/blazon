@@ -69,7 +69,7 @@ Blazon.Theme.Extend({
 
 ## Demo
 
-Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game: a kitchen-sink window with nine pages (colours, buttons and states, layout, flex, text, position and layers, contrast, sizes, variants). Each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default and is not registered otherwise.
+Set `DEMO = true` in `Config.lua` and use `/bzdemo` in game: a kitchen-sink window with ten pages (colours, buttons and states, layout, flex, text, position and layers, contrast, sizes, variants, icons). Each sample shows the classes it is built from. `/bzdemo text` opens a page directly. The demo is off by default and is not registered otherwise.
 
 `scripts/publish-local` replaces the installed `Config.lua` with the repository copy, so it resets `DEMO` to `false`. Publish with `--demo` (`-Demo` in PowerShell) to set `DEMO = true` in the installed copy only, then `/reload`; otherwise set it by hand in the installed `AddOns/blazon/Config.lua`. If `/bzdemo` does nothing, this is the cause.
 
